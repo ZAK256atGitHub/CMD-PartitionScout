@@ -1,0 +1,135 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "ERSTE",
+        "number": 1,
+        "type_text": "41"
+      },
+      {
+        "name": "NEUN",
+        "number": 9,
+        "type_text": "41"
+      },
+      {
+        "name": "ELF",
+        "number": 11,
+        "type_text": "41"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "folgesektoren",
+  "scenario_values": {
+    "deleted": [
+      {
+        "name": "ZEHN",
+        "number": 10
+      },
+      {
+        "name": "SIEBZEHN",
+        "number": 17
+      },
+      {
+        "name": "ACHTZEHN",
+        "number": 18
+      },
+      {
+        "name": "ZWANZIG",
+        "number": 20
+      }
+    ],
+    "expected_hints": [],
+    "partitions": [
+      {
+        "name": "ERSTE",
+        "number": 1,
+        "type": "1541"
+      },
+      {
+        "name": "NEUN",
+        "number": 9,
+        "type": "1541"
+      },
+      {
+        "name": "ELF",
+        "number": 11,
+        "type": "1541"
+      }
+    ],
+    "steps": [
+      {
+        "action": "create",
+        "name": "ERSTE",
+        "number": 1,
+        "type": "1541"
+      },
+      {
+        "action": "create",
+        "name": "NEUN",
+        "number": 9,
+        "type": "1541"
+      },
+      {
+        "action": "create",
+        "blocks": 256,
+        "name": "ZEHN",
+        "number": 10,
+        "type": "native"
+      },
+      {
+        "action": "create",
+        "name": "SIEBZEHN",
+        "number": 17,
+        "type": "1541"
+      },
+      {
+        "action": "create",
+        "blocks": 256,
+        "name": "ACHTZEHN",
+        "number": 18,
+        "type": "native"
+      },
+      {
+        "action": "create",
+        "name": "ZWANZIG",
+        "number": 20,
+        "type": "1581"
+      },
+      {
+        "action": "delete",
+        "name": "ZEHN",
+        "number": 10
+      },
+      {
+        "action": "delete",
+        "name": "SIEBZEHN",
+        "number": 17
+      },
+      {
+        "action": "delete",
+        "name": "ACHTZEHN",
+        "number": 18
+      },
+      {
+        "action": "delete",
+        "name": "ZWANZIG",
+        "number": 20
+      },
+      {
+        "action": "create",
+        "name": "ELF",
+        "number": 11,
+        "type": "1541"
+      }
+    ]
+  }
+}

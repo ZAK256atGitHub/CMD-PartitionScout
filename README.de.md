@@ -1,0 +1,72 @@
+# CMD PartitionScout
+
+[English](README.md) | **Deutsch**
+
+CMD PartitionScout ist eine Desktop-Anwendung, die zeigt, was in einem Abbild einer CMD HD steckt. Die CMD HD ist das Festplattenlaufwerk für den Commodore 64 und 128, das Creative Micro Designs (CMD) ab 1990 hergestellt hat. Die Anwendung liest den Konfigurationsblock und die Partitionstabelle des Abbilds und zeigt jede Partition in einer Tabelle und als Grafik. Ein Analyse-Log erklärt Schritt für Schritt, wie die Datei ausgewertet wurde.
+
+![Hauptfenster mit einem Abbild aus drei Laufwerken: Partitionstabelle, Laufwerke als Grafik, Legende](docs/images/main-window.png)
+
+## Funktionen
+
+- **Abbilder öffnen:** CMD-HD-Abbilder (`.dhd`) samt den Dateien weiterer SCSI-Laufwerke (`.S<ID><LUN>`) im selben Ordner, so wie der Emulator VICE sie ablegt. Solange eine Datei geöffnet ist, ist sie für andere Programme gesperrt.
+- **Reiter „Partitionen“:** Alle Partitionen mit Nummer, Name, Typ, Start, Größe und dem Laufwerk, auf dem sie liegen, auch Partitionen über zwei Laufwerke. Reste gelöschter Partitionen stehen darunter als „gelöscht“.
+- **Grafik:** Eine Zeile je Laufwerk, Partitionen farbig nach Typ, mit Legende. Sie kennzeichnet nicht zugeordnete Bereiche, Bereiche hinter dem Ende einer Datei und Bereiche, die HD-DOS nicht erreicht. Tabelle und Grafik teilen sich eine Auswahl.
+- **Reiter „DevBlock“:** Die Felder des Konfigurationsblocks der CMD HD mit Offset, Rohwert und Bedeutung, dazu die Laufwerkstabelle (SCSI-ID und LUN jedes Laufwerks, Start und Größe).
+- **Reiter „Analyse“:** Ein Log aller Schritte der Auswertung: Signatur der CMD HD suchen, Konfigurationsblock und Partitionstabelle lesen, Partitionen auf die Laufwerke verteilen. Jeder Eintrag hat eine Stufe (Info, Hinweis, Fehler) und springt auf Wunsch an die Stelle, die er beschreibt. Das Log lässt sich kopieren oder als Markdown speichern.
+
+### Grenzen
+
+- Bisher nur lesend: kein Anlegen, Löschen oder Bearbeiten von Partitionen, keine Änderung am Abbild.
+- Der Inhalt von Partitionen (Verzeichnisse, Dateien) wird noch nicht angezeigt.
+- Entwickelt und getestet unter Linux. Windows und macOS sind geplant.
+
+## Hintergrund
+
+Die CMD HD (HD Series) hängt am seriellen Bus des C64/C128 und speichert ihre Daten auf SCSI-Laufwerken. Ihr Betriebssystem HD-DOS liegt auf der Platte selbst. Am Anfang steht ein Konfigurationsblock mit Laufwerkstabelle und Signatur, danach eine Partitionstabelle mit bis zu 254 Partitionen der Typen Native, 1541, 1571, 1581, 1581 CP/M, Druckpuffer und Foreign.
+
+Eine DHD-Datei ist eine blockgenaue Kopie einer ganzen CMD HD. Bei mehreren SCSI-Laufwerken legt VICE jedes weitere Laufwerk als eigene Datei neben die DHD-Datei, z. B. `disk.S10` für SCSI-ID 1, LUN 0.
+
+- [VICE-Handbuch, Abschnitt 17.12 „The DHD disk image format“](https://vice-emu.sourceforge.io/vice_17.html#SEC440) (englisch)
+- [VICE-Handbuch, Abschnitt 1.4 „The disk drive emulation“](https://vice-emu.sourceforge.io/vice_1.html#SEC42) (CMD HD und LUN-Dateien, englisch)
+- [C64-Wiki: Disk-Image](https://www.c64-wiki.de/wiki/Disk-Image)
+
+## Installation und Start
+
+Fertige Pakete gibt es noch nicht. Bis es Releases für Linux, Windows und macOS gibt, läuft die Anwendung aus dem Quelltext. Sie braucht Python 3.10 oder neuer und installiert PySide6 (Qt 6).
+
+```bash
+git clone https://github.com/ZAK256atGitHub/CMD-PartitionScout.git
+cd CMD-PartitionScout
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -e . -c requirements-lock.txt
+cmd-partitionscout                 # oder: python -m cmd_partitionscout
+```
+
+Dann „Datei“ → „Öffnen“ wählen und eine `.dhd`-Datei aussuchen. Testabbilder zum Ausprobieren liegen mit xz gepackt unter `test_data/real/` (z. B. `xz -dk test_data/real/alle_typen.dhd.xz`).
+
+## Entwicklung
+
+Für die Entwicklung kommen die zusätzlichen Pakete dazu:
+
+```bash
+python -m pip install -e ".[dev]" -c requirements-lock.txt
+python -m tools.check              # ruff, mypy und pytest; 0 nur, wenn alle drei bestehen
+```
+
+`requirements-lock.txt` legt die genauen Versionen aller Pakete fest, `pyproject.toml` nennt nur die erlaubten Bereiche.
+
+- **Tests und Testabbilder:** [docs/TESTS.md](docs/TESTS.md) beschreibt die Testsuite und jedes Testabbild: was es enthält, was damit geprüft wird und wie es mit VICE entstanden ist.
+- **Mutationstests:** `python -m tools.mutation` (rund 10 Minuten), siehe [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md).
+- **Testdaten-Generator:** [tools/vice_testdata/README.md](tools/vice_testdata/README.md) erzeugt die Testabbilder mit echtem HD-DOS in VICE.
+- **Veröffentlichen:** `python -m tools.publish check` prüft den eingecheckten Stand auf private Daten; `build` erzeugt daraus das öffentliche Repo mit einem einzigen Commit, siehe [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md).
+- **Spezifikationen:** Jede Funktion entstand aus einer Spezifikation unter `specs/`, erstellt mit [GitHub Spec Kit](https://github.com/github/spec-kit).
+
+## Fehler und Wünsche melden
+
+Fehler und Wünsche bitte als Issue melden. Pull Requests werden nicht angenommen. Wenn möglich, das gespeicherte Analyse-Log anhängen (Reiter „Analyse“ → „Speichern …“). Ganze Abbilder bitte nicht anhängen, wenn sie private Daten enthalten.
+
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE). Ausgenommen sind die Reste von HD-DOS in den Testabbildern, deren Rechte bei CMD liegen (siehe LICENSE).

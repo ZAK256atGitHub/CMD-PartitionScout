@@ -1,0 +1,1 @@
+"""CMD PartitionScout desktop application."""

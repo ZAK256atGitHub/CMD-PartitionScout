@@ -1,0 +1,44 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "ALT",
+        "number": 1,
+        "type_text": "NAT"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "altes_system",
+  "scenario_values": {
+    "expected_hints": [
+      "Stelle X = 4096: weitere Signatur. HD-DOS benutzt sie nicht, es nimmt die erste ab X = 0.",
+      "Weitere CMD-HD-Signatur bei X = 4096"
+    ],
+    "install_mode": "compose",
+    "installs": [
+      {
+        "start_block": 384
+      },
+      {
+        "start_block": 4096
+      }
+    ],
+    "partitions": [
+      {
+        "blocks": 256,
+        "name": "ALT",
+        "number": 1,
+        "type": "native"
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+description = "Große Platte (256 MiB): vier Native-Partitionen à 8 MiB, danach Partitionen hinter 32 MiB"
+image_size = "256 MiB"
+expected_hints = []
+
+# Spec 023, research R2 und R3.
+
+[[partition]]
+number = 1
+name = "NATIVE1"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 2
+name = "NATIVE2"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 3
+name = "NATIVE3"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 4
+name = "NATIVE4"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 5
+name = "D41"
+type = "1541"
+
+[[partition]]
+number = 6
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 7
+name = "ENDE"
+type = "native"
+blocks = 256

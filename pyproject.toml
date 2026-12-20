@@ -1,0 +1,112 @@
+[build-system]
+# 77 or newer understands license as an SPDX expression (PEP 639).
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cmd-partitionscout"
+version = "0.1.0"
+description = "Eine Desktop-Anwendung zur Analyse von CMD-HD-Partitionen in DHD-Images"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+# Ranges here; the exact versions for development and release builds are in
+# requirements-lock.txt (pip install -e ".[dev]" -c requirements-lock.txt).
+dependencies = ["PySide6>=6.8,<7"]
+
+[project.urls]
+# Same address as REPOSITORY_URL in src/cmd_partitionscout/about_info.py.
+Homepage = "https://github.com/ZAK256atGitHub/CMD-PartitionScout"
+Issues = "https://github.com/ZAK256atGitHub/CMD-PartitionScout/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<10",
+    "pytest-cov>=7.1,<8",
+    "coverage>=7.18,<8",
+    # New ruff and mypy versions bring new findings: raise the range on purpose.
+    "ruff>=0.17.7,<0.18",
+    "mypy>=2.5,<3",
+    # Mutation tests (Spec 030); a new minor version brings new mutants, raise on purpose.
+    "mutmut>=3.10,<3.11",
+]
+
+[project.scripts]
+cmd-partitionscout = "cmd_partitionscout.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Spec 032: license texts shown in the "Über" dialog.
+cmd_partitionscout = ["licenses/*.txt"]
+
+[tool.ruff]
+target-version = "py310"
+# Spec Kit and Claude skills are third-party code, not part of the project;
+# mutants/ is the work folder of mutmut (Spec 030).
+extend-exclude = [".specify", ".claude", "mutants"]
+
+[tool.ruff.lint]
+# Errors and likely bugs only; line length and style are not checked.
+# C90: complexity limit, so that large functions do not grow back (Spec 031).
+select = ["F", "B", "UP", "SIM", "C90"]
+
+[tool.ruff.lint.mccabe]
+# Above 15 a function is split up (Spec 031, research R8).
+max-complexity = 15
+
+[tool.ruff.lint.per-file-ignores]
+# The decompiler formats its listing with % on purpose. Its render (74) and
+# decode (28) are split up when it moves to its own repository
+# (docs/OFFENE_PUNKTE.md); until then it is excepted from the complexity limit.
+"tools/petspeed_decompiler/*" = ["UP031", "C901"]
+
+[tool.mypy]
+# The app runs from Python 3.10 on; the test data generator and the publishing
+# tool (Spec 033) need 3.11 (tomllib).
+python_version = "3.10"
+files = ["src/cmd_partitionscout", "tools/vice_testdata", "tools/publish", "tools/check.py", "tools/mutation.py"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# Only imported by the generator and the publishing tool, which run on Python 3.11 or later.
+module = ["tomllib"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# tools/mutation.py reads pyproject.toml with it below Python 3.11; mutmut depends on it there.
+module = ["toml"]
+ignore_missing_imports = true
+
+[tool.mutmut]
+# Mutation tests (Spec 030), run with: python -m tools.mutation
+source_paths = ["src/"]
+only_mutate = [
+    "src/cmd_partitionscout/partition_table.py",
+    "src/cmd_partitionscout/disk_set.py",
+    "src/cmd_partitionscout/dev_block.py",
+]
+# mutmut runs the tests inside mutants/ and copies only src/ and tests/ there.
+# The tests also need the real images, the test data generator (imported via
+# pythonpath "."), docs/OFFENE_PUNKTE.md (catalogue test of Spec 025) and the
+# lock file (lock test).
+also_copy = ["test_data/", "tools/", "docs/", "requirements-lock.txt"]
+# This test reads the source of the app modules and would find the import
+# mutmut adds to them; it says nothing about their behaviour.
+pytest_add_cli_args_test_selection = [
+    "tests/",
+    "--deselect", "tests/test_vice_testdata_units.py::test_tool_needs_only_the_standard_library",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Spec 021: tests import the developer tool tools.vice_testdata from the repo root.
+pythonpath = ["."]
+# Strict mode: a file object (for example a project file lock) that is only
+# released by garbage collection instead of being closed explicitly fails the test.
+filterwarnings = [
+    "error::ResourceWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]

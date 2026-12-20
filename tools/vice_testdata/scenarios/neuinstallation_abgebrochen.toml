@@ -1,0 +1,23 @@
+description = "Zweites create sys bei 4096 ohne Löschen darunter: HD-DOS schreibt ins alte System, rewrite dos bricht mit WRITE ERROR 4 ab (Spec 026, research R3)"
+image_size = "32 MiB"
+install_mode = "reinstall"
+# Nach dem ersten Bau aus der Auswertung übernommen (T026).
+expected_hints = [
+  "Stelle X = 4096: weitere Signatur. HD-DOS benutzt sie nicht, es nimmt die erste ab X = 0.",
+  "Weitere CMD-HD-Signatur bei X = 4096",
+  "Systempartition verworfen",
+]
+
+[[install]]
+start_block = 384
+
+[[install.partition]]
+number = 1
+name = "ALT"
+type = "native"
+blocks = 256
+
+[[install]]
+start_block = 4096
+clear_below = false
+expect_error = "WRITE ERROR 4"

@@ -1,0 +1,31 @@
+description = "Startblock 4096: unter dem System liegen 2 MiB Nullen, die Signatursuche überspringt 32 Stellen"
+image_size = "32 MiB"
+# Spec 023, research R5
+start_block = 4096
+expected_hints = []
+
+[[partition]]
+number = 1
+name = "D41"
+type = "1541"
+
+[[partition]]
+number = 2
+name = "D71"
+type = "1571"
+
+[[partition]]
+number = 3
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 4
+name = "NATIVE"
+type = "native"
+blocks = 512
+
+[[partition]]
+number = 5
+name = "CPM"
+type = "1581cpm"

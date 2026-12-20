@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.coverage
+.coverage.*
+htmlcov/
+# Work folder of mutmut (Spec 030)
+mutants/

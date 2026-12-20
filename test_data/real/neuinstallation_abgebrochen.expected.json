@@ -1,0 +1,29 @@
+{
+  "c64": {
+    "drive_status": "keine Antwort",
+    "partitions": [],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "neuinstallation_abgebrochen",
+  "scenario_values": {
+    "expected_hints": [
+      "Stelle X = 4096: weitere Signatur. HD-DOS benutzt sie nicht, es nimmt die erste ab X = 0.",
+      "Weitere CMD-HD-Signatur bei X = 4096",
+      "Systempartition verworfen"
+    ],
+    "install_mode": "reinstall",
+    "installs": [
+      {
+        "start_block": 384
+      },
+      {
+        "clear_below": false,
+        "expect_error": "WRITE ERROR 4",
+        "start_block": 4096
+      }
+    ],
+    "partitions": []
+  }
+}

@@ -1,0 +1,39 @@
+MIT License
+
+Copyright (c) 2026 ZAK256
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+Ausnahmen
+
+Die MIT-Lizenz gilt für den eigenen Code und die eigenen Texte dieses Projekts
+(Anwendung, Testdaten-Generator, Werkzeuge, Tests, Specs und Docs). Sie gilt
+nicht für den folgenden Inhalt, dessen Rechte bei Dritten liegen:
+
+- Reste von HD-DOS (CMD) in den Testabbildern unter test_data/: Die Abbilder
+  sind gescrubbt, HD-DOS selbst ist darin genullt. Was HD-DOS geschrieben hat
+  und stehen bleibt, gehört zu HD-DOS: der Systemkopf mit den Versionsangaben,
+  der Konfigurationsblock mit der Signatur bei $05F0 (darin 8 Bytes
+  Maschinencode) und die Strukturen der leeren Dateisysteme in den Partitionen.
+
+Das Programm VICE wird vom Testdaten-Generator nur als eigenes Programm
+gestartet und ist nicht Teil dieses Projekts. ROMs und die HD-System-Disk
+gehören nicht zum Projekt und werden nicht mitgeliefert.

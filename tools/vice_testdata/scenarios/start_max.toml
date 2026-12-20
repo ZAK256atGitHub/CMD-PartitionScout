@@ -1,0 +1,15 @@
+description = "Startblock 32640, die Obergrenze von create sys (Spec 026, research D8)"
+image_size = "32 MiB"
+start_block = 32640
+expected_hints = []
+
+[[partition]]
+number = 1
+name = "OBEN"
+type = "native"
+blocks = 512
+
+[[partition]]
+number = 2
+name = "D41"
+type = "1541"

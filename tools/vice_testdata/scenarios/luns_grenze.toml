@@ -1,0 +1,43 @@
+description = "Zwei weitere Laufwerke in gemischter Reihenfolge (ID 1/LUN 0 vor ID 0/LUN 1), zwei Partitionen über Laufwerksgrenzen"
+image_size = "4 MiB"
+expected_hints = []
+
+# Spec 024, research R4 (mit Nachtrag nach dem Vorversuch).
+# Laufwerkstabelle: 0/0 (Block 0–8192), 1/0 (8192–14336), 0/1 (14336–18432).
+# HD-Tools legt die Partitionen lückenlos hintereinander ab Block 528:
+#   GRENZE 528–8720   über die Grenze 8192 von der DHD-Datei auf .s10
+#   D81    8720–10320 auf .s10
+#   ZWEITE 10320–14416 über die Grenze 14336 von .s10 auf .s01
+#   D41    14416–14758 auf .s01
+
+[[drive]]
+id = 1
+lun = 0
+size = "3 MiB"
+
+[[drive]]
+id = 0
+lun = 1
+size = "2 MiB"
+
+[[partition]]
+number = 1
+name = "GRENZE"
+type = "native"
+blocks = 16384
+
+[[partition]]
+number = 2
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 3
+name = "ZWEITE"
+type = "native"
+blocks = 8192
+
+[[partition]]
+number = 4
+name = "D41"
+type = "1541"

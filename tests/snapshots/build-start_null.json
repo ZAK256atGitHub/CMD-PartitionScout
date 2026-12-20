@@ -1,0 +1,50 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  start_null: HD-DOS installiert, Startblock 0 (<t>)",
+    "    Partition 1 'D41' (1541) angelegt [1/5] (<t>; )",
+    "    Partition 2 'D71' (1571) angelegt [2/5] (<t>; )",
+    "    Partition 3 'D81' (1581) angelegt [3/5] (<t>; )",
+    "    Partition 4 'NATIVE' (native) angelegt [4/5] (<t>; )",
+    "    Partition 5 'CPM' (1581cpm) angelegt [5/5] (<t>; )",
+    "  start_null: 5 Partitionen angelegt (<t>)",
+    "  start_null: Laufwerksstatus gelesen (<t>)",
+    "  start_null: $=P gelesen (<t>)",
+    "  start_null: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "start_null",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "start_null.dhd",
+      true,
+      false
+    ],
+    [
+      "start_null.dhd",
+      true,
+      false
+    ],
+    [
+      "start_null.dhd",
+      false,
+      false
+    ]
+  ]
+}

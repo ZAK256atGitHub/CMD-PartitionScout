@@ -1,0 +1,290 @@
+{
+  "counts": [
+    24,
+    0,
+    1
+  ],
+  "file": [
+    "s.dhd",
+    "<ordner>/s.dhd",
+    "2026-12-12T14:03:27",
+    true
+  ],
+  "markdown": [
+    "# Analyse: s.dhd",
+    "",
+    "- **Datei:** `<ordner>/s.dhd`",
+    "- **Geöffnet:** 12.12.2026 14:03:27",
+    "- **Ergebnis:** erfolgreich – 0 Hinweise, 1 Fehler",
+    "",
+    "## Übersicht",
+    "",
+    "| Nr. | Stufe | Schritt | Ergebnis |",
+    "|----:|-------|---------|----------|",
+    "| 1 | ℹ️ Info | [Datei prüfen](#schritt-1) | Die Datei hat die Endung .dhd und ist 32 KB groß. |",
+    "| 2 | ℹ️ Info | [Zugehörige LUN-Dateien suchen](#schritt-2) | Es wurden keine weiteren Dateien gefunden; die DHD-Datei ist der einzige Datenträger. |",
+    "| 3 | ℹ️ Info | [Dateien sperren](#schritt-3) | Die Datei wurde gesperrt, damit kein anderes Programm sie gleichzeitig verändert. |",
+    "| 4 | ℹ️ Info | [CMD-HD-Signatur suchen](#schritt-4) | Die Signatur wurde bei X = 0 gefunden (bei 4,6 % der Datei); die CMD-HD beginnt bei Block 0. |",
+    "| 5 | ℹ️ Info | [Konfigurationsblock lesen](#schritt-5) | Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden. |",
+    "| 6 | ℹ️ Info | [Laufwerkstabelle auswerten](#schritt-6) | Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden. |",
+    "| 7 | ❌ Fehler | [Partitionstabelle lesen](#schritt-7) | Die Lage der Partitionstabelle zeigt hinter das Dateiende; es werden keine Partitionen angezeigt. |",
+    "| 8 | ℹ️ Info | [Datenträger anordnen](#schritt-8) | 1 Datenträger wurde im gemeinsamen Blockbereich der CMD-HD angeordnet. |",
+    "| 9 | ℹ️ Info | [Partitionen den Datenträgern zuordnen](#schritt-9) | 1 Partition zugeordnet; 0 davon verteilen sich auf mehrere Datenträger. |",
+    "| 10 | ℹ️ Info | [Ergebnis](#schritt-10) | Angezeigt werden 1 Datenträger und 1 Partition; 0 Hinweise und 1 Fehler. |",
+    "",
+    "<a id=\"schritt-1\"></a>",
+    "",
+    "## 1. Datei prüfen",
+    "",
+    "**Stufe:** ℹ️ Info · **Werte:** `32768 Byte`",
+    "",
+    "Die Datei hat die Endung .dhd und ist 32 KB groß.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 1.1 | ℹ️ Info | Gewählt wurde die Datei <ordner>/s.dhd. |  |",
+    "| 1.2 | ℹ️ Info | Die Endung .dhd passt. |  |",
+    "| 1.3 | ℹ️ Info | Die Datei ist vorhanden und 32 KB groß. | `32768 Byte` |",
+    "",
+    "<a id=\"schritt-2\"></a>",
+    "",
+    "## 2. Zugehörige LUN-Dateien suchen",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "Es wurden keine weiteren Dateien gefunden; die DHD-Datei ist der einzige Datenträger.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 2.1 | ℹ️ Info | Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel s.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0. |  |",
+    "| 2.2 | ℹ️ Info | s.dhd: ID 0 / LUN 0, 32 KB. | `32768 Byte` |",
+    "| 2.3 | ℹ️ Info | Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei. |  |",
+    "",
+    "<a id=\"schritt-3\"></a>",
+    "",
+    "## 3. Dateien sperren",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "Die Datei wurde gesperrt, damit kein anderes Programm sie gleichzeitig verändert.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 3.1 | ℹ️ Info | s.dhd wurde gesperrt. |  |",
+    "",
+    "<a id=\"schritt-4\"></a>",
+    "",
+    "## 4. CMD-HD-Signatur suchen",
+    "",
+    "**Stufe:** ℹ️ Info · **Werte:** `X·$200 + $05F0`",
+    "",
+    "Die Signatur wurde bei X = 0 gefunden (bei 4,6 % der Datei); die CMD-HD beginnt bei Block 0.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 4.1 | ℹ️ Info | Die CMD-HD kann alle 128 Blöcke beginnen. An jeder dieser Stellen X wird geprüft, ob 1520 Byte dahinter die Signatur steht. |  |",
+    "| 4.2 | ℹ️ Info | Stelle X = 0: Signatur gefunden. Die CMD-HD beginnt bei Block 0. | `Datei $0005F0 · $05F0` |",
+    "",
+    "<a id=\"schritt-5\"></a>",
+    "",
+    "## 5. Konfigurationsblock lesen",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "*Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden.*",
+    "",
+    "<a id=\"schritt-6\"></a>",
+    "",
+    "## 6. Laufwerkstabelle auswerten",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "*Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden.*",
+    "",
+    "<a id=\"schritt-7\"></a>",
+    "",
+    "## 7. Partitionstabelle lesen",
+    "",
+    "**Stufe:** ❌ Fehler",
+    "",
+    "Die Lage der Partitionstabelle zeigt hinter das Dateiende; es werden keine Partitionen angezeigt.",
+    "",
+    "<a id=\"schritt-8\"></a>",
+    "",
+    "## 8. Datenträger anordnen",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "1 Datenträger wurde im gemeinsamen Blockbereich der CMD-HD angeordnet.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 8.1 | ℹ️ Info | Datenträger 0 (s.dhd, ID 0 / LUN 0): Start bei Block 0, eigener Bereich bis Block 64, angezeigt mit 64 Blöcke (32 KB). Die Position stammt aus der Laufwerkstabelle. | `Block 0` |",
+    "",
+    "<a id=\"schritt-9\"></a>",
+    "",
+    "## 9. Partitionen den Datenträgern zuordnen",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "1 Partition zugeordnet; 0 davon verteilen sich auf mehrere Datenträger.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 9.1 | ℹ️ Info | Datenträger 0: 1 Partition bzw. Teil. |  |",
+    "",
+    "<a id=\"schritt-10\"></a>",
+    "",
+    "## 10. Ergebnis",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "Angezeigt werden 1 Datenträger und 1 Partition; 0 Hinweise und 1 Fehler.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 10.1 | ℹ️ Info | Reiter „Partitionen“: 1 Partition in der Tabelle. |  |",
+    "| 10.2 | ℹ️ Info | Reiter „DevBlock“: Hinweis, dass kein Konfigurationsblock gefunden wurde. |  |",
+    "| 10.3 | ℹ️ Info | Grafik: 1 Zeile, eine je Datenträger. |  |",
+    "",
+    "## Begriffe",
+    "",
+    "- **Datenträger:** Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.",
+    "- **LUN:** ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7).",
+    "- **Sperre:** Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert.",
+    "- **Block:** Ein Block ist die kleinste Einheit eines Datenträgers: 512 Byte.",
+    "- **Signatur:** Die Signatur ist ein fester Erkennungstext („CMD HD“) mit 8 festen Bytes, an dem die Anwendung den Anfang der CMD-HD erkennt.",
+    "- **Konfigurationsblock:** Der Konfigurationsblock ist ein 512 Byte großer Bereich am Anfang der CMD-HD mit Einstellungen und der Laufwerkstabelle.",
+    "- **Laufwerkstabelle:** Die Laufwerkstabelle legt fest, welcher Datenträger an welcher Stelle des gemeinsamen Blockbereichs beginnt.",
+    "- **Partitionstabelle:** Die Partitionstabelle listet alle Partitionen mit Name, Typ, Start und Größe.",
+    "- **Partition:** Eine Partition ist ein Teilbereich der CMD-HD, der wie ein eigenes Diskettenlaufwerk benutzt wird."
+  ],
+  "steps": [
+    {
+      "entries": [
+        "1.1 | info | Gewählt wurde die Datei <ordner>/s.dhd. |  | None",
+        "1.2 | info | Die Endung .dhd passt. |  | None",
+        "1.3 | info | Die Datei ist vorhanden und 32 KB groß. | 32768 Byte | None"
+      ],
+      "explanations": [],
+      "step": "1 | Datei prüfen | Die Datei hat die Endung .dhd und ist 32 KB groß. | 32768 Byte | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "2.1 | info | Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel s.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0. |  | None",
+        "2.2 | info | s.dhd: ID 0 / LUN 0, 32 KB. | 32768 Byte | ['disk', 0]",
+        "2.3 | info | Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei. |  | None"
+      ],
+      "explanations": [
+        "Datenträger: Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.",
+        "LUN: ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7)."
+      ],
+      "step": "2 | Zugehörige LUN-Dateien suchen | Es wurden keine weiteren Dateien gefunden; die DHD-Datei ist der einzige Datenträger. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "3.1 | info | s.dhd wurde gesperrt. |  | None"
+      ],
+      "explanations": [
+        "Sperre: Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert."
+      ],
+      "step": "3 | Dateien sperren | Die Datei wurde gesperrt, damit kein anderes Programm sie gleichzeitig verändert. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "4.1 | info | Die CMD-HD kann alle 128 Blöcke beginnen. An jeder dieser Stellen X wird geprüft, ob 1520 Byte dahinter die Signatur steht. |  | None",
+        "4.2 | info | Stelle X = 0: Signatur gefunden. Die CMD-HD beginnt bei Block 0. | Datei $0005F0 · $05F0 | ['field', 1520]"
+      ],
+      "explanations": [
+        "Block: Ein Block ist die kleinste Einheit eines Datenträgers: 512 Byte.",
+        "Signatur: Die Signatur ist ein fester Erkennungstext („CMD HD“) mit 8 festen Bytes, an dem die Anwendung den Anfang der CMD-HD erkennt."
+      ],
+      "step": "4 | CMD-HD-Signatur suchen | Die Signatur wurde bei X = 0 gefunden (bei 4,6 % der Datei); die CMD-HD beginnt bei Block 0. | X·$200 + $05F0 | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [
+        "Konfigurationsblock: Der Konfigurationsblock ist ein 512 Byte großer Bereich am Anfang der CMD-HD mit Einstellungen und der Laufwerkstabelle."
+      ],
+      "step": "5 | Konfigurationsblock lesen | Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden. |  | info | info | skipped=True | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [
+        "Laufwerkstabelle: Die Laufwerkstabelle legt fest, welcher Datenträger an welcher Stelle des gemeinsamen Blockbereichs beginnt."
+      ],
+      "step": "6 | Laufwerkstabelle auswerten | Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden. |  | info | info | skipped=True | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [
+        "Partitionstabelle: Die Partitionstabelle listet alle Partitionen mit Name, Typ, Start und Größe.",
+        "Partition: Eine Partition ist ein Teilbereich der CMD-HD, der wie ein eigenes Diskettenlaufwerk benutzt wird."
+      ],
+      "step": "7 | Partitionstabelle lesen | Die Lage der Partitionstabelle zeigt hinter das Dateiende; es werden keine Partitionen angezeigt. |  | error | error | skipped=False | expanded=True | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "8.1 | info | Datenträger 0 (s.dhd, ID 0 / LUN 0): Start bei Block 0, eigener Bereich bis Block 64, angezeigt mit 64 Blöcke (32 KB). Die Position stammt aus der Laufwerkstabelle. | Block 0 | ['disk', 0]"
+      ],
+      "explanations": [],
+      "step": "8 | Datenträger anordnen | 1 Datenträger wurde im gemeinsamen Blockbereich der CMD-HD angeordnet. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "9.1 | info | Datenträger 0: 1 Partition bzw. Teil. |  | ['disk', 0]"
+      ],
+      "explanations": [],
+      "step": "9 | Partitionen den Datenträgern zuordnen | 1 Partition zugeordnet; 0 davon verteilen sich auf mehrere Datenträger. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "10.1 | info | Reiter „Partitionen“: 1 Partition in der Tabelle. |  | None",
+        "10.2 | info | Reiter „DevBlock“: Hinweis, dass kein Konfigurationsblock gefunden wurde. |  | None",
+        "10.3 | info | Grafik: 1 Zeile, eine je Datenträger. |  | None"
+      ],
+      "explanations": [],
+      "step": "10 | Ergebnis | Angezeigt werden 1 Datenträger und 1 Partition; 0 Hinweise und 1 Fehler. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    }
+  ],
+  "text": [
+    "Analyse: s.dhd",
+    "Datei: <ordner>/s.dhd",
+    "Geöffnet: 12.12.2026 14:03:27",
+    "Ergebnis: erfolgreich – 0 Hinweise, 1 Fehler",
+    "",
+    "1  [Info]  Datei prüfen: Die Datei hat die Endung .dhd und ist 32 KB groß.  |  32768 Byte",
+    "  1.1  [Info]  Gewählt wurde die Datei <ordner>/s.dhd.",
+    "  1.2  [Info]  Die Endung .dhd passt.",
+    "  1.3  [Info]  Die Datei ist vorhanden und 32 KB groß.  |  32768 Byte",
+    "2  [Info]  Zugehörige LUN-Dateien suchen: Es wurden keine weiteren Dateien gefunden; die DHD-Datei ist der einzige Datenträger.",
+    "    (Datenträger: Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.)",
+    "    (LUN: ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7).)",
+    "  2.1  [Info]  Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel s.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0.",
+    "  2.2  [Info]  s.dhd: ID 0 / LUN 0, 32 KB.  |  32768 Byte",
+    "  2.3  [Info]  Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei.",
+    "3  [Info]  Dateien sperren: Die Datei wurde gesperrt, damit kein anderes Programm sie gleichzeitig verändert.",
+    "    (Sperre: Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert.)",
+    "  3.1  [Info]  s.dhd wurde gesperrt.",
+    "4  [Info]  CMD-HD-Signatur suchen: Die Signatur wurde bei X = 0 gefunden (bei 4,6 % der Datei); die CMD-HD beginnt bei Block 0.  |  X·$200 + $05F0",
+    "    (Block: Ein Block ist die kleinste Einheit eines Datenträgers: 512 Byte.)",
+    "    (Signatur: Die Signatur ist ein fester Erkennungstext („CMD HD“) mit 8 festen Bytes, an dem die Anwendung den Anfang der CMD-HD erkennt.)",
+    "  4.1  [Info]  Die CMD-HD kann alle 128 Blöcke beginnen. An jeder dieser Stellen X wird geprüft, ob 1520 Byte dahinter die Signatur steht.",
+    "  4.2  [Info]  Stelle X = 0: Signatur gefunden. Die CMD-HD beginnt bei Block 0.  |  Datei $0005F0 · $05F0",
+    "5  [Info]  Konfigurationsblock lesen: Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden.",
+    "    (Konfigurationsblock: Der Konfigurationsblock ist ein 512 Byte großer Bereich am Anfang der CMD-HD mit Einstellungen und der Laufwerkstabelle.)",
+    "6  [Info]  Laufwerkstabelle auswerten: Übersprungen: Der Konfigurationsblock konnte nicht gelesen werden.",
+    "    (Laufwerkstabelle: Die Laufwerkstabelle legt fest, welcher Datenträger an welcher Stelle des gemeinsamen Blockbereichs beginnt.)",
+    "7  [Fehler]  Partitionstabelle lesen: Die Lage der Partitionstabelle zeigt hinter das Dateiende; es werden keine Partitionen angezeigt.",
+    "    (Partitionstabelle: Die Partitionstabelle listet alle Partitionen mit Name, Typ, Start und Größe.)",
+    "    (Partition: Eine Partition ist ein Teilbereich der CMD-HD, der wie ein eigenes Diskettenlaufwerk benutzt wird.)",
+    "8  [Info]  Datenträger anordnen: 1 Datenträger wurde im gemeinsamen Blockbereich der CMD-HD angeordnet.",
+    "  8.1  [Info]  Datenträger 0 (s.dhd, ID 0 / LUN 0): Start bei Block 0, eigener Bereich bis Block 64, angezeigt mit 64 Blöcke (32 KB). Die Position stammt aus der Laufwerkstabelle.  |  Block 0",
+    "9  [Info]  Partitionen den Datenträgern zuordnen: 1 Partition zugeordnet; 0 davon verteilen sich auf mehrere Datenträger.",
+    "  9.1  [Info]  Datenträger 0: 1 Partition bzw. Teil.",
+    "10  [Info]  Ergebnis: Angezeigt werden 1 Datenträger und 1 Partition; 0 Hinweise und 1 Fehler.",
+    "  10.1  [Info]  Reiter „Partitionen“: 1 Partition in der Tabelle.",
+    "  10.2  [Info]  Reiter „DevBlock“: Hinweis, dass kein Konfigurationsblock gefunden wurde.",
+    "  10.3  [Info]  Grafik: 1 Zeile, eine je Datenträger."
+  ]
+}

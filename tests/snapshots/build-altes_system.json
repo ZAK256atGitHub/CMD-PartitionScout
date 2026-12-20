@@ -1,0 +1,62 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "leave_hdtools",
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  altes_system: Installation 1: HD-DOS installiert, Startblock 384 (<t>)",
+    "    Partition 1 'ALT' (native) angelegt [1/1] (<t>; )",
+    "  altes_system: Installation 1: 1 Schritte ausgeführt (<t>)",
+    "  altes_system: Installation 2: HD-DOS installiert, Startblock 4096 (<t>)",
+    "    Partition 1 'NEU' (native) angelegt [1/2] (<t>; )",
+    "    Partition 2 'NEU81' (1581) angelegt [2/2] (<t>; )",
+    "  altes_system: Installation 2: 2 Schritte ausgeführt (<t>)",
+    "  altes_system: zusammengesetzt bei Block 4096 (<t>)",
+    "  altes_system: Laufwerksstatus gelesen (<t>)",
+    "  altes_system: $=P gelesen (<t>)",
+    "  altes_system: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "altes_system",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "altes_system.dhd",
+      true,
+      false
+    ],
+    [
+      "altes_system.dhd",
+      true,
+      false
+    ],
+    [
+      "altes_system.oben.dhd",
+      true,
+      false
+    ],
+    [
+      "altes_system.oben.dhd",
+      true,
+      false
+    ],
+    [
+      "altes_system.dhd",
+      false,
+      false
+    ]
+  ]
+}

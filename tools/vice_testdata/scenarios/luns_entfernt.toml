@@ -1,0 +1,54 @@
+description = "Wie luns_grenze, danach ID 1/LUN 0 mit add drive entfernt; die Datei .s10 bleibt daneben"
+image_size = "4 MiB"
+expected_hints = [
+    "ID 1 / LUN 0 steht nicht in der Laufwerkstabelle",
+    # Spec 028: ZWEITE und D41 liegen (teilweise) auf .s10, das HD-DOS nicht erreicht.
+    "Sie liegt ab Block 12288 auf luns_entfernt.s10, der nicht in der Laufwerkstabelle steht",
+    "Sie liegt ab Block 14416 auf luns_entfernt.s10, der nicht in der Laufwerkstabelle steht",
+]
+
+# Spec 027, research R2/D1. Aufbau wie luns_grenze:
+# Laufwerkstabelle vor dem Entfernen: 0/0 (Block 0–8192), 1/0 (8192–14336), 0/1 (14336–18432).
+#   GRENZE 528–8720   über die Grenze 8192 von der DHD-Datei auf .s10
+#   D81    8720–10320 auf .s10
+#   ZWEITE 10320–14416 über die Grenze 14336 von .s10 auf .s01
+#   D41    14416–14758 auf .s01
+# Danach entfernt „add drive“ ID 1/LUN 0: 0/1 rückt auf Platz 1 mit Startblock 8192,
+# die Endmarke liegt bei 12288. Die Partitionstabelle bleibt unverändert; ihre Starts
+# zeigen jetzt auf andere Daten. Die Anwendung ordnet .s10 hinter .s01 an (ab 12288).
+
+[[drive]]
+id = 1
+lun = 0
+size = "3 MiB"
+
+[[drive]]
+id = 0
+lun = 1
+size = "2 MiB"
+
+[[partition]]
+number = 1
+name = "GRENZE"
+type = "native"
+blocks = 16384
+
+[[partition]]
+number = 2
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 3
+name = "ZWEITE"
+type = "native"
+blocks = 8192
+
+[[partition]]
+number = 4
+name = "D41"
+type = "1541"
+
+[[remove_drive]]
+id = 1
+lun = 0

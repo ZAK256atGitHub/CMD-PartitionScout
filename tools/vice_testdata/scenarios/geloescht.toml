@@ -1,0 +1,67 @@
+description = "Gelöschte Partitionen: Mitte und Ende gelöscht, Nummer wiederverwendet, neue Nummer angehängt"
+image_size = "32 MiB"
+expected_hints = []
+
+# Spec 022, research R8. HD-Tools rückt beim Löschen die folgenden Partitionen
+# nach vorne; gelöschte Einträge bleiben als Reste mit Typ 00 in der Tabelle.
+
+[[step]]
+action = "create"
+number = 1
+name = "ERSTE"
+type = "1541"
+
+[[step]]
+action = "create"
+number = 2
+name = "MITTE"
+type = "native"
+blocks = 512
+
+[[step]]
+action = "create"
+number = 3
+name = "DRITTE"
+type = "1581"
+
+[[step]]
+action = "create"
+number = 4
+name = "VIERTE"
+type = "1571"
+
+[[step]]
+action = "create"
+number = 5
+name = "LETZTE"
+type = "1541"
+
+# Mitte: 3, 4 und 5 rücken nach
+[[step]]
+action = "delete"
+number = 2
+
+# zuletzt angelegte Partition: nichts rückt nach
+[[step]]
+action = "delete"
+number = 5
+
+# Mitte: 4 rückt nach, der Rest 3 zeigt danach in Partition 4
+[[step]]
+action = "delete"
+number = 3
+
+# gelöschte Nummer wiederverwenden
+[[step]]
+action = "create"
+number = 2
+name = "NEU2"
+type = "1581"
+
+# nie belegte Nummer; HD-Tools überspringt dabei die belegte 4
+[[step]]
+action = "create"
+number = 6
+name = "NEU6"
+type = "native"
+blocks = 256

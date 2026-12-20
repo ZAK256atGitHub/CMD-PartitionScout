@@ -1,0 +1,133 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "ERSTE",
+        "number": 1,
+        "type_text": "41"
+      },
+      {
+        "name": "NEU2",
+        "number": 2,
+        "type_text": "81"
+      },
+      {
+        "name": "VIERTE",
+        "number": 4,
+        "type_text": "71"
+      },
+      {
+        "name": "NEU6",
+        "number": 6,
+        "type_text": "NAT"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "geloescht",
+  "scenario_values": {
+    "deleted": [
+      {
+        "name": "DRITTE",
+        "number": 3
+      },
+      {
+        "name": "LETZTE",
+        "number": 5
+      }
+    ],
+    "expected_hints": [],
+    "partitions": [
+      {
+        "name": "ERSTE",
+        "number": 1,
+        "type": "1541"
+      },
+      {
+        "name": "VIERTE",
+        "number": 4,
+        "type": "1571"
+      },
+      {
+        "name": "NEU2",
+        "number": 2,
+        "type": "1581"
+      },
+      {
+        "blocks": 256,
+        "name": "NEU6",
+        "number": 6,
+        "type": "native"
+      }
+    ],
+    "steps": [
+      {
+        "action": "create",
+        "name": "ERSTE",
+        "number": 1,
+        "type": "1541"
+      },
+      {
+        "action": "create",
+        "blocks": 512,
+        "name": "MITTE",
+        "number": 2,
+        "type": "native"
+      },
+      {
+        "action": "create",
+        "name": "DRITTE",
+        "number": 3,
+        "type": "1581"
+      },
+      {
+        "action": "create",
+        "name": "VIERTE",
+        "number": 4,
+        "type": "1571"
+      },
+      {
+        "action": "create",
+        "name": "LETZTE",
+        "number": 5,
+        "type": "1541"
+      },
+      {
+        "action": "delete",
+        "name": "MITTE",
+        "number": 2
+      },
+      {
+        "action": "delete",
+        "name": "LETZTE",
+        "number": 5
+      },
+      {
+        "action": "delete",
+        "name": "DRITTE",
+        "number": 3
+      },
+      {
+        "action": "create",
+        "name": "NEU2",
+        "number": 2,
+        "type": "1581"
+      },
+      {
+        "action": "create",
+        "blocks": 256,
+        "name": "NEU6",
+        "number": 6,
+        "type": "native"
+      }
+    ]
+  }
+}

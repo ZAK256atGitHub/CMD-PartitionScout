@@ -1,0 +1,81 @@
+{
+  "counts": [
+    5,
+    0,
+    2
+  ],
+  "file": [
+    "fehlt.dhd",
+    "<ordner>/fehlt.dhd",
+    "2026-12-12T14:03:27",
+    false
+  ],
+  "markdown": [
+    "# Analyse: fehlt.dhd",
+    "",
+    "- **Datei:** `<ordner>/fehlt.dhd`",
+    "- **Geöffnet:** 12.12.2026 14:03:27",
+    "- **Ergebnis:** fehlgeschlagen – 0 Hinweise, 2 Fehler",
+    "",
+    "## Übersicht",
+    "",
+    "| Nr. | Stufe | Schritt | Ergebnis |",
+    "|----:|-------|---------|----------|",
+    "| 1 | ❌ Fehler | [Datei prüfen](#schritt-1) | Die Datei existiert nicht. |",
+    "| 2 | ❌ Fehler | [Öffnen abgebrochen](#schritt-2) | Meldung |",
+    "",
+    "<a id=\"schritt-1\"></a>",
+    "",
+    "## 1. Datei prüfen",
+    "",
+    "**Stufe:** ❌ Fehler",
+    "",
+    "Die Datei existiert nicht.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 1.1 | ℹ️ Info | Gewählt wurde die Datei <ordner>/fehlt.dhd. |  |",
+    "| 1.2 | ℹ️ Info | Die Endung .dhd passt. |  |",
+    "",
+    "<a id=\"schritt-2\"></a>",
+    "",
+    "## 2. Öffnen abgebrochen",
+    "",
+    "**Stufe:** ❌ Fehler",
+    "",
+    "Meldung",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 2.1 | ℹ️ Info | Weiterhin wird andere.dhd angezeigt. |  |"
+  ],
+  "steps": [
+    {
+      "entries": [
+        "1.1 | info | Gewählt wurde die Datei <ordner>/fehlt.dhd. |  | None",
+        "1.2 | info | Die Endung .dhd passt. |  | None"
+      ],
+      "explanations": [],
+      "step": "1 | Datei prüfen | Die Datei existiert nicht. |  | error | error | skipped=False | expanded=True | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "2.1 | info | Weiterhin wird andere.dhd angezeigt. |  | None"
+      ],
+      "explanations": [],
+      "step": "2 | Öffnen abgebrochen | Meldung |  | error | error | skipped=False | expanded=True | hints=0 | errors=0"
+    }
+  ],
+  "text": [
+    "Analyse: fehlt.dhd",
+    "Datei: <ordner>/fehlt.dhd",
+    "Geöffnet: 12.12.2026 14:03:27",
+    "Ergebnis: fehlgeschlagen – 0 Hinweise, 2 Fehler",
+    "",
+    "1  [Fehler]  Datei prüfen: Die Datei existiert nicht.",
+    "  1.1  [Info]  Gewählt wurde die Datei <ordner>/fehlt.dhd.",
+    "  1.2  [Info]  Die Endung .dhd passt.",
+    "2  [Fehler]  Öffnen abgebrochen: Meldung",
+    "  2.1  [Info]  Weiterhin wird andere.dhd angezeigt."
+  ]
+}

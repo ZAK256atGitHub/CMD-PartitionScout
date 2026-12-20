@@ -1,0 +1,68 @@
+description = "Reste in Folgesektoren der Partitionstabelle: Sektor 1 gemischt, Sektor 2 nur Reste"
+image_size = "32 MiB"
+expected_hints = []
+
+# Spec 023, research R6. Ein Tabellensektor fasst 8 Einträge:
+# Sektor 1 = Nummern 8–15, Sektor 2 = Nummern 16–23.
+
+[[step]]
+action = "create"
+number = 1
+name = "ERSTE"
+type = "1541"
+
+[[step]]
+action = "create"
+number = 9
+name = "NEUN"
+type = "1541"
+
+[[step]]
+action = "create"
+number = 10
+name = "ZEHN"
+type = "native"
+blocks = 256
+
+[[step]]
+action = "create"
+number = 17
+name = "SIEBZEHN"
+type = "1541"
+
+[[step]]
+action = "create"
+number = 18
+name = "ACHTZEHN"
+type = "native"
+blocks = 256
+
+[[step]]
+action = "create"
+number = 20
+name = "ZWANZIG"
+type = "1581"
+
+# Mitte: 17, 18 und 20 rücken nach
+[[step]]
+action = "delete"
+number = 10
+
+[[step]]
+action = "delete"
+number = 17
+
+[[step]]
+action = "delete"
+number = 18
+
+# zuletzt angelegte Partition: Sektor 2 enthält danach nur noch Reste
+[[step]]
+action = "delete"
+number = 20
+
+[[step]]
+action = "create"
+number = 11
+name = "ELF"
+type = "1541"

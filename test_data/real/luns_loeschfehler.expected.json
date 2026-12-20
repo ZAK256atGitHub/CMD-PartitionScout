@@ -1,0 +1,144 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "drives": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "KLEIN",
+        "number": 1,
+        "type_text": "NAT"
+      },
+      {
+        "name": "GRENZE",
+        "number": 2,
+        "type_text": "NAT"
+      },
+      {
+        "name": "D81",
+        "number": 3,
+        "type_text": "81"
+      },
+      {
+        "name": "ZWEITE",
+        "number": 4,
+        "type_text": "NAT"
+      },
+      {
+        "name": "D41",
+        "number": 5,
+        "type_text": "41"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "luns_loeschfehler",
+  "scenario_values": {
+    "delete_fails": true,
+    "deleted": [],
+    "drives": [
+      {
+        "id": 1,
+        "in_table": true,
+        "lun": 0,
+        "size_bytes": 3145728
+      },
+      {
+        "id": 0,
+        "in_table": true,
+        "lun": 1,
+        "size_bytes": 2097152
+      }
+    ],
+    "expected_hints": [],
+    "partitions": [
+      {
+        "blocks": 256,
+        "name": "KLEIN",
+        "number": 1,
+        "type": "native"
+      },
+      {
+        "blocks": 16384,
+        "name": "GRENZE",
+        "number": 2,
+        "type": "native"
+      },
+      {
+        "name": "D81",
+        "number": 3,
+        "type": "1581"
+      },
+      {
+        "blocks": 8192,
+        "name": "ZWEITE",
+        "number": 4,
+        "type": "native"
+      },
+      {
+        "name": "D41",
+        "number": 5,
+        "type": "1541"
+      }
+    ],
+    "steps": [
+      {
+        "action": "create",
+        "blocks": 256,
+        "name": "KLEIN",
+        "number": 1,
+        "type": "native"
+      },
+      {
+        "action": "create",
+        "blocks": 16384,
+        "name": "GRENZE",
+        "number": 2,
+        "type": "native"
+      },
+      {
+        "action": "create",
+        "name": "D81",
+        "number": 3,
+        "type": "1581"
+      },
+      {
+        "action": "create",
+        "blocks": 8192,
+        "name": "ZWEITE",
+        "number": 4,
+        "type": "native"
+      },
+      {
+        "action": "create",
+        "name": "D41",
+        "number": 5,
+        "type": "1541"
+      },
+      {
+        "action": "delete",
+        "name": "KLEIN",
+        "number": 1
+      }
+    ]
+  }
+}

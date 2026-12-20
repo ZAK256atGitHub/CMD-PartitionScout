@@ -1,0 +1,787 @@
+{
+  "format": 1,
+  "scenarios": {
+    "alle_typen": {
+      "created": "2026-12-15",
+      "description": "Je eine Partition jedes Typs aus HD-Tools, angelegt außer der Nummernfolge",
+      "deviations": [],
+      "image": "alle_typen.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "37ea7a6f1706eef05dee110cc0e058fd0cd0de5ecb08518efc8022549ee6d34d",
+      "sha256_scrubbed": "beb75310684d9c07612f0e04468fb41ea82b7886a893242143bdf3c4a43ea21e",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "altes_system": {
+      "created": "2026-12-16",
+      "description": "Altes System bei 384 unter neuem System bei 4096, aus zwei Installationen zusammengesetzt (Spec 026, research R4)",
+      "deviations": [],
+      "image": "altes_system.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "5d83723f8cf20d0f83acd89f766c7e63649dcca3912156d4e97b7473b8b1a771",
+      "sha256_scrubbed": "dd2e37b5bd19a45b748928e72311d809b9618b27b7fc76ade2c4121816cb1404",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ],
+        [
+          270336,
+          2098176
+        ],
+        [
+          2098688,
+          2162688
+        ]
+      ]
+    },
+    "folgesektoren": {
+      "created": "2026-12-16",
+      "description": "Reste in Folgesektoren der Partitionstabelle: Sektor 1 gemischt, Sektor 2 nur Reste",
+      "deviations": [],
+      "image": "folgesektoren.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "7d0c865db7d4aef550bb47175a7be4e5603c641fb88c718eb5324642c1f9730d",
+      "sha256_scrubbed": "1b8e847dd159bf3a170ec84d00c97e2eda1edb19f5ca02f72344fe7bcf37f2e3",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "geloescht": {
+      "created": "2026-12-15",
+      "description": "Gelöschte Partitionen: Mitte und Ende gelöscht, Nummer wiederverwendet, neue Nummer angehängt",
+      "deviations": [],
+      "image": "geloescht.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "fd98ecef615587add172e5aed636547f27c2173d0d85b28997173ba7a6b35497",
+      "sha256_scrubbed": "91d11e51732f8c5e21096aeb270454ce34607940cf7ac50176fe94f5197d52e4",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "gross": {
+      "created": "2026-12-16",
+      "description": "Große Platte (256 MiB): vier Native-Partitionen à 8 MiB, danach Partitionen hinter 32 MiB",
+      "deviations": [],
+      "image": "gross.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "334701026e4a81d85e11c5dde138a9113ecd060e4148e8173f2f854a58cc5dd6",
+      "sha256_scrubbed": "edd1f7f97f98e25da70e4cc602e2a04d7ba3e096b9909ab1f224affe72754330",
+      "size_bytes": 268435456,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "hinter_dateiende": {
+      "created": "2026-12-15",
+      "description": "Kleine Datei (1 MiB) an einer 8-MiB-Platte; die zuletzt angelegte 1581-Partition reicht über das Dateiende",
+      "deviations": [],
+      "image": "hinter_dateiende.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "18358a8976e3e88c6fe42e7e2aa75ac96378a0e131f6e93921ad662a14a452a3",
+      "sha256_scrubbed": "6df86407f4f1417831be8925a64a9779820cb76832f0ed0a5e1102329b75b67a",
+      "size_bytes": 1048576,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "klein": {
+      "created": "2026-12-16",
+      "description": "Sehr kleine Platte (2 MiB): nach dem System bleibt Platz für wenige Partitionen",
+      "deviations": [],
+      "image": "klein.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "1117f09c1e014925e11125492fc6ca3bfb7cd2b57b7e554a1e531c70516ff8de",
+      "sha256_scrubbed": "1f3a1c9e521e35441b9f0bbfc9c81c91071fbf0caef0dae80a7e199125594312",
+      "size_bytes": 2097152,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "leer": {
+      "created": "2026-12-15",
+      "description": "Nur HD-DOS installiert, nur die Systempartition",
+      "deviations": [],
+      "image": "leer.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "9a27bc33e36270d55df08513686fa541d8a15b38181cdbb517dd0fed07a96b02",
+      "sha256_scrubbed": "4350fcb79b7df7f358d7e82d7c6c1913ac710ffb5e985ecff569f0af26acdc67",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "luns_entfernt": {
+      "created": "2026-12-16",
+      "description": "Wie luns_grenze, danach ID 1/LUN 0 mit add drive entfernt; die Datei .s10 bleibt daneben",
+      "deviations": [],
+      "image": "luns_entfernt.dhd.xz",
+      "lun_files": [
+        {
+          "image": "luns_entfernt.s01.xz",
+          "sha256_raw": "c4e35a35ed04b3eab27ba5a1a1c49c466d0e8e2ddcab90f316bd834e65079877",
+          "sha256_scrubbed": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "size_bytes": 2097152
+        },
+        {
+          "image": "luns_entfernt.s10.xz",
+          "sha256_raw": "ae1b23a480e9d97e1f25a27fc9df35f1ee11d7b85be1aaa20ec69e879d9275d3",
+          "sha256_scrubbed": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+          "size_bytes": 3145728
+        }
+      ],
+      "rebuild_difference": null,
+      "sha256_raw": "4cfe30d8030552e994f02e0c0217f2f790f09a8d6f99b30ef1324b2001656879",
+      "sha256_scrubbed": "8d4b92cf2aed8cd82932fed28bc83d9b3fa8c889706392bc07c4ddfe371b7d85",
+      "size_bytes": 4194304,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "luns_grenze": {
+      "created": "2026-12-16",
+      "description": "Zwei weitere Laufwerke in gemischter Reihenfolge (ID 1/LUN 0 vor ID 0/LUN 1), zwei Partitionen über Laufwerksgrenzen",
+      "deviations": [],
+      "image": "luns_grenze.dhd.xz",
+      "lun_files": [
+        {
+          "image": "luns_grenze.s01.xz",
+          "sha256_raw": "c4e35a35ed04b3eab27ba5a1a1c49c466d0e8e2ddcab90f316bd834e65079877",
+          "sha256_scrubbed": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "size_bytes": 2097152
+        },
+        {
+          "image": "luns_grenze.s10.xz",
+          "sha256_raw": "ae1b23a480e9d97e1f25a27fc9df35f1ee11d7b85be1aaa20ec69e879d9275d3",
+          "sha256_scrubbed": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+          "size_bytes": 3145728
+        }
+      ],
+      "rebuild_difference": null,
+      "sha256_raw": "b436055dfe800a127ff5cba5a2459581a4f56386283ad5386482bcd5c55dd088",
+      "sha256_scrubbed": "9ad23eaadf1c9ea2afd4e1a2108d9b2104d9ef4157f151d5ee5ea6999266e14c",
+      "size_bytes": 4194304,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "luns_loeschen": {
+      "created": "2026-12-16",
+      "description": "Löschen vor Partitionen auf einem anderen Laufwerk: GRENZE gelöscht, D81 und D41 rücken von .s10 in die DHD-Datei, danach neue Partition über die Grenze",
+      "deviations": [],
+      "image": "luns_loeschen.dhd.xz",
+      "lun_files": [
+        {
+          "image": "luns_loeschen.s01.xz",
+          "sha256_raw": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "sha256_scrubbed": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "size_bytes": 2097152
+        },
+        {
+          "image": "luns_loeschen.s10.xz",
+          "sha256_raw": "a44c7c3a2aecd1193811bbe2414ebe772d433c2f55d6fe37f6b0122568b68c9b",
+          "sha256_scrubbed": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+          "size_bytes": 3145728
+        }
+      ],
+      "rebuild_difference": null,
+      "sha256_raw": "5dff753bf19789e4014e96e22d529a2c3f5639e0ff8586f5d447dd1dca7c8fc4",
+      "sha256_scrubbed": "ab948fc2c44da7136e43e95cad174b814ce2c2989dd3823b1b83c8fab370ec86",
+      "size_bytes": 4194304,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "luns_loeschfehler": {
+      "created": "2026-12-16",
+      "description": "Löschfehler über Laufwerksgrenzen: kleine erste Partition gelöscht, HD-DOS bricht beim Nachrücken über die Grenzen ab, die Tabelle bleibt unverändert",
+      "deviations": [],
+      "image": "luns_loeschfehler.dhd.xz",
+      "lun_files": [
+        {
+          "image": "luns_loeschfehler.s01.xz",
+          "sha256_raw": "0f06fb9410d1127ef15389c83341a4fdb9c24b0968013de8cec4de12eb6e0188",
+          "sha256_scrubbed": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "size_bytes": 2097152
+        },
+        {
+          "image": "luns_loeschfehler.s10.xz",
+          "sha256_raw": "ca000812c6da61cbde71b6c3071e78a94fb141ae326feca4788b199d6917f5f6",
+          "sha256_scrubbed": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+          "size_bytes": 3145728
+        }
+      ],
+      "rebuild_difference": null,
+      "sha256_raw": "665291a0306427efc459abc67359d209e79d5befeb658a9fc9119d7370cda243",
+      "sha256_scrubbed": "c9106445cfec638370672756679dc41fe69bba7ca3ccfbe3cc14f1a4aff71aff",
+      "size_bytes": 4194304,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "neuinstallation_abgebrochen": {
+      "created": "2026-12-16",
+      "description": "Zweites create sys bei 4096 ohne Löschen darunter: HD-DOS schreibt ins alte System, rewrite dos bricht mit WRITE ERROR 4 ab (Spec 026, research R3)",
+      "deviations": [],
+      "image": "neuinstallation_abgebrochen.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "a86444cf2a2607bcd49756201e47a372e3aacf25d0cbfe15c917f73439d16172",
+      "sha256_scrubbed": "93aa73776e31bac8465667088497a7d5b65fdea2201d687de28cd5b57cfa15d7",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ],
+        [
+          270336,
+          2098176
+        ],
+        [
+          2098688,
+          2170880
+        ]
+      ]
+    },
+    "start_hoch": {
+      "created": "2026-12-16",
+      "description": "Startblock 4096: unter dem System liegen 2 MiB Nullen, die Signatursuche überspringt 32 Stellen",
+      "deviations": [],
+      "image": "start_hoch.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "1d94d5a7a121bf0edcd226f276eb6da3818c7226192e93a05545c76da6a2a444",
+      "sha256_scrubbed": "8e4286344e0e8180c55911145c843ac3336e95d28ab9f819ef2f56cee45656ba",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          2098176
+        ],
+        [
+          2098688,
+          2162688
+        ]
+      ]
+    },
+    "start_max": {
+      "created": "2026-12-16",
+      "description": "Startblock 32640, die Obergrenze von create sys (Spec 026, research D8)",
+      "deviations": [],
+      "image": "start_max.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "6a1afc31834b2434e1bdb9ee44e4a89d1aa4ca57214478984c2d466b2577e760",
+      "sha256_scrubbed": "c437d430650b9bb4916230b4464bbabe287284dafcf48d84d9741b6e609c42c4",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          16712704
+        ],
+        [
+          16713216,
+          16777216
+        ]
+      ]
+    },
+    "start_null": {
+      "created": "2026-12-16",
+      "description": "Startblock 0: das System beginnt am Anfang der Datei, create sys fragt nicht nach dem Bereich darunter",
+      "deviations": [],
+      "image": "start_null.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "e32dd50693d6112e7836ddf34aead6ac213417b27a9ff7bc76fc777cc11e8d49",
+      "sha256_scrubbed": "3b462a6439c53500fea9d3c7e82b16515d158f5bc8da0df555efd07beed7a25b",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          1024
+        ],
+        [
+          1536,
+          65536
+        ]
+      ]
+    },
+    "viele_luns": {
+      "created": "2026-12-16",
+      "description": "Nachbau von drive56: 54 weitere Laufwerke in gemischter Reihenfolge (55 in der Laufwerkstabelle) und ID 6/LUN 7 außerhalb der Tabelle",
+      "deviations": [],
+      "image": "viele_luns.dhd.xz",
+      "lun_files": [
+        {
+          "image": "viele_luns.s01.xz",
+          "sha256_raw": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "sha256_scrubbed": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+          "size_bytes": 2097152
+        },
+        {
+          "image": "viele_luns.s02.xz",
+          "sha256_raw": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+          "sha256_scrubbed": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+          "size_bytes": 3145728
+        },
+        {
+          "image": "viele_luns.s03.xz",
+          "sha256_raw": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "sha256_scrubbed": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "size_bytes": 4194304
+        },
+        {
+          "image": "viele_luns.s04.xz",
+          "sha256_raw": "c036cbb7553a909f8b8877d4461924307f27ecb66cff928eeeafd569c3887e29",
+          "sha256_scrubbed": "c036cbb7553a909f8b8877d4461924307f27ecb66cff928eeeafd569c3887e29",
+          "size_bytes": 5242880
+        },
+        {
+          "image": "viele_luns.s05.xz",
+          "sha256_raw": "b69dae56a14d1a8314ed40664c4033ea0a550eea2673e04df42a66ac6b9faf2c",
+          "sha256_scrubbed": "b69dae56a14d1a8314ed40664c4033ea0a550eea2673e04df42a66ac6b9faf2c",
+          "size_bytes": 6291456
+        },
+        {
+          "image": "viele_luns.s06.xz",
+          "sha256_raw": "e4e5749032a5163c45125eccf3e8598ba5ed840df442c97e1d5ad4ad84359605",
+          "sha256_scrubbed": "e4e5749032a5163c45125eccf3e8598ba5ed840df442c97e1d5ad4ad84359605",
+          "size_bytes": 7340032
+        },
+        {
+          "image": "viele_luns.s07.xz",
+          "sha256_raw": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74",
+          "sha256_scrubbed": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74",
+          "size_bytes": 8388608
+        },
+        {
+          "image": "viele_luns.s10.xz",
+          "sha256_raw": "d2ee4703cd9698945ca7b9fe1689ea3095597eac1a0afd8dba00cac7894fdc43",
+          "sha256_scrubbed": "d2ee4703cd9698945ca7b9fe1689ea3095597eac1a0afd8dba00cac7894fdc43",
+          "size_bytes": 9437184
+        },
+        {
+          "image": "viele_luns.s11.xz",
+          "sha256_raw": "e5b844cc57f57094ea4585e235f36c78c1cd222262bb89d53c94dcb4d6b3e55d",
+          "sha256_scrubbed": "e5b844cc57f57094ea4585e235f36c78c1cd222262bb89d53c94dcb4d6b3e55d",
+          "size_bytes": 10485760
+        },
+        {
+          "image": "viele_luns.s12.xz",
+          "sha256_raw": "d4d2639ad94b0211839461226eb57a5e185829e5c4a9783c2da9f0a3da032bf5",
+          "sha256_scrubbed": "d4d2639ad94b0211839461226eb57a5e185829e5c4a9783c2da9f0a3da032bf5",
+          "size_bytes": 11534336
+        },
+        {
+          "image": "viele_luns.s13.xz",
+          "sha256_raw": "cfadd44a103cbd6d5726fa07b27d7aad2f67ed3930ff96901c486a5beaf7e723",
+          "sha256_scrubbed": "cfadd44a103cbd6d5726fa07b27d7aad2f67ed3930ff96901c486a5beaf7e723",
+          "size_bytes": 12582912
+        },
+        {
+          "image": "viele_luns.s14.xz",
+          "sha256_raw": "38ad4ad4d56a9f8e0a9aeb8670fa7acfe84939b39d7af9917a777ab71c96df30",
+          "sha256_scrubbed": "38ad4ad4d56a9f8e0a9aeb8670fa7acfe84939b39d7af9917a777ab71c96df30",
+          "size_bytes": 13631488
+        },
+        {
+          "image": "viele_luns.s15.xz",
+          "sha256_raw": "e86bae8c0598c4ff83c695f467daa4a1e8fa01d57f9140372993366204022a4d",
+          "sha256_scrubbed": "e86bae8c0598c4ff83c695f467daa4a1e8fa01d57f9140372993366204022a4d",
+          "size_bytes": 14680064
+        },
+        {
+          "image": "viele_luns.s16.xz",
+          "sha256_raw": "167b76d3a8d20df15c421d48877c330597f6309d6b55c7b5327df5d89a51423f",
+          "sha256_scrubbed": "167b76d3a8d20df15c421d48877c330597f6309d6b55c7b5327df5d89a51423f",
+          "size_bytes": 15728640
+        },
+        {
+          "image": "viele_luns.s17.xz",
+          "sha256_raw": "080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e",
+          "sha256_scrubbed": "080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e",
+          "size_bytes": 16777216
+        },
+        {
+          "image": "viele_luns.s20.xz",
+          "sha256_raw": "22427fd5e24f1989afefbda75c8daf74aa02a1d4b2ba47dae755b275d35da5cf",
+          "sha256_scrubbed": "22427fd5e24f1989afefbda75c8daf74aa02a1d4b2ba47dae755b275d35da5cf",
+          "size_bytes": 17825792
+        },
+        {
+          "image": "viele_luns.s21.xz",
+          "sha256_raw": "0f6412c73e8eb08468224093bb7c01793f5ce5b8011be10f62a534d7b2fb1aa7",
+          "sha256_scrubbed": "0f6412c73e8eb08468224093bb7c01793f5ce5b8011be10f62a534d7b2fb1aa7",
+          "size_bytes": 18874368
+        },
+        {
+          "image": "viele_luns.s22.xz",
+          "sha256_raw": "4ace9539273c057e9653f6560c7fb285e28f35255f452255a1b89e67e4fe9a95",
+          "sha256_scrubbed": "4ace9539273c057e9653f6560c7fb285e28f35255f452255a1b89e67e4fe9a95",
+          "size_bytes": 19922944
+        },
+        {
+          "image": "viele_luns.s23.xz",
+          "sha256_raw": "41df5ea7360549148a149b5a059924e70271d24727836a089eb799d04ddf9f4a",
+          "sha256_scrubbed": "cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc",
+          "size_bytes": 20971520
+        },
+        {
+          "image": "viele_luns.s24.xz",
+          "sha256_raw": "e5699dfba328f8ea58f0cec082bb38bd21137651b3c01e3a14cc62cbca2697ff",
+          "sha256_scrubbed": "e5699dfba328f8ea58f0cec082bb38bd21137651b3c01e3a14cc62cbca2697ff",
+          "size_bytes": 22020096
+        },
+        {
+          "image": "viele_luns.s25.xz",
+          "sha256_raw": "649a226bd54844e305b1fd6d2e42bdc64adab7723c3bbb9d3c4c8897fe1d3e70",
+          "sha256_scrubbed": "649a226bd54844e305b1fd6d2e42bdc64adab7723c3bbb9d3c4c8897fe1d3e70",
+          "size_bytes": 23068672
+        },
+        {
+          "image": "viele_luns.s26.xz",
+          "sha256_raw": "bcf769e78ec21822f50dbaba49ff7b9a68a904719f08f62dc28ec692e4f8c7f3",
+          "sha256_scrubbed": "bcf769e78ec21822f50dbaba49ff7b9a68a904719f08f62dc28ec692e4f8c7f3",
+          "size_bytes": 24117248
+        },
+        {
+          "image": "viele_luns.s27.xz",
+          "sha256_raw": "95aeaae03b56c171cf88753c821630a3c24f1fcf406cec3e17d56781aa3f8369",
+          "sha256_scrubbed": "95aeaae03b56c171cf88753c821630a3c24f1fcf406cec3e17d56781aa3f8369",
+          "size_bytes": 25165824
+        },
+        {
+          "image": "viele_luns.s30.xz",
+          "sha256_raw": "394c345f0b0c63ee652627a62eed069244d35c4d5134e4f07d4eabb51afda47e",
+          "sha256_scrubbed": "394c345f0b0c63ee652627a62eed069244d35c4d5134e4f07d4eabb51afda47e",
+          "size_bytes": 26214400
+        },
+        {
+          "image": "viele_luns.s31.xz",
+          "sha256_raw": "5809d4ec68138c737b1b000db4c6ec60983e94544efd893bdfa40ebf19af60f4",
+          "sha256_scrubbed": "5809d4ec68138c737b1b000db4c6ec60983e94544efd893bdfa40ebf19af60f4",
+          "size_bytes": 27262976
+        },
+        {
+          "image": "viele_luns.s32.xz",
+          "sha256_raw": "690c1ba61ab81ab5a0e055c06a615df215f48d45bbeabfa512c22c481b5c4ea3",
+          "sha256_scrubbed": "690c1ba61ab81ab5a0e055c06a615df215f48d45bbeabfa512c22c481b5c4ea3",
+          "size_bytes": 28311552
+        },
+        {
+          "image": "viele_luns.s33.xz",
+          "sha256_raw": "f8280c81b347b01405277bf9e8bf0685ae8be863ff104797c65b7169f8203fd2",
+          "sha256_scrubbed": "f8280c81b347b01405277bf9e8bf0685ae8be863ff104797c65b7169f8203fd2",
+          "size_bytes": 29360128
+        },
+        {
+          "image": "viele_luns.s34.xz",
+          "sha256_raw": "18ca48c8f7e87d45291efb5d81ad0bff4254db1e61c3197053e21ee2ab79aa35",
+          "sha256_scrubbed": "18ca48c8f7e87d45291efb5d81ad0bff4254db1e61c3197053e21ee2ab79aa35",
+          "size_bytes": 30408704
+        },
+        {
+          "image": "viele_luns.s35.xz",
+          "sha256_raw": "75c91b29d5522c8a97c779e50bc33f11e07ed37b2baa31c8c727016e92915c1d",
+          "sha256_scrubbed": "75c91b29d5522c8a97c779e50bc33f11e07ed37b2baa31c8c727016e92915c1d",
+          "size_bytes": 31457280
+        },
+        {
+          "image": "viele_luns.s36.xz",
+          "sha256_raw": "18a393d1a505e22ccf3e29effe3005ea8627e4c36b7cca0e53f58121f49b67e1",
+          "sha256_scrubbed": "18a393d1a505e22ccf3e29effe3005ea8627e4c36b7cca0e53f58121f49b67e1",
+          "size_bytes": 32505856
+        },
+        {
+          "image": "viele_luns.s37.xz",
+          "sha256_raw": "83ee47245398adee79bd9c0a8bc57b821e92aba10f5f9ade8a5d1fae4d8c4302",
+          "sha256_scrubbed": "83ee47245398adee79bd9c0a8bc57b821e92aba10f5f9ade8a5d1fae4d8c4302",
+          "size_bytes": 33554432
+        },
+        {
+          "image": "viele_luns.s40.xz",
+          "sha256_raw": "c28a8f34a7efbd4cffe424a21e4a6e4d5bfa8b5daccc381f9eb3c1dc5bac689c",
+          "sha256_scrubbed": "c28a8f34a7efbd4cffe424a21e4a6e4d5bfa8b5daccc381f9eb3c1dc5bac689c",
+          "size_bytes": 34603008
+        },
+        {
+          "image": "viele_luns.s41.xz",
+          "sha256_raw": "dd34b32ba0522e06e609f351620991e1af517dc3be2475e5875be645c16ba5e0",
+          "sha256_scrubbed": "dd34b32ba0522e06e609f351620991e1af517dc3be2475e5875be645c16ba5e0",
+          "size_bytes": 35651584
+        },
+        {
+          "image": "viele_luns.s42.xz",
+          "sha256_raw": "b2488ec4b42d5aa274cb442efbd9cbea2140a88d1c1b322c8b23a52d8ec0ab5f",
+          "sha256_scrubbed": "b2488ec4b42d5aa274cb442efbd9cbea2140a88d1c1b322c8b23a52d8ec0ab5f",
+          "size_bytes": 36700160
+        },
+        {
+          "image": "viele_luns.s43.xz",
+          "sha256_raw": "d4d77915154843d612e41c6a72645b31766b8f0d9d53c4980d8b31bacb90c8f3",
+          "sha256_scrubbed": "d4d77915154843d612e41c6a72645b31766b8f0d9d53c4980d8b31bacb90c8f3",
+          "size_bytes": 37748736
+        },
+        {
+          "image": "viele_luns.s44.xz",
+          "sha256_raw": "80936832a79738a37b225ce06af9b9ca8bea4797dd8ee2141f7e165061488190",
+          "sha256_scrubbed": "80936832a79738a37b225ce06af9b9ca8bea4797dd8ee2141f7e165061488190",
+          "size_bytes": 38797312
+        },
+        {
+          "image": "viele_luns.s45.xz",
+          "sha256_raw": "fe31c5819c596f9d58cac2539e2223b76ca44a213c00db244b8d199a84de62a7",
+          "sha256_scrubbed": "fe31c5819c596f9d58cac2539e2223b76ca44a213c00db244b8d199a84de62a7",
+          "size_bytes": 39845888
+        },
+        {
+          "image": "viele_luns.s46.xz",
+          "sha256_raw": "f66a65a702b4ef31832f64bdacec9d34db012b8148845d88ef4b7248c4b76943",
+          "sha256_scrubbed": "f66a65a702b4ef31832f64bdacec9d34db012b8148845d88ef4b7248c4b76943",
+          "size_bytes": 40894464
+        },
+        {
+          "image": "viele_luns.s47.xz",
+          "sha256_raw": "80a3721188e40218b08b26776bc53bdae81e4784fff71d71450a197319cba113",
+          "sha256_scrubbed": "80a3721188e40218b08b26776bc53bdae81e4784fff71d71450a197319cba113",
+          "size_bytes": 41943040
+        },
+        {
+          "image": "viele_luns.s50.xz",
+          "sha256_raw": "1905da59e2fb6c4049952c39c2504eded8089593c355d69e690582d82b991065",
+          "sha256_scrubbed": "1905da59e2fb6c4049952c39c2504eded8089593c355d69e690582d82b991065",
+          "size_bytes": 42991616
+        },
+        {
+          "image": "viele_luns.s51.xz",
+          "sha256_raw": "27e6841aa5c27b5c35e00ba393fcc93d3bef21d627dd2bfe3b0d421ed85e3375",
+          "sha256_scrubbed": "27e6841aa5c27b5c35e00ba393fcc93d3bef21d627dd2bfe3b0d421ed85e3375",
+          "size_bytes": 44040192
+        },
+        {
+          "image": "viele_luns.s52.xz",
+          "sha256_raw": "39f7c6d38af574fe2c90ef400dfaba8ef8edccd11bdac998a3f8143a86837331",
+          "sha256_scrubbed": "39f7c6d38af574fe2c90ef400dfaba8ef8edccd11bdac998a3f8143a86837331",
+          "size_bytes": 45088768
+        },
+        {
+          "image": "viele_luns.s53.xz",
+          "sha256_raw": "cab402b1d940636377c25957f28292c95666327a2f62c6b4f080d8b93b789ee3",
+          "sha256_scrubbed": "cab402b1d940636377c25957f28292c95666327a2f62c6b4f080d8b93b789ee3",
+          "size_bytes": 46137344
+        },
+        {
+          "image": "viele_luns.s54.xz",
+          "sha256_raw": "c5167043575395bd810aa4b5246679f794c527b598dc21befba0cbb865137dd2",
+          "sha256_scrubbed": "c5167043575395bd810aa4b5246679f794c527b598dc21befba0cbb865137dd2",
+          "size_bytes": 47185920
+        },
+        {
+          "image": "viele_luns.s55.xz",
+          "sha256_raw": "ee2501c2eb48a02586fccc4efb960108585f6848951bbf5647f91c759b1690c7",
+          "sha256_scrubbed": "ee2501c2eb48a02586fccc4efb960108585f6848951bbf5647f91c759b1690c7",
+          "size_bytes": 48234496
+        },
+        {
+          "image": "viele_luns.s56.xz",
+          "sha256_raw": "4e20916a1ebd7704cbe7139674b7658afe213f9536f64e6f6c7a8675e7497624",
+          "sha256_scrubbed": "4e20916a1ebd7704cbe7139674b7658afe213f9536f64e6f6c7a8675e7497624",
+          "size_bytes": 49283072
+        },
+        {
+          "image": "viele_luns.s57.xz",
+          "sha256_raw": "152ba99dbaf6c7dde5955a8484835194ed4fc0f20a0ea774667f148a25cb03c4",
+          "sha256_scrubbed": "152ba99dbaf6c7dde5955a8484835194ed4fc0f20a0ea774667f148a25cb03c4",
+          "size_bytes": 50331648
+        },
+        {
+          "image": "viele_luns.s60.xz",
+          "sha256_raw": "aad1a238b705cba837f47119f42a40f58d4271ebc33fff0be04eed37bc908c62",
+          "sha256_scrubbed": "aad1a238b705cba837f47119f42a40f58d4271ebc33fff0be04eed37bc908c62",
+          "size_bytes": 51380224
+        },
+        {
+          "image": "viele_luns.s61.xz",
+          "sha256_raw": "8565a714dca840f8652c5bae9249ab05f5fb5a4f9f13fbe23304b10f68252da2",
+          "sha256_scrubbed": "8565a714dca840f8652c5bae9249ab05f5fb5a4f9f13fbe23304b10f68252da2",
+          "size_bytes": 52428800
+        },
+        {
+          "image": "viele_luns.s62.xz",
+          "sha256_raw": "71c6d5fd8dd1da3cf57350f89797980a8667e35d1db9342f5924c283128bcec5",
+          "sha256_scrubbed": "71c6d5fd8dd1da3cf57350f89797980a8667e35d1db9342f5924c283128bcec5",
+          "size_bytes": 53477376
+        },
+        {
+          "image": "viele_luns.s63.xz",
+          "sha256_raw": "fe17d72b3fec22928879293c1221017274f4aa00da433f42f1a7b71898431f09",
+          "sha256_scrubbed": "fe17d72b3fec22928879293c1221017274f4aa00da433f42f1a7b71898431f09",
+          "size_bytes": 54525952
+        },
+        {
+          "image": "viele_luns.s64.xz",
+          "sha256_raw": "b06d2bd6f2209ed5828cc3a9571fdc34e3d5ec3f944147a88b260ef85a337e13",
+          "sha256_scrubbed": "b06d2bd6f2209ed5828cc3a9571fdc34e3d5ec3f944147a88b260ef85a337e13",
+          "size_bytes": 55574528
+        },
+        {
+          "image": "viele_luns.s65.xz",
+          "sha256_raw": "fec206f44b3cd96f1170f09ef8d5d7cb323f72964ae2451de9b66b769138c67a",
+          "sha256_scrubbed": "fec206f44b3cd96f1170f09ef8d5d7cb323f72964ae2451de9b66b769138c67a",
+          "size_bytes": 56623104
+        },
+        {
+          "image": "viele_luns.s66.xz",
+          "sha256_raw": "56befc37920998d14091febc521e81c4f6ead8c14471ff432e9a5ecaefd6ee62",
+          "sha256_scrubbed": "cff99b70f18ca3032e0576b0c4f4cf7ee1b471c9519c4679eec37952c74d2242",
+          "size_bytes": 57671680
+        },
+        {
+          "image": "viele_luns.s67.xz",
+          "sha256_raw": "8afcb7e7189ce4d112fd245eaa60c3cfcf5a5d5e1d6bf4eb85941d73ef8cfbd5",
+          "sha256_scrubbed": "8afcb7e7189ce4d112fd245eaa60c3cfcf5a5d5e1d6bf4eb85941d73ef8cfbd5",
+          "size_bytes": 58720256
+        }
+      ],
+      "rebuild_difference": null,
+      "sha256_raw": "01cef9b5cc9375b830ce0247e45b4ba51b7fc07532756aeeb71390e5160c3002",
+      "sha256_scrubbed": "079cf9fa195177aab8665d15b1caab9d7d976c19ac6f5a5559e77d7d9b2dd3d4",
+      "size_bytes": 4194304,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    },
+    "volle_tabelle": {
+      "created": "2026-12-15",
+      "description": "Volle Partitionstabelle: alle Nummern 1–254 belegt, je Native mit 256 Blöcken",
+      "deviations": [],
+      "image": "volle_tabelle.dhd.xz",
+      "rebuild_difference": null,
+      "sha256_raw": "09f31fa4eaab27508faf37ecf27d7c63402cb068ab9193891e8483f7f7da0847",
+      "sha256_scrubbed": "4b13b7de95ff4d8fd572e80f84e0825ec4cd4aad6c4c2a44538623bc6a9d89e5",
+      "size_bytes": 33554432,
+      "vice_version": "3.9.0.0",
+      "zero_ranges": [
+        [
+          0,
+          197632
+        ],
+        [
+          198144,
+          262144
+        ]
+      ]
+    }
+  }
+}

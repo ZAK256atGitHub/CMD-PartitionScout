@@ -1,0 +1,127 @@
+{
+  "counts": [
+    54,
+    0,
+    1
+  ],
+  "file": [
+    "klein.dhd",
+    "<ordner>/klein.dhd",
+    "2026-12-12T14:03:27",
+    true
+  ],
+  "steps": [
+    {
+      "entries": [
+        "1.1 | info | Gewählt wurde die Datei <ordner>/klein.dhd. |  | None",
+        "1.2 | info | Die Endung .dhd passt. |  | None",
+        "1.3 | info | Die Datei ist vorhanden und 2 MB groß. | 2097152 Byte | None"
+      ],
+      "explanations": [],
+      "step": "1 | Datei prüfen | Die Datei hat die Endung .dhd und ist 2 MB groß. | 2097152 Byte | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "2.1 | info | Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel klein.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0. |  | None",
+        "2.2 | info | klein.dhd: ID 0 / LUN 0, 2 MB. | 2097152 Byte | ['disk', 0]",
+        "2.3 | info | Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei. |  | None"
+      ],
+      "explanations": [
+        "Datenträger: Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.",
+        "LUN: ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7)."
+      ],
+      "step": "2 | Zugehörige LUN-Dateien suchen | Es wurden keine weiteren Dateien gefunden; die DHD-Datei ist der einzige Datenträger. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "3.1 | info | klein.dhd wurde gesperrt. |  | None"
+      ],
+      "explanations": [
+        "Sperre: Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert."
+      ],
+      "step": "3 | Dateien sperren | Die Datei wurde gesperrt, damit kein anderes Programm sie gleichzeitig verändert. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "4.1 | info | Die CMD-HD kann alle 128 Blöcke beginnen. An jeder dieser Stellen X wird geprüft, ob 1520 Byte dahinter die Signatur steht. |  | None | Block: Ein Block ist die kleinste Einheit eines Datenträgers: 512 Byte.",
+        "4.2 | info | Stelle X = 0: keine Signatur. | Datei $0005F0 | None",
+        "4.3 | info | Stelle X = 128: keine Signatur. | Datei $0105F0 | None",
+        "4.4 | info | Stelle X = 256: keine Signatur. | Datei $0205F0 | None",
+        "4.5 | info | Stelle X = 384: keine Signatur. | Datei $0305F0 | None",
+        "4.6 | info | Stelle X = 512: keine Signatur. | Datei $0405F0 | None",
+        "4.7 | info | Stelle X = 640: keine Signatur. | Datei $0505F0 | None",
+        "4.8 | info | Stelle X = 768: keine Signatur. | Datei $0605F0 | None",
+        "4.9 | info | Stelle X = 896: keine Signatur. | Datei $0705F0 | None",
+        "4.10 | info | Stelle X = 1024: keine Signatur. | Datei $0805F0 | None",
+        "4.11 | info | Stelle X = 1152: keine Signatur. | Datei $0905F0 | None",
+        "4.12 | info | Stelle X = 1280: keine Signatur. | Datei $0A05F0 | None",
+        "4.13 | info | Stelle X = 1408: keine Signatur. | Datei $0B05F0 | None",
+        "4.14 | info | Stelle X = 1536: keine Signatur. | Datei $0C05F0 | None",
+        "4.15 | info | Stelle X = 1664: keine Signatur. | Datei $0D05F0 | None",
+        "4.16 | info | Stelle X = 1792: keine Signatur. | Datei $0E05F0 | None",
+        "4.17 | info | Stelle X = 1920: keine Signatur. | Datei $0F05F0 | None",
+        "4.18 | info | Stelle X = 2048: keine Signatur. | Datei $1005F0 | None",
+        "4.19 | info | Stelle X = 2176: keine Signatur. | Datei $1105F0 | None",
+        "4.20 | info | Stelle X = 2304: keine Signatur. | Datei $1205F0 | None",
+        "4.21 | info | Stelle X = 2432: keine Signatur. | Datei $1305F0 | None",
+        "4.22 | info | Stelle X = 2560: keine Signatur. | Datei $1405F0 | None",
+        "4.23 | info | Stelle X = 2688: keine Signatur. | Datei $1505F0 | None",
+        "4.24 | info | Stelle X = 2816: keine Signatur. | Datei $1605F0 | None",
+        "4.25 | info | Stelle X = 2944: keine Signatur. | Datei $1705F0 | None",
+        "4.26 | info | Stelle X = 3072: keine Signatur. | Datei $1805F0 | None",
+        "4.27 | info | Stelle X = 3200: keine Signatur. | Datei $1905F0 | None",
+        "4.28 | info | Stelle X = 3328: keine Signatur. | Datei $1A05F0 | None",
+        "4.29 | info | Stelle X = 3456: keine Signatur. | Datei $1B05F0 | None",
+        "4.30 | info | Stelle X = 3584: keine Signatur. | Datei $1C05F0 | None",
+        "4.31 | info | Stelle X = 3712: keine Signatur. | Datei $1D05F0 | None",
+        "4.32 | info | Stelle X = 3840: keine Signatur. | Datei $1E05F0 | None",
+        "4.33 | info | Stelle X = 3968: keine Signatur. | Datei $1F05F0 | None"
+      ],
+      "explanations": [
+        "Signatur: Die Signatur ist ein fester Erkennungstext („CMD HD“) mit 8 festen Bytes, an dem die Anwendung den Anfang der CMD-HD erkennt.",
+        "Konfigurationsblock: Der Konfigurationsblock ist ein 512 Byte großer Bereich am Anfang der CMD-HD mit Einstellungen und der Laufwerkstabelle.",
+        "Laufwerkstabelle: Die Laufwerkstabelle legt fest, welcher Datenträger an welcher Stelle des gemeinsamen Blockbereichs beginnt.",
+        "Partitionstabelle: Die Partitionstabelle listet alle Partitionen mit Name, Typ, Start und Größe."
+      ],
+      "step": "4 | CMD-HD-Signatur suchen | Die Signatur wurde an keiner der 32 Stellen gefunden. Ohne Signatur können Konfigurationsblock, Laufwerkstabelle und Partitionstabelle nicht gelesen werden; deshalb entfallen die Schritte 5 bis 7 und 9. | X·$200 + $05F0 | error | error | skipped=False | expanded=True | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [],
+      "step": "5 | Konfigurationsblock lesen | Übersprungen: Ohne CMD-HD-Signatur gibt es keinen Konfigurationsblock. |  | info | info | skipped=True | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [],
+      "step": "6 | Laufwerkstabelle auswerten | Übersprungen: Ohne CMD-HD-Signatur gibt es keinen Konfigurationsblock. Die Dateien werden ohne Laufwerkstabelle angeordnet. |  | info | info | skipped=True | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [
+        "Partition: Eine Partition ist ein Teilbereich der CMD-HD, der wie ein eigenes Diskettenlaufwerk benutzt wird."
+      ],
+      "step": "7 | Partitionstabelle lesen | Übersprungen: Ohne CMD-HD-Signatur gibt es keinen Konfigurationsblock. Es werden keine Partitionen angezeigt. |  | info | info | skipped=True | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "8.1 | info | Datenträger 0 (klein.dhd, ID 0 / LUN 0): Start bei Block 0, eigener Bereich bis offen, angezeigt mit 4096 Blöcke (2 MB). Die DHD-Datei beginnt immer bei Block 0. | Block 0 | ['disk', 0]"
+      ],
+      "explanations": [],
+      "step": "8 | Datenträger anordnen | 1 Datenträger wurde im gemeinsamen Blockbereich der CMD-HD angeordnet. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [],
+      "explanations": [],
+      "step": "9 | Partitionen den Datenträgern zuordnen | Übersprungen: Ohne CMD-HD-Signatur gibt es keinen Konfigurationsblock. Ohne Partitionstabelle gibt es nichts zuzuordnen. |  | info | info | skipped=True | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "10.1 | info | Reiter „Partitionen“: leer, weil keine gültige Partitionstabelle gefunden wurde. |  | None",
+        "10.2 | info | Reiter „DevBlock“: Hinweis, dass kein Konfigurationsblock gefunden wurde. |  | None",
+        "10.3 | info | Grafik: 1 Zeile, eine je Datenträger. |  | None"
+      ],
+      "explanations": [],
+      "step": "10 | Ergebnis | Angezeigt werden 1 Datenträger und 0 Partitionen; 0 Hinweise und 1 Fehler. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    }
+  ]
+}

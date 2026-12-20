@@ -1,0 +1,240 @@
+{
+  "counts": [
+    161,
+    3,
+    0
+  ],
+  "file": [
+    "hinter_dateiende.dhd",
+    "<ordner>/hinter_dateiende.dhd",
+    "2026-12-12T14:03:27",
+    true
+  ],
+  "steps": [
+    {
+      "entries": [
+        "1.1 | info | Gewählt wurde die Datei <ordner>/hinter_dateiende.dhd. |  | None",
+        "1.2 | info | Die Endung .dhd passt. |  | None",
+        "1.3 | info | Die Datei ist vorhanden und 1 MB groß. | 1048576 Byte | None"
+      ],
+      "explanations": [],
+      "step": "1 | Datei prüfen | Die Datei hat die Endung .dhd und ist 1 MB groß. | 1048576 Byte | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "2.1 | info | Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel hinter_dateiende.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0. |  | None",
+        "2.2 | info | hinter_dateiende.dhd: ID 0 / LUN 0, 1 MB. | 1048576 Byte | ['disk', 0]",
+        "2.3 | info | Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei. |  | None"
+      ],
+      "explanations": [
+        "Datenträger: Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.",
+        "LUN: ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7)."
+      ],
+      "step": "2 | Zugehörige LUN-Dateien suchen | Es wurden keine weiteren Dateien gefunden; die DHD-Datei ist der einzige Datenträger. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "3.1 | info | hinter_dateiende.dhd wurde gesperrt. |  | None"
+      ],
+      "explanations": [
+        "Sperre: Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert."
+      ],
+      "step": "3 | Dateien sperren | Die Datei wurde gesperrt, damit kein anderes Programm sie gleichzeitig verändert. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "4.1 | info | Die CMD-HD kann alle 128 Blöcke beginnen. An jeder dieser Stellen X wird geprüft, ob 1520 Byte dahinter die Signatur steht. |  | None",
+        "4.2 | info | Stelle X = 0: keine Signatur. | Datei $0005F0 | None",
+        "4.3 | info | Stelle X = 128: keine Signatur. | Datei $0105F0 | None",
+        "4.4 | info | Stelle X = 256: keine Signatur. | Datei $0205F0 | None",
+        "4.5 | info | Stelle X = 384: Signatur gefunden. Die CMD-HD beginnt bei Block 384. | Datei $0305F0 · $05F0 | ['field', 1520]",
+        "4.6 | info | Stellen X = 512 bis X = 1920 (12 Stellen) hinter dem Treffer geprüft – keine weitere Signatur. | Datei $0405F0 – Datei $0F05F0 | None | weitere Signatur: Eine weitere Signatur ist eine CMD-HD-Signatur hinter der ersten; HD-DOS startet von der ersten, weitere stammen meist von einer früheren Installation."
+      ],
+      "explanations": [
+        "Block: Ein Block ist die kleinste Einheit eines Datenträgers: 512 Byte.",
+        "Signatur: Die Signatur ist ein fester Erkennungstext („CMD HD“) mit 8 festen Bytes, an dem die Anwendung den Anfang der CMD-HD erkennt."
+      ],
+      "step": "4 | CMD-HD-Signatur suchen | Die Signatur wurde bei X = 384 gefunden (bei 18,9 % der Datei); die CMD-HD beginnt bei Block 384. | X·$200 + $05F0 | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "5.1 | info | OS 0 – HD-DOS: Version 1.92, Datum 03/22/96. | $0410–$041F | ['field', 1040]",
+        "5.2 | info | OS 1 – GEOS-OS: Version 2.00, Datum 03/22/96. | $0450–$045F | ['field', 1104]",
+        "5.3 | info | OS 2: Der Eintrag ist leer. | $0480–$04BF | ['field', 1152]",
+        "5.4 | info | OS 3: Der Eintrag ist leer. | $04C0–$04FF | ['field', 1216]",
+        "5.5 | info | Die Standard-Geräteadresse ist 12. | $05E1 · Byte $0C | ['field', 1505]",
+        "5.6 | info | Die Standardpartition ist 1. | $05E2 · Byte $01 | ['field', 1506]",
+        "5.7 | info | Die Partitionstabelle liegt laut Konfigurationsblock 256 Sektoren (je 256 Byte) hinter dem Beginn der CMD-HD. | $05E6–$05E7 · Bytes $01 $00 | ['field', 1510] | Partitionstabelle: Die Partitionstabelle listet alle Partitionen mit Name, Typ, Start und Größe. | Sektor: Ein Sektor der Partitionstabelle ist 256 Byte groß und enthält 8 Einträge.",
+        "5.8 | info | Die Signatur ist gültig. | $05F0–$05FF | ['field', 1520]"
+      ],
+      "explanations": [
+        "Konfigurationsblock: Der Konfigurationsblock ist ein 512 Byte großer Bereich am Anfang der CMD-HD mit Einstellungen und der Laufwerkstabelle."
+      ],
+      "step": "5 | Konfigurationsblock lesen | Der Konfigurationsblock (512 Byte) wurde gelesen und ausgewertet. | $0400–$05FF · Datei $030400 | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "6.1 | info | Slot 0: ID 0 / LUN 0, Start bei Block 0 – übernommen. | $0500 · Byte $00 · Block 0 | ['slot', 0] | Slot: Ein Slot ist ein Platz in der Laufwerkstabelle; jeder Slot nennt ID, LUN und Start eines Datenträgers.",
+        "6.2 | info | Slot 1: Endmarke – die Laufwerkstabelle endet hier; das Tabellenende liegt bei Block 16384. | $0501 · Byte $FF · Block 16384 | ['slot', 1] | Endmarke: Die Endmarke ist ein Slot mit dem Wert $FF; sie beendet die Laufwerkstabelle, und ihr Start ist das Ende des letzten Datenträgers.",
+        "6.3 | info | Slot 2: hinter der Endmarke – ignoriert. | $0502 · Byte $FF · Block 16777215 | ['slot', 2]",
+        "6.4 | info | Slot 3: hinter der Endmarke – ignoriert. | $0503 · Byte $FF · Block 16777215 | ['slot', 3]",
+        "6.5 | info | Slot 4: hinter der Endmarke – ignoriert. | $0504 · Byte $FF · Block 16777215 | ['slot', 4]",
+        "6.6 | info | Slot 5: hinter der Endmarke – ignoriert. | $0505 · Byte $FF · Block 16777215 | ['slot', 5]",
+        "6.7 | info | Slot 6: hinter der Endmarke – ignoriert. | $0506 · Byte $FF · Block 16777215 | ['slot', 6]",
+        "6.8 | info | Slot 7: hinter der Endmarke – ignoriert. | $0507 · Byte $FF · Block 16777215 | ['slot', 7]",
+        "6.9 | info | Slot 8: hinter der Endmarke – ignoriert. | $0508 · Byte $FF · Block 16777215 | ['slot', 8]",
+        "6.10 | info | Slot 9: hinter der Endmarke – ignoriert. | $0509 · Byte $FF · Block 16777215 | ['slot', 9]",
+        "6.11 | info | Slot 10: hinter der Endmarke – ignoriert. | $050A · Byte $FF · Block 16777215 | ['slot', 10]",
+        "6.12 | info | Slot 11: hinter der Endmarke – ignoriert. | $050B · Byte $FF · Block 16777215 | ['slot', 11]",
+        "6.13 | info | Slot 12: hinter der Endmarke – ignoriert. | $050C · Byte $FF · Block 16777215 | ['slot', 12]",
+        "6.14 | info | Slot 13: hinter der Endmarke – ignoriert. | $050D · Byte $FF · Block 16777215 | ['slot', 13]",
+        "6.15 | info | Slot 14: hinter der Endmarke – ignoriert. | $050E · Byte $FF · Block 16777215 | ['slot', 14]",
+        "6.16 | info | Slot 15: hinter der Endmarke – ignoriert. | $050F · Byte $FF · Block 16777215 | ['slot', 15]",
+        "6.17 | info | Slot 16: hinter der Endmarke – ignoriert. | $0510 · Byte $FF · Block 16777215 | ['slot', 16]",
+        "6.18 | info | Slot 17: hinter der Endmarke – ignoriert. | $0511 · Byte $FF · Block 16777215 | ['slot', 17]",
+        "6.19 | info | Slot 18: hinter der Endmarke – ignoriert. | $0512 · Byte $FF · Block 16777215 | ['slot', 18]",
+        "6.20 | info | Slot 19: hinter der Endmarke – ignoriert. | $0513 · Byte $FF · Block 16777215 | ['slot', 19]",
+        "6.21 | info | Slot 20: hinter der Endmarke – ignoriert. | $0514 · Byte $FF · Block 16777215 | ['slot', 20]",
+        "6.22 | info | Slot 21: hinter der Endmarke – ignoriert. | $0515 · Byte $FF · Block 16777215 | ['slot', 21]",
+        "6.23 | info | Slot 22: hinter der Endmarke – ignoriert. | $0516 · Byte $FF · Block 16777215 | ['slot', 22]",
+        "6.24 | info | Slot 23: hinter der Endmarke – ignoriert. | $0517 · Byte $FF · Block 16777215 | ['slot', 23]",
+        "6.25 | info | Slot 24: hinter der Endmarke – ignoriert. | $0518 · Byte $FF · Block 16777215 | ['slot', 24]",
+        "6.26 | info | Slot 25: hinter der Endmarke – ignoriert. | $0519 · Byte $FF · Block 16777215 | ['slot', 25]",
+        "6.27 | info | Slot 26: hinter der Endmarke – ignoriert. | $051A · Byte $FF · Block 16777215 | ['slot', 26]",
+        "6.28 | info | Slot 27: hinter der Endmarke – ignoriert. | $051B · Byte $FF · Block 16777215 | ['slot', 27]",
+        "6.29 | info | Slot 28: hinter der Endmarke – ignoriert. | $051C · Byte $FF · Block 16777215 | ['slot', 28]",
+        "6.30 | info | Slot 29: hinter der Endmarke – ignoriert. | $051D · Byte $FF · Block 16777215 | ['slot', 29]",
+        "6.31 | info | Slot 30: hinter der Endmarke – ignoriert. | $051E · Byte $FF · Block 16777215 | ['slot', 30]",
+        "6.32 | info | Slot 31: hinter der Endmarke – ignoriert. | $051F · Byte $FF · Block 16777215 | ['slot', 31]",
+        "6.33 | info | Slot 32: hinter der Endmarke – ignoriert. | $0520 · Byte $FF · Block 16777215 | ['slot', 32]",
+        "6.34 | info | Slot 33: hinter der Endmarke – ignoriert. | $0521 · Byte $FF · Block 16777215 | ['slot', 33]",
+        "6.35 | info | Slot 34: hinter der Endmarke – ignoriert. | $0522 · Byte $FF · Block 16777215 | ['slot', 34]",
+        "6.36 | info | Slot 35: hinter der Endmarke – ignoriert. | $0523 · Byte $FF · Block 16777215 | ['slot', 35]",
+        "6.37 | info | Slot 36: hinter der Endmarke – ignoriert. | $0524 · Byte $FF · Block 16777215 | ['slot', 36]",
+        "6.38 | info | Slot 37: hinter der Endmarke – ignoriert. | $0525 · Byte $FF · Block 16777215 | ['slot', 37]",
+        "6.39 | info | Slot 38: hinter der Endmarke – ignoriert. | $0526 · Byte $FF · Block 16777215 | ['slot', 38]",
+        "6.40 | info | Slot 39: hinter der Endmarke – ignoriert. | $0527 · Byte $FF · Block 16777215 | ['slot', 39]",
+        "6.41 | info | Slot 40: hinter der Endmarke – ignoriert. | $0528 · Byte $FF · Block 16777215 | ['slot', 40]",
+        "6.42 | info | Slot 41: hinter der Endmarke – ignoriert. | $0529 · Byte $FF · Block 16777215 | ['slot', 41]",
+        "6.43 | info | Slot 42: hinter der Endmarke – ignoriert. | $052A · Byte $FF · Block 16777215 | ['slot', 42]",
+        "6.44 | info | Slot 43: hinter der Endmarke – ignoriert. | $052B · Byte $FF · Block 16777215 | ['slot', 43]",
+        "6.45 | info | Slot 44: hinter der Endmarke – ignoriert. | $052C · Byte $FF · Block 16777215 | ['slot', 44]",
+        "6.46 | info | Slot 45: hinter der Endmarke – ignoriert. | $052D · Byte $FF · Block 16777215 | ['slot', 45]",
+        "6.47 | info | Slot 46: hinter der Endmarke – ignoriert. | $052E · Byte $FF · Block 16777215 | ['slot', 46]",
+        "6.48 | info | Slot 47: hinter der Endmarke – ignoriert. | $052F · Byte $FF · Block 16777215 | ['slot', 47]",
+        "6.49 | info | Slot 48: hinter der Endmarke – ignoriert. | $0530 · Byte $FF · Block 16777215 | ['slot', 48]",
+        "6.50 | info | Slot 49: hinter der Endmarke – ignoriert. | $0531 · Byte $FF · Block 16777215 | ['slot', 49]",
+        "6.51 | info | Slot 50: hinter der Endmarke – ignoriert. | $0532 · Byte $FF · Block 16777215 | ['slot', 50]",
+        "6.52 | info | Slot 51: hinter der Endmarke – ignoriert. | $0533 · Byte $FF · Block 16777215 | ['slot', 51]",
+        "6.53 | info | Slot 52: hinter der Endmarke – ignoriert. | $0534 · Byte $FF · Block 16777215 | ['slot', 52]",
+        "6.54 | info | Slot 53: hinter der Endmarke – ignoriert. | $0535 · Byte $FF · Block 16777215 | ['slot', 53]",
+        "6.55 | info | Slot 54: hinter der Endmarke – ignoriert. | $0536 · Byte $FF · Block 16777215 | ['slot', 54]",
+        "6.56 | info | Slot 55: hinter der Endmarke – ignoriert. | $0537 · Byte $FF · Block 16777215 | ['slot', 55]"
+      ],
+      "explanations": [
+        "Laufwerkstabelle: Die Laufwerkstabelle legt fest, welcher Datenträger an welcher Stelle des gemeinsamen Blockbereichs beginnt."
+      ],
+      "step": "6 | Laufwerkstabelle auswerten | 1 Laufwerk übernommen; Tabellenende bei Block 16384. | $0500–$05DF | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "7.1 | info | Die Partitionstabelle beginnt 256 Sektoren hinter dem Beginn der CMD-HD. | Datei $040000 | None",
+        "7.2 | info | Sektor 0 gelesen; weiter mit Sektor 1. | Datei $040000 · Bytes $01 $01 | None",
+        "7.3 | info | Partition 0 „SYSTEM“, Typ Systempartition, Start bei Block 384, 144 Blöcke (72 KB) – übernommen. | Datei $040000 · Byte $FF | ['partition', 1]",
+        "7.4 | hint | Partition 1 „WORK“, Typ Native, Start bei Block 528, 65535 Blöcke (32.0 MB) – übernommen. Sie reicht über das Ende der Datei hinter_dateiende.dhd hinaus (ab Block 2048). Sie reicht über das Ende der Laufwerkstabelle hinaus (ab Block 16384); HD-DOS erreicht diesen Teil nicht. | Datei $040020 · Byte $01 | ['partition', 2] | nicht erreichbar: Nicht erreichbar ist ein Teil einer Partition, den HD-DOS über die Laufwerkstabelle nicht findet: auf einem Datenträger, der dort nicht steht, oder hinter ihrem Ende.",
+        "7.5 | hint | Partition 2 „D81“, Typ 1581, Start bei Block 656, 1600 Blöcke (800 KB) – übernommen. Sie reicht über das Ende der Datei hinter_dateiende.dhd hinaus (ab Block 2048). | Datei $040040 · Byte $04 | ['partition', 3]",
+        "7.6 | info | 5 leere Einträge in Sektor 0 übersprungen. |  | None",
+        "7.7 | info | Sektor 1 gelesen; weiter mit Sektor 2. | Datei $040100 · Bytes $01 $02 | None",
+        "7.8 | info | 8 leere Einträge in Sektor 1 übersprungen. |  | None",
+        "7.9 | info | Sektor 2 gelesen; weiter mit Sektor 3. | Datei $040200 · Bytes $01 $03 | None",
+        "7.10 | info | 8 leere Einträge in Sektor 2 übersprungen. |  | None",
+        "7.11 | info | Sektor 3 gelesen; weiter mit Sektor 4. | Datei $040300 · Bytes $01 $04 | None",
+        "7.12 | info | 8 leere Einträge in Sektor 3 übersprungen. |  | None",
+        "7.13 | info | Sektor 4 gelesen; weiter mit Sektor 5. | Datei $040400 · Bytes $01 $05 | None",
+        "7.14 | info | 8 leere Einträge in Sektor 4 übersprungen. |  | None",
+        "7.15 | info | Sektor 5 gelesen; weiter mit Sektor 6. | Datei $040500 · Bytes $01 $06 | None",
+        "7.16 | info | 8 leere Einträge in Sektor 5 übersprungen. |  | None",
+        "7.17 | info | Sektor 6 gelesen; weiter mit Sektor 7. | Datei $040600 · Bytes $01 $07 | None",
+        "7.18 | info | 8 leere Einträge in Sektor 6 übersprungen. |  | None",
+        "7.19 | info | Sektor 7 gelesen; weiter mit Sektor 8. | Datei $040700 · Bytes $01 $08 | None",
+        "7.20 | info | 8 leere Einträge in Sektor 7 übersprungen. |  | None",
+        "7.21 | info | Sektor 8 gelesen; weiter mit Sektor 9. | Datei $040800 · Bytes $01 $09 | None",
+        "7.22 | info | 8 leere Einträge in Sektor 8 übersprungen. |  | None",
+        "7.23 | info | Sektor 9 gelesen; weiter mit Sektor 10. | Datei $040900 · Bytes $01 $0A | None",
+        "7.24 | info | 8 leere Einträge in Sektor 9 übersprungen. |  | None",
+        "7.25 | info | Sektor 10 gelesen; weiter mit Sektor 11. | Datei $040A00 · Bytes $01 $0B | None",
+        "7.26 | info | 8 leere Einträge in Sektor 10 übersprungen. |  | None",
+        "7.27 | info | Sektor 11 gelesen; weiter mit Sektor 12. | Datei $040B00 · Bytes $01 $0C | None",
+        "7.28 | info | 8 leere Einträge in Sektor 11 übersprungen. |  | None",
+        "7.29 | info | Sektor 12 gelesen; weiter mit Sektor 13. | Datei $040C00 · Bytes $01 $0D | None",
+        "7.30 | info | 8 leere Einträge in Sektor 12 übersprungen. |  | None",
+        "7.31 | info | Sektor 13 gelesen; weiter mit Sektor 14. | Datei $040D00 · Bytes $01 $0E | None",
+        "7.32 | info | 8 leere Einträge in Sektor 13 übersprungen. |  | None",
+        "7.33 | info | Sektor 14 gelesen; weiter mit Sektor 15. | Datei $040E00 · Bytes $01 $0F | None",
+        "7.34 | info | 8 leere Einträge in Sektor 14 übersprungen. |  | None",
+        "7.35 | info | Sektor 15 gelesen; weiter mit Sektor 16. | Datei $040F00 · Bytes $01 $10 | None",
+        "7.36 | info | 8 leere Einträge in Sektor 15 übersprungen. |  | None",
+        "7.37 | info | Sektor 16 gelesen; weiter mit Sektor 17. | Datei $041000 · Bytes $01 $11 | None",
+        "7.38 | info | 8 leere Einträge in Sektor 16 übersprungen. |  | None",
+        "7.39 | info | Sektor 17 gelesen; weiter mit Sektor 18. | Datei $041100 · Bytes $01 $12 | None",
+        "7.40 | info | 8 leere Einträge in Sektor 17 übersprungen. |  | None",
+        "7.41 | info | Sektor 18 gelesen; weiter mit Sektor 19. | Datei $041200 · Bytes $01 $13 | None",
+        "7.42 | info | 8 leere Einträge in Sektor 18 übersprungen. |  | None",
+        "7.43 | info | Sektor 19 gelesen; weiter mit Sektor 20. | Datei $041300 · Bytes $01 $14 | None",
+        "7.44 | info | 8 leere Einträge in Sektor 19 übersprungen. |  | None",
+        "7.45 | info | Sektor 20 gelesen; weiter mit Sektor 21. | Datei $041400 · Bytes $01 $15 | None",
+        "7.46 | info | 8 leere Einträge in Sektor 20 übersprungen. |  | None",
+        "7.47 | info | Sektor 21 gelesen; weiter mit Sektor 22. | Datei $041500 · Bytes $01 $16 | None",
+        "7.48 | info | 8 leere Einträge in Sektor 21 übersprungen. |  | None",
+        "7.49 | info | Sektor 22 gelesen; weiter mit Sektor 23. | Datei $041600 · Bytes $01 $17 | None",
+        "7.50 | info | 8 leere Einträge in Sektor 22 übersprungen. |  | None",
+        "7.51 | info | Sektor 23 gelesen; weiter mit Sektor 24. | Datei $041700 · Bytes $01 $18 | None",
+        "7.52 | info | 8 leere Einträge in Sektor 23 übersprungen. |  | None",
+        "7.53 | info | Sektor 24 gelesen; weiter mit Sektor 25. | Datei $041800 · Bytes $01 $19 | None",
+        "7.54 | info | 8 leere Einträge in Sektor 24 übersprungen. |  | None",
+        "7.55 | info | Sektor 25 gelesen; weiter mit Sektor 26. | Datei $041900 · Bytes $01 $1A | None",
+        "7.56 | info | 8 leere Einträge in Sektor 25 übersprungen. |  | None",
+        "7.57 | info | Sektor 26 gelesen; weiter mit Sektor 27. | Datei $041A00 · Bytes $01 $1B | None",
+        "7.58 | info | 8 leere Einträge in Sektor 26 übersprungen. |  | None",
+        "7.59 | info | Sektor 27 gelesen; weiter mit Sektor 28. | Datei $041B00 · Bytes $01 $1C | None",
+        "7.60 | info | 8 leere Einträge in Sektor 27 übersprungen. |  | None",
+        "7.61 | info | Sektor 28 gelesen; weiter mit Sektor 29. | Datei $041C00 · Bytes $01 $1D | None",
+        "7.62 | info | 8 leere Einträge in Sektor 28 übersprungen. |  | None",
+        "7.63 | info | Sektor 29 gelesen; weiter mit Sektor 30. | Datei $041D00 · Bytes $01 $1E | None",
+        "7.64 | info | 8 leere Einträge in Sektor 29 übersprungen. |  | None",
+        "7.65 | info | Sektor 30 gelesen; weiter mit Sektor 31. | Datei $041E00 · Bytes $01 $1F | None",
+        "7.66 | info | 8 leere Einträge in Sektor 30 übersprungen. |  | None",
+        "7.67 | info | Sektor 31 gelesen; Ende der Kette. | Datei $041F00 · Bytes $00 $FF | None",
+        "7.68 | info | 8 leere Einträge in Sektor 31 übersprungen. |  | None",
+        "7.69 | hint | Partition 1 und Partition 2 überschneiden sich. |  | ['partition', 3]"
+      ],
+      "explanations": [
+        "Partition: Eine Partition ist ein Teilbereich der CMD-HD, der wie ein eigenes Diskettenlaufwerk benutzt wird."
+      ],
+      "step": "7 | Partitionstabelle lesen | 3 Partitionen gefunden. | $05E6–$05E7 · Datei $040000 | info | hint | skipped=False | expanded=False | hints=3 | errors=0"
+    },
+    {
+      "entries": [
+        "8.1 | info | Datenträger 0 (hinter_dateiende.dhd, ID 0 / LUN 0): Start bei Block 0, eigener Bereich bis Block 16384, angezeigt mit 66063 Blöcke (32.3 MB). Die Position stammt aus der Laufwerkstabelle. Die Anzeige wurde bis zum Ende der letzten Partition verlängert. Die Datei enthält nur 2048 Blöcke (1 MB); dahinter ist der Bereich nicht gespeichert und erscheint in der Grafik grau. | Block 0 | ['disk', 0] | nicht gespeichert: Nicht gespeichert ist ein Bereich eines Datenträgers, der hinter dem Ende seiner Datei liegt; die Grafik zeigt ihn grau."
+      ],
+      "explanations": [],
+      "step": "8 | Datenträger anordnen | 1 Datenträger wurde im gemeinsamen Blockbereich der CMD-HD angeordnet. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "9.1 | info | Datenträger 0: 3 Partitionen bzw. Teile. |  | ['disk', 0]"
+      ],
+      "explanations": [],
+      "step": "9 | Partitionen den Datenträgern zuordnen | 3 Partitionen zugeordnet; 0 davon verteilen sich auf mehrere Datenträger. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "10.1 | info | Reiter „Partitionen“: 3 Partitionen in der Tabelle. |  | None",
+        "10.2 | info | Reiter „DevBlock“: Felder, Laufwerksliste und Hex-Dump des Konfigurationsblocks. |  | None",
+        "10.3 | info | Grafik: 1 Zeile, eine je Datenträger. |  | None"
+      ],
+      "explanations": [],
+      "step": "10 | Ergebnis | Angezeigt werden 1 Datenträger und 3 Partitionen; 3 Hinweise und 0 Fehler. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    }
+  ]
+}

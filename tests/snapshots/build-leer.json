@@ -1,0 +1,32 @@
+{
+  "calls": [
+    "install_dos",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  leer: HD-DOS installiert (<t>)",
+    "  leer: Laufwerksstatus gelesen (<t>)",
+    "  leer: $=P gelesen (<t>)",
+    "  leer: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "leer",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "leer.dhd",
+      true,
+      false
+    ],
+    [
+      "leer.dhd",
+      false,
+      false
+    ]
+  ]
+}

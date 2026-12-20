@@ -1,0 +1,51 @@
+description = "Löschen vor Partitionen auf einem anderen Laufwerk: GRENZE gelöscht, D81 und D41 rücken von .s10 in die DHD-Datei, danach neue Partition über die Grenze"
+image_size = "4 MiB"
+expected_hints = []
+
+# Spec 024, research R8 (mit Nachtrag). Laufwerke wie luns_grenze:
+# 0/0 (Block 0–8192), 1/0 (8192–14336), 0/1 (14336–18432).
+# Vor dem Löschen: GRENZE 528–8720 (über 8192), D81 8720–10320, D41 10320–10662.
+# HD-DOS rückt D81 und D41 nach 528–2128 und 2128–2470 nach. Quelle (.s10) und
+# Ziel (DHD-Datei) liegen je auf einem Laufwerk; nur dann klappt das Löschen
+# (Gegenfall: luns_loeschfehler). Danach NEU 2470–10662, wieder über 8192;
+# Nummer 1 bleibt als Rest mit dem alten Start 528.
+
+[[drive]]
+id = 1
+lun = 0
+size = "3 MiB"
+
+[[drive]]
+id = 0
+lun = 1
+size = "2 MiB"
+
+[[step]]
+action = "create"
+number = 1
+name = "GRENZE"
+type = "native"
+blocks = 16384
+
+[[step]]
+action = "create"
+number = 2
+name = "D81"
+type = "1581"
+
+[[step]]
+action = "create"
+number = 3
+name = "D41"
+type = "1541"
+
+[[step]]
+action = "delete"
+number = 1
+
+[[step]]
+action = "create"
+number = 4
+name = "NEU"
+type = "native"
+blocks = 16384

@@ -1,0 +1,74 @@
+# CMD PartitionScout
+
+**English** | [Deutsch](README.de.md)
+
+CMD PartitionScout is a desktop application that shows what is inside a disk image of a CMD HD, the hard disk drive for the Commodore 64 and 128 made by Creative Micro Designs (CMD) from 1990. It reads the configuration block and the partition table of the image and shows each partition in a table and as a graphic. A step-by-step log explains how the file was evaluated.
+
+The user interface is in German.
+
+![Main window with an image of three drives: partition table, drives as a graphic, legend](docs/images/main-window.png)
+
+## Features
+
+- **Open images:** CMD HD images (`.dhd`) together with the files of further SCSI drives (`.S<ID><LUN>`) in the same folder, as the emulator VICE stores them. While a file is open, it is locked against other programs.
+- **Partitions tab:** All partitions with number, name, type, start, size and the drive they are on, including partitions that span two drives. Remnants of deleted partitions are listed below as „gelöscht“ (deleted).
+- **Graphic:** One row per drive, partitions coloured by type, with a legend. It marks unassigned areas, areas that lie beyond the end of a file, and areas that HD-DOS cannot reach. Table and graphic share one selection.
+- **DevBlock tab:** The fields of the configuration block of the CMD HD with offset, raw bytes and meaning, and its drive table (SCSI ID and LUN of each drive, start and size).
+- **Analysis tab:** A log of every step of the evaluation: finding the CMD HD signature, reading the configuration block and the partition table, laying out partitions on the drives. Each entry has a level (info, notice, error) and can jump to the place it describes. The log can be copied or saved as Markdown.
+
+### Limits
+
+- Read only for now: no creating, deleting or editing of partitions, no editing of the image.
+- The contents of partitions (directories, files) are not shown yet.
+- Developed and tested on Linux. Windows and macOS are planned.
+
+## Background
+
+The CMD HD (HD Series) connects to the C64/C128 by the serial bus and stores its data on SCSI drives. Its operating system HD-DOS is stored on the disk itself. The disk starts with a configuration block, which holds the drive table and a signature, followed by a partition table with up to 254 partitions of the types Native, 1541, 1571, 1581, 1581 CP/M, print buffer and foreign.
+
+A DHD file is a copy of a whole CMD HD, block for block. With several SCSI drives, VICE stores each further drive in its own file next to the DHD file, for example `disk.S10` for SCSI ID 1, LUN 0.
+
+- [VICE manual, section 17.12 „The DHD disk image format“](https://vice-emu.sourceforge.io/vice_17.html#SEC440)
+- [VICE manual, section 1.4 „The disk drive emulation“](https://vice-emu.sourceforge.io/vice_1.html#SEC42) (CMD HD and LUN files)
+- [C64-Wiki: Disk-Image](https://www.c64-wiki.de/wiki/Disk-Image) (German)
+
+## Installation and start
+
+There are no ready-made packages yet. Until releases for Linux, Windows and macOS exist, the application runs from the source code. It needs Python 3.10 or newer and installs PySide6 (Qt 6).
+
+```bash
+git clone https://github.com/ZAK256atGitHub/CMD-PartitionScout.git
+cd CMD-PartitionScout
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -e . -c requirements-lock.txt
+cmd-partitionscout                 # or: python -m cmd_partitionscout
+```
+
+Then choose „Datei“ → „Öffnen“ (File → Open) and pick a `.dhd` file. Test images to try are under `test_data/real/`, packed with xz (for example `xz -dk test_data/real/alle_typen.dhd.xz`).
+
+## Development
+
+For development, install the extra packages as well:
+
+```bash
+python -m pip install -e ".[dev]" -c requirements-lock.txt
+python -m tools.check              # ruff, mypy and pytest; 0 only if all three pass
+```
+
+`requirements-lock.txt` pins the exact versions of all packages; `pyproject.toml` only names the allowed ranges.
+
+- **Tests and test images:** [docs/TESTS.md](docs/TESTS.md) (German) describes the test suite and every test image: what it contains, what it tests and how it was made with VICE.
+- **Mutation tests:** `python -m tools.mutation` (about 10 minutes), see [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md) (German).
+- **Test data generator:** [tools/vice_testdata/README.md](tools/vice_testdata/README.md) (German) creates the test images with real HD-DOS in VICE.
+- **Publishing:** `python -m tools.publish check` scans the checked-in state for private data; `build` creates the public repository with a single commit, see [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md) (German).
+- **Specifications:** Every feature was built from a specification under `specs/` (German), made with [GitHub Spec Kit](https://github.com/github/spec-kit).
+
+## Reporting bugs and wishes
+
+Please report bugs and wishes as an issue. Pull requests are not accepted. If possible, attach the saved analysis log („Analyse“ tab → „Speichern …“). Please do not attach whole images if they hold private data.
+
+## License
+
+MIT license, see [LICENSE](LICENSE). Excepted are the remains of HD-DOS in the test images, whose rights belong to CMD (see LICENSE).

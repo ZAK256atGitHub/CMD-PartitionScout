@@ -1,0 +1,84 @@
+{
+  "calls": [
+    "install_dos",
+    "click_config_mode",
+    "add_drive",
+    "click_config_mode",
+    "add_drive",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "delete_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [
+    [
+      "add",
+      [
+        1,
+        0
+      ]
+    ],
+    [
+      "add",
+      [
+        0,
+        1
+      ]
+    ]
+  ],
+  "lines": [
+    "  luns_loeschfehler: HD-DOS installiert (<t>)",
+    "    Laufwerk ID 1/LUN 0 (3 MiB) eingetragen [1/2] (<t>)",
+    "    Laufwerk ID 0/LUN 1 (2 MiB) eingetragen [2/2] (<t>)",
+    "  luns_loeschfehler: 2 Laufwerke eingetragen (<t>)",
+    "    Partition 1 'KLEIN' (native) angelegt [1/6] (<t>; )",
+    "    Partition 2 'GRENZE' (native) angelegt [2/6] (<t>; )",
+    "    Partition 3 'D81' (1581) angelegt [3/6] (<t>; )",
+    "    Partition 4 'ZWEITE' (native) angelegt [4/6] (<t>; )",
+    "    Partition 5 'D41' (1541) angelegt [5/6] (<t>; )",
+    "    Partition 1 'KLEIN' gelöscht [6/6] (<t>; )",
+    "  luns_loeschfehler: 6 Schritte ausgeführt (<t>)",
+    "  luns_loeschfehler: Laufwerksstatus gelesen (<t>)",
+    "  luns_loeschfehler: $=P gelesen (<t>)",
+    "  luns_loeschfehler: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "luns_loeschfehler",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "luns_loeschfehler.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_loeschfehler.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_loeschfehler.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_loeschfehler.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_loeschfehler.dhd",
+      false,
+      false
+    ]
+  ]
+}

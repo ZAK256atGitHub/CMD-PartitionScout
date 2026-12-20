@@ -1,0 +1,356 @@
+description = "Nachbau von drive56: 54 weitere Laufwerke in gemischter Reihenfolge (55 in der Laufwerkstabelle) und ID 6/LUN 7 außerhalb der Tabelle"
+image_size = "4 MiB"
+expected_hints = ["ID 6 / LUN 7 steht nicht in der Laufwerkstabelle der DHD-Datei"]
+# HD-Tools 1.12 kann bei voller Laufwerkstabelle (Endmarke im letzten Platz) keine
+# Partition anlegen („BLOCKS AVAILABLE: -1056“, research.md Nachtrag R4). Deshalb
+# werden die ersten zwei Laufwerke vor den Partitionen eingetragen, die übrigen danach.
+drives_before_steps = 2
+
+# Spec 024, research R4 (mit Nachtrag), FR-011. Dateigrößen wie im früheren lokalen Satz drive56:
+# .s01 2 MiB, jede weitere Datei in ID/LUN-Reihenfolge 1 MiB größer (.s66 55 MiB),
+# .s67 56 MiB außerhalb der Laufwerkstabelle; zusammen ca. 1,6 GB.
+# Reihenfolge in der Tabelle: einmal erzeugt mit
+#   pairs = [(i, l) for i in range(7) for l in range(8) if (i, l) not in ((0, 0), (6, 7))]
+#   random.Random(56).shuffle(pairs)
+# und hier fest eingetragen; zur Laufzeit wird nicht gewürfelt.
+#
+# Partitionen (HD-Tools legt sie lückenlos ab Block 528 hintereinander):
+#   NATIVE01  528–8208     füllt Laufwerk 0 und reicht 16 Blöcke über die Grenze 8192
+#                          (genau füllen wie im Original geht nicht: Native in 256er-Schritten)
+#   D81       8208–9808    auf dem ersten weiteren Laufwerk (ID 6/LUN 6, 8192–120832)
+#   FUELL1–7  9808–120912  Füllpartitionen, FUELL7 reicht über die Grenze 120832
+#   D41       120912–121254 auf dem zweiten weiteren Laufwerk (ID 2/LUN 3, 120832–161792)
+
+[[drive]]
+id = 6
+lun = 6
+size = "55 MiB"
+
+[[drive]]
+id = 2
+lun = 3
+size = "20 MiB"
+
+[[drive]]
+id = 2
+lun = 5
+size = "22 MiB"
+
+[[drive]]
+id = 3
+lun = 6
+size = "31 MiB"
+
+[[drive]]
+id = 5
+lun = 7
+size = "48 MiB"
+
+[[drive]]
+id = 1
+lun = 2
+size = "11 MiB"
+
+[[drive]]
+id = 4
+lun = 7
+size = "40 MiB"
+
+[[drive]]
+id = 5
+lun = 3
+size = "44 MiB"
+
+[[drive]]
+id = 1
+lun = 4
+size = "13 MiB"
+
+[[drive]]
+id = 6
+lun = 0
+size = "49 MiB"
+
+[[drive]]
+id = 2
+lun = 0
+size = "17 MiB"
+
+[[drive]]
+id = 1
+lun = 3
+size = "12 MiB"
+
+[[drive]]
+id = 4
+lun = 1
+size = "34 MiB"
+
+[[drive]]
+id = 4
+lun = 0
+size = "33 MiB"
+
+[[drive]]
+id = 6
+lun = 4
+size = "53 MiB"
+
+[[drive]]
+id = 0
+lun = 3
+size = "4 MiB"
+
+[[drive]]
+id = 3
+lun = 5
+size = "30 MiB"
+
+[[drive]]
+id = 3
+lun = 4
+size = "29 MiB"
+
+[[drive]]
+id = 3
+lun = 2
+size = "27 MiB"
+
+[[drive]]
+id = 5
+lun = 5
+size = "46 MiB"
+
+[[drive]]
+id = 2
+lun = 7
+size = "24 MiB"
+
+[[drive]]
+id = 2
+lun = 2
+size = "19 MiB"
+
+[[drive]]
+id = 5
+lun = 4
+size = "45 MiB"
+
+[[drive]]
+id = 6
+lun = 1
+size = "50 MiB"
+
+[[drive]]
+id = 6
+lun = 2
+size = "51 MiB"
+
+[[drive]]
+id = 0
+lun = 6
+size = "7 MiB"
+
+[[drive]]
+id = 1
+lun = 0
+size = "9 MiB"
+
+[[drive]]
+id = 1
+lun = 5
+size = "14 MiB"
+
+[[drive]]
+id = 5
+lun = 1
+size = "42 MiB"
+
+[[drive]]
+id = 6
+lun = 5
+size = "54 MiB"
+
+[[drive]]
+id = 6
+lun = 3
+size = "52 MiB"
+
+[[drive]]
+id = 3
+lun = 1
+size = "26 MiB"
+
+[[drive]]
+id = 1
+lun = 1
+size = "10 MiB"
+
+[[drive]]
+id = 0
+lun = 4
+size = "5 MiB"
+
+[[drive]]
+id = 4
+lun = 6
+size = "39 MiB"
+
+[[drive]]
+id = 0
+lun = 2
+size = "3 MiB"
+
+[[drive]]
+id = 1
+lun = 6
+size = "15 MiB"
+
+[[drive]]
+id = 4
+lun = 5
+size = "38 MiB"
+
+[[drive]]
+id = 2
+lun = 1
+size = "18 MiB"
+
+[[drive]]
+id = 2
+lun = 6
+size = "23 MiB"
+
+[[drive]]
+id = 0
+lun = 5
+size = "6 MiB"
+
+[[drive]]
+id = 5
+lun = 0
+size = "41 MiB"
+
+[[drive]]
+id = 3
+lun = 0
+size = "25 MiB"
+
+[[drive]]
+id = 0
+lun = 7
+size = "8 MiB"
+
+[[drive]]
+id = 1
+lun = 7
+size = "16 MiB"
+
+[[drive]]
+id = 5
+lun = 6
+size = "47 MiB"
+
+[[drive]]
+id = 3
+lun = 3
+size = "28 MiB"
+
+[[drive]]
+id = 4
+lun = 3
+size = "36 MiB"
+
+[[drive]]
+id = 2
+lun = 4
+size = "21 MiB"
+
+[[drive]]
+id = 4
+lun = 2
+size = "35 MiB"
+
+[[drive]]
+id = 5
+lun = 2
+size = "43 MiB"
+
+[[drive]]
+id = 3
+lun = 7
+size = "32 MiB"
+
+[[drive]]
+id = 0
+lun = 1
+size = "2 MiB"
+
+[[drive]]
+id = 4
+lun = 4
+size = "37 MiB"
+
+[[drive]]
+id = 6
+lun = 7
+size = "56 MiB"
+in_table = false
+
+[[partition]]
+number = 1
+name = "NATIVE01"
+type = "native"
+blocks = 15360
+
+[[partition]]
+number = 2
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 3
+name = "FUELL1"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 4
+name = "FUELL2"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 5
+name = "FUELL3"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 6
+name = "FUELL4"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 7
+name = "FUELL5"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 8
+name = "FUELL6"
+type = "native"
+blocks = 32768
+
+[[partition]]
+number = 9
+name = "FUELL7"
+type = "native"
+blocks = 25600
+
+[[partition]]
+number = 10
+name = "D41"
+type = "1541"

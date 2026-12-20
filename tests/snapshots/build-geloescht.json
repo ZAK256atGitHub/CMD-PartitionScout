@@ -1,0 +1,60 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "delete_partition",
+    "delete_partition",
+    "delete_partition",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  geloescht: HD-DOS installiert (<t>)",
+    "    Partition 1 'ERSTE' (1541) angelegt [1/10] (<t>; )",
+    "    Partition 2 'MITTE' (native) angelegt [2/10] (<t>; )",
+    "    Partition 3 'DRITTE' (1581) angelegt [3/10] (<t>; )",
+    "    Partition 4 'VIERTE' (1571) angelegt [4/10] (<t>; )",
+    "    Partition 5 'LETZTE' (1541) angelegt [5/10] (<t>; )",
+    "    Partition 2 'MITTE' gelöscht [6/10] (<t>; )",
+    "    Partition 5 'LETZTE' gelöscht [7/10] (<t>; )",
+    "    Partition 3 'DRITTE' gelöscht [8/10] (<t>; )",
+    "    Partition 2 'NEU2' (1581) angelegt [9/10] (<t>; )",
+    "    Partition 6 'NEU6' (native) angelegt [10/10] (<t>; )",
+    "  geloescht: 10 Schritte ausgeführt (<t>)",
+    "  geloescht: Laufwerksstatus gelesen (<t>)",
+    "  geloescht: $=P gelesen (<t>)",
+    "  geloescht: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "geloescht",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "geloescht.dhd",
+      true,
+      false
+    ],
+    [
+      "geloescht.dhd",
+      true,
+      false
+    ],
+    [
+      "geloescht.dhd",
+      false,
+      false
+    ]
+  ]
+}

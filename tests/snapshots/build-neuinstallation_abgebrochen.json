@@ -1,0 +1,49 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "leave_hdtools",
+    "click_install_mode",
+    "install_dos",
+    "drive_status"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  neuinstallation_abgebrochen: Installation 1: HD-DOS installiert, Startblock 384 (<t>)",
+    "    Partition 1 'ALT' (native) angelegt [1/1] (<t>; )",
+    "  neuinstallation_abgebrochen: Installation 1: 1 Schritte ausgeführt (<t>)",
+    "  neuinstallation_abgebrochen: Installation 2: Installationsmodus gesetzt (<t>)",
+    "  neuinstallation_abgebrochen: Installation 2: HD-DOS installiert, Startblock 4096 ohne Löschen darunter, WRITE ERROR 4 (erwartet) (<t>)",
+    "  neuinstallation_abgebrochen: Laufwerk antwortet nicht (10 s); $=P entfällt",
+    "  neuinstallation_abgebrochen: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "neuinstallation_abgebrochen",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "neuinstallation_abgebrochen.dhd",
+      true,
+      false
+    ],
+    [
+      "neuinstallation_abgebrochen.dhd",
+      true,
+      false
+    ],
+    [
+      "neuinstallation_abgebrochen.dhd",
+      true,
+      false
+    ],
+    [
+      "neuinstallation_abgebrochen.dhd",
+      false,
+      false
+    ]
+  ]
+}

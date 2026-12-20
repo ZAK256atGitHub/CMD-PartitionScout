@@ -1,0 +1,96 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "NATIVE1",
+        "number": 1,
+        "type_text": "NAT"
+      },
+      {
+        "name": "NATIVE2",
+        "number": 2,
+        "type_text": "NAT"
+      },
+      {
+        "name": "NATIVE3",
+        "number": 3,
+        "type_text": "NAT"
+      },
+      {
+        "name": "NATIVE4",
+        "number": 4,
+        "type_text": "NAT"
+      },
+      {
+        "name": "D41",
+        "number": 5,
+        "type_text": "41"
+      },
+      {
+        "name": "D81",
+        "number": 6,
+        "type_text": "81"
+      },
+      {
+        "name": "ENDE",
+        "number": 7,
+        "type_text": "NAT"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "gross",
+  "scenario_values": {
+    "expected_hints": [],
+    "partitions": [
+      {
+        "blocks": 32768,
+        "name": "NATIVE1",
+        "number": 1,
+        "type": "native"
+      },
+      {
+        "blocks": 32768,
+        "name": "NATIVE2",
+        "number": 2,
+        "type": "native"
+      },
+      {
+        "blocks": 32768,
+        "name": "NATIVE3",
+        "number": 3,
+        "type": "native"
+      },
+      {
+        "blocks": 32768,
+        "name": "NATIVE4",
+        "number": 4,
+        "type": "native"
+      },
+      {
+        "name": "D41",
+        "number": 5,
+        "type": "1541"
+      },
+      {
+        "name": "D81",
+        "number": 6,
+        "type": "1581"
+      },
+      {
+        "blocks": 256,
+        "name": "ENDE",
+        "number": 7,
+        "type": "native"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "D41",
+        "number": 1,
+        "type_text": "41"
+      },
+      {
+        "name": "D81",
+        "number": 2,
+        "type_text": "81"
+      },
+      {
+        "name": "NATIVE",
+        "number": 3,
+        "type_text": "NAT"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "klein",
+  "scenario_values": {
+    "expected_hints": [],
+    "partitions": [
+      {
+        "name": "D41",
+        "number": 1,
+        "type": "1541"
+      },
+      {
+        "name": "D81",
+        "number": 2,
+        "type": "1581"
+      },
+      {
+        "blocks": 256,
+        "name": "NATIVE",
+        "number": 3,
+        "type": "native"
+      }
+    ]
+  }
+}

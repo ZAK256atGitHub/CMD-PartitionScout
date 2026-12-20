@@ -1,0 +1,97 @@
+{
+  "calls": [
+    "install_dos",
+    "click_config_mode",
+    "add_drive",
+    "click_config_mode",
+    "add_drive",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "click_config_mode",
+    "remove_drive",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [
+    [
+      "add",
+      [
+        1,
+        0
+      ]
+    ],
+    [
+      "add",
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      "remove",
+      [
+        1,
+        0
+      ],
+      1
+    ]
+  ],
+  "lines": [
+    "  luns_entfernt: HD-DOS installiert (<t>)",
+    "    Laufwerk ID 1/LUN 0 (3 MiB) eingetragen [1/2] (<t>)",
+    "    Laufwerk ID 0/LUN 1 (2 MiB) eingetragen [2/2] (<t>)",
+    "  luns_entfernt: 2 Laufwerke eingetragen (<t>)",
+    "    Partition 1 'GRENZE' (native) angelegt [1/4] (<t>; )",
+    "    Partition 2 'D81' (1581) angelegt [2/4] (<t>; )",
+    "    Partition 3 'ZWEITE' (native) angelegt [3/4] (<t>; )",
+    "    Partition 4 'D41' (1541) angelegt [4/4] (<t>; )",
+    "  luns_entfernt: 4 Partitionen angelegt (<t>)",
+    "    Laufwerk ID 1/LUN 0 entfernt [1/1] (<t>)",
+    "  luns_entfernt: 1 Laufwerk entfernt (<t>)",
+    "  luns_entfernt: Laufwerksstatus gelesen (<t>)",
+    "  luns_entfernt: $=P gelesen (<t>)",
+    "  luns_entfernt: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "luns_entfernt",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "luns_entfernt.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_entfernt.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_entfernt.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_entfernt.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_entfernt.dhd",
+      true,
+      false
+    ],
+    [
+      "luns_entfernt.dhd",
+      false,
+      false
+    ]
+  ]
+}

@@ -1,0 +1,17 @@
+description = "Kleine Datei (1 MiB) an einer 8-MiB-Platte; die zuletzt angelegte 1581-Partition reicht über das Dateiende"
+image_size = "1 MiB"
+# VICE meldet der HD eine 8-MiB-Platte (-drive8fixedsize), die Datei bleibt kleiner.
+disk_size = "8 MiB"
+expect_beyond_end = true
+expected_hints = ["reicht über das Ende der"]
+
+[[partition]]
+number = 1
+name = "WORK"
+type = "native"
+blocks = 256
+
+[[partition]]
+number = 2
+name = "D81"
+type = "1581"

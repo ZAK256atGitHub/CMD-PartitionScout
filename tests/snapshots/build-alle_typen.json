@@ -1,0 +1,54 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  alle_typen: HD-DOS installiert (<t>)",
+    "    Partition 3 'NATIVE' (native) angelegt [1/7] (<t>; )",
+    "    Partition 1 'D41' (1541) angelegt [2/7] (<t>; )",
+    "    Partition 7 'D71' (1571) angelegt [3/7] (<t>; )",
+    "    Partition 2 'D81' (1581) angelegt [4/7] (<t>; )",
+    "    Partition 5 'CPM' (1581cpm) angelegt [5/7] (<t>; )",
+    "    Partition 4 'PRINT' (printbuffer) angelegt [6/7] (<t>; )",
+    "    Partition 6 'FOREIGN' (foreign) angelegt [7/7] (<t>; )",
+    "  alle_typen: 7 Partitionen angelegt (<t>)",
+    "  alle_typen: Laufwerksstatus gelesen (<t>)",
+    "  alle_typen: $=P gelesen (<t>)",
+    "  alle_typen: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "alle_typen",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "alle_typen.dhd",
+      true,
+      false
+    ],
+    [
+      "alle_typen.dhd",
+      true,
+      false
+    ],
+    [
+      "alle_typen.dhd",
+      false,
+      false
+    ]
+  ]
+}

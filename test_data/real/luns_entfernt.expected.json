@@ -1,0 +1,97 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "drives": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "GRENZE",
+        "number": 1,
+        "type_text": "NAT"
+      },
+      {
+        "name": "D81",
+        "number": 2,
+        "type_text": "81"
+      },
+      {
+        "name": "ZWEITE",
+        "number": 3,
+        "type_text": "NAT"
+      },
+      {
+        "name": "D41",
+        "number": 4,
+        "type_text": "41"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "luns_entfernt",
+  "scenario_values": {
+    "drives": [
+      {
+        "id": 1,
+        "in_table": true,
+        "lun": 0,
+        "size_bytes": 3145728
+      },
+      {
+        "id": 0,
+        "in_table": true,
+        "lun": 1,
+        "size_bytes": 2097152
+      }
+    ],
+    "expected_hints": [
+      "ID 1 / LUN 0 steht nicht in der Laufwerkstabelle",
+      "Sie liegt ab Block 12288 auf luns_entfernt.s10, der nicht in der Laufwerkstabelle steht",
+      "Sie liegt ab Block 14416 auf luns_entfernt.s10, der nicht in der Laufwerkstabelle steht"
+    ],
+    "partitions": [
+      {
+        "blocks": 16384,
+        "name": "GRENZE",
+        "number": 1,
+        "type": "native"
+      },
+      {
+        "name": "D81",
+        "number": 2,
+        "type": "1581"
+      },
+      {
+        "blocks": 8192,
+        "name": "ZWEITE",
+        "number": 3,
+        "type": "native"
+      },
+      {
+        "name": "D41",
+        "number": 4,
+        "type": "1541"
+      }
+    ],
+    "removed_drives": [
+      {
+        "id": 1,
+        "lun": 0
+      }
+    ]
+  }
+}

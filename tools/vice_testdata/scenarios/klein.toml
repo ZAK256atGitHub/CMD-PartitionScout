@@ -1,0 +1,21 @@
+description = "Sehr kleine Platte (2 MiB): nach dem System bleibt Platz für wenige Partitionen"
+image_size = "2 MiB"
+expected_hints = []
+
+# Spec 023, research R2: 4096 Blöcke, System bei 384 mit 144 Blöcken.
+
+[[partition]]
+number = 1
+name = "D41"
+type = "1541"
+
+[[partition]]
+number = 2
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 3
+name = "NATIVE"
+type = "native"
+blocks = 256

@@ -1,0 +1,46 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  klein: HD-DOS installiert (<t>)",
+    "    Partition 1 'D41' (1541) angelegt [1/3] (<t>; )",
+    "    Partition 2 'D81' (1581) angelegt [2/3] (<t>; )",
+    "    Partition 3 'NATIVE' (native) angelegt [3/3] (<t>; )",
+    "  klein: 3 Partitionen angelegt (<t>)",
+    "  klein: Laufwerksstatus gelesen (<t>)",
+    "  klein: $=P gelesen (<t>)",
+    "  klein: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "klein",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "klein.dhd",
+      true,
+      false
+    ],
+    [
+      "klein.dhd",
+      true,
+      false
+    ],
+    [
+      "klein.dhd",
+      false,
+      false
+    ]
+  ]
+}

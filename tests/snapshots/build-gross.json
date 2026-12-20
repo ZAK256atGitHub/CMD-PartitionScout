@@ -1,0 +1,54 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  gross: HD-DOS installiert (<t>)",
+    "    Partition 1 'NATIVE1' (native) angelegt [1/7] (<t>; )",
+    "    Partition 2 'NATIVE2' (native) angelegt [2/7] (<t>; )",
+    "    Partition 3 'NATIVE3' (native) angelegt [3/7] (<t>; )",
+    "    Partition 4 'NATIVE4' (native) angelegt [4/7] (<t>; )",
+    "    Partition 5 'D41' (1541) angelegt [5/7] (<t>; )",
+    "    Partition 6 'D81' (1581) angelegt [6/7] (<t>; )",
+    "    Partition 7 'ENDE' (native) angelegt [7/7] (<t>; )",
+    "  gross: 7 Partitionen angelegt (<t>)",
+    "  gross: Laufwerksstatus gelesen (<t>)",
+    "  gross: $=P gelesen (<t>)",
+    "  gross: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "gross",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "gross.dhd",
+      true,
+      false
+    ],
+    [
+      "gross.dhd",
+      true,
+      false
+    ],
+    [
+      "gross.dhd",
+      false,
+      false
+    ]
+  ]
+}

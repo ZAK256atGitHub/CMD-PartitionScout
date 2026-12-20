@@ -1,0 +1,31 @@
+description = "Altes System bei 384 unter neuem System bei 4096, aus zwei Installationen zusammengesetzt (Spec 026, research R4)"
+image_size = "32 MiB"
+install_mode = "compose"
+# HD-DOS bootet das untere System; die Anwendung nennt das obere als weitere Signatur.
+expected_hints = [
+  "Stelle X = 4096: weitere Signatur. HD-DOS benutzt sie nicht, es nimmt die erste ab X = 0.",
+  "Weitere CMD-HD-Signatur bei X = 4096",
+]
+
+[[install]]
+start_block = 384
+
+[[install.partition]]
+number = 1
+name = "ALT"
+type = "native"
+blocks = 256
+
+[[install]]
+start_block = 4096
+
+[[install.partition]]
+number = 1
+name = "NEU"
+type = "native"
+blocks = 512
+
+[[install.partition]]
+number = 2
+name = "NEU81"
+type = "1581"

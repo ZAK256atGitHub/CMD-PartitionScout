@@ -1,0 +1,92 @@
+{
+  "c64": {
+    "drive_status": "73, CMD HD DOS V1.92, 00, 00",
+    "partitions": [
+      {
+        "name": "SYSTEM",
+        "number": 0,
+        "type_text": "SYS"
+      },
+      {
+        "name": "D41",
+        "number": 1,
+        "type_text": "41"
+      },
+      {
+        "name": "D81",
+        "number": 2,
+        "type_text": "81"
+      },
+      {
+        "name": "NATIVE",
+        "number": 3,
+        "type_text": "NAT"
+      },
+      {
+        "name": "PRINT",
+        "number": 4,
+        "type_text": "PRN"
+      },
+      {
+        "name": "CPM",
+        "number": 5,
+        "type_text": "C81"
+      },
+      {
+        "name": "FOREIGN",
+        "number": 6,
+        "type_text": "FOR"
+      },
+      {
+        "name": "D71",
+        "number": 7,
+        "type_text": "71"
+      }
+    ],
+    "source": "LOAD\"$=P\",8 (Speicher ab $0801) und Status über Kanal 15"
+  },
+  "deviations": [],
+  "format": 1,
+  "scenario": "alle_typen",
+  "scenario_values": {
+    "expected_hints": [],
+    "partitions": [
+      {
+        "blocks": 512,
+        "name": "NATIVE",
+        "number": 3,
+        "type": "native"
+      },
+      {
+        "name": "D41",
+        "number": 1,
+        "type": "1541"
+      },
+      {
+        "name": "D71",
+        "number": 7,
+        "type": "1571"
+      },
+      {
+        "name": "D81",
+        "number": 2,
+        "type": "1581"
+      },
+      {
+        "name": "CPM",
+        "number": 5,
+        "type": "1581cpm"
+      },
+      {
+        "name": "PRINT",
+        "number": 4,
+        "type": "printbuffer"
+      },
+      {
+        "name": "FOREIGN",
+        "number": 6,
+        "type": "foreign"
+      }
+    ]
+  }
+}

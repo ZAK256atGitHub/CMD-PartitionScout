@@ -1,0 +1,3 @@
+description = "Nur HD-DOS installiert, nur die Systempartition"
+image_size = "32 MiB"
+expected_hints = []

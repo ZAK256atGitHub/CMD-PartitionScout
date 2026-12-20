@@ -1,0 +1,31 @@
+description = "Startblock 0: das System beginnt am Anfang der Datei, create sys fragt nicht nach dem Bereich darunter"
+image_size = "32 MiB"
+# Spec 023, research R5
+start_block = 0
+expected_hints = []
+
+[[partition]]
+number = 1
+name = "D41"
+type = "1541"
+
+[[partition]]
+number = 2
+name = "D71"
+type = "1571"
+
+[[partition]]
+number = 3
+name = "D81"
+type = "1581"
+
+[[partition]]
+number = 4
+name = "NATIVE"
+type = "native"
+blocks = 512
+
+[[partition]]
+number = 5
+name = "CPM"
+type = "1581cpm"

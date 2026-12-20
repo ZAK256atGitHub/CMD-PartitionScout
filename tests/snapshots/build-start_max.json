@@ -1,0 +1,44 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  start_max: HD-DOS installiert, Startblock 32640 (<t>)",
+    "    Partition 1 'OBEN' (native) angelegt [1/2] (<t>; )",
+    "    Partition 2 'D41' (1541) angelegt [2/2] (<t>; )",
+    "  start_max: 2 Partitionen angelegt (<t>)",
+    "  start_max: Laufwerksstatus gelesen (<t>)",
+    "  start_max: $=P gelesen (<t>)",
+    "  start_max: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "start_max",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "start_max.dhd",
+      true,
+      false
+    ],
+    [
+      "start_max.dhd",
+      true,
+      false
+    ],
+    [
+      "start_max.dhd",
+      false,
+      false
+    ]
+  ]
+}

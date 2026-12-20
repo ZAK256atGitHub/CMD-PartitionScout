@@ -1,0 +1,62 @@
+{
+  "calls": [
+    "install_dos",
+    "enter_config_mode",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "create_partition",
+    "delete_partition",
+    "delete_partition",
+    "delete_partition",
+    "delete_partition",
+    "create_partition",
+    "leave_hdtools",
+    "drive_status",
+    "read_partition_dir"
+  ],
+  "drive_calls": [],
+  "lines": [
+    "  folgesektoren: HD-DOS installiert (<t>)",
+    "    Partition 1 'ERSTE' (1541) angelegt [1/11] (<t>; )",
+    "    Partition 9 'NEUN' (1541) angelegt [2/11] (<t>; )",
+    "    Partition 10 'ZEHN' (native) angelegt [3/11] (<t>; )",
+    "    Partition 17 'SIEBZEHN' (1541) angelegt [4/11] (<t>; )",
+    "    Partition 18 'ACHTZEHN' (native) angelegt [5/11] (<t>; )",
+    "    Partition 20 'ZWANZIG' (1581) angelegt [6/11] (<t>; )",
+    "    Partition 10 'ZEHN' gelöscht [7/11] (<t>; )",
+    "    Partition 17 'SIEBZEHN' gelöscht [8/11] (<t>; )",
+    "    Partition 18 'ACHTZEHN' gelöscht [9/11] (<t>; )",
+    "    Partition 20 'ZWANZIG' gelöscht [10/11] (<t>; )",
+    "    Partition 11 'ELF' (1541) angelegt [11/11] (<t>; )",
+    "  folgesektoren: 11 Schritte ausgeführt (<t>)",
+    "  folgesektoren: Laufwerksstatus gelesen (<t>)",
+    "  folgesektoren: $=P gelesen (<t>)",
+    "  folgesektoren: gescrubbt und Auswertung verglichen (<t>)"
+  ],
+  "result": [
+    "folgesektoren",
+    "UNVERÄNDERT",
+    "",
+    []
+  ],
+  "sessions": [
+    [
+      "folgesektoren.dhd",
+      true,
+      false
+    ],
+    [
+      "folgesektoren.dhd",
+      true,
+      false
+    ],
+    [
+      "folgesektoren.dhd",
+      false,
+      false
+    ]
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "counts": [
+    14,
+    0,
+    3
+  ],
+  "file": [
+    "set.dhd",
+    "<ordner>/set.dhd",
+    "2026-12-12T14:03:27",
+    false
+  ],
+  "markdown": [
+    "# Analyse: set.dhd",
+    "",
+    "- **Datei:** `<ordner>/set.dhd`",
+    "- **Geöffnet:** 12.12.2026 14:03:27",
+    "- **Ergebnis:** fehlgeschlagen – 0 Hinweise, 3 Fehler",
+    "",
+    "## Übersicht",
+    "",
+    "| Nr. | Stufe | Schritt | Ergebnis |",
+    "|----:|-------|---------|----------|",
+    "| 1 | ℹ️ Info | [Datei prüfen](#schritt-1) | Die Datei hat die Endung .dhd und ist 4 KB groß. |",
+    "| 2 | ℹ️ Info | [Zugehörige LUN-Dateien suchen](#schritt-2) | Neben der DHD-Datei wurden 2 weitere Dateien gefunden; zusammen sind es 3 Datenträger. |",
+    "| 3 | ❌ Fehler | [Dateien sperren](#schritt-3) | Die Datei set.dhd konnte nicht gesperrt werden; das Öffnen wurde abgebrochen. |",
+    "| 4 | ❌ Fehler | [Öffnen abgebrochen](#schritt-4) | Meldung |",
+    "",
+    "<a id=\"schritt-1\"></a>",
+    "",
+    "## 1. Datei prüfen",
+    "",
+    "**Stufe:** ℹ️ Info · **Werte:** `4096 Byte`",
+    "",
+    "Die Datei hat die Endung .dhd und ist 4 KB groß.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 1.1 | ℹ️ Info | Gewählt wurde die Datei <ordner>/set.dhd. |  |",
+    "| 1.2 | ℹ️ Info | Die Endung .dhd passt. |  |",
+    "| 1.3 | ℹ️ Info | Die Datei ist vorhanden und 4 KB groß. | `4096 Byte` |",
+    "",
+    "<a id=\"schritt-2\"></a>",
+    "",
+    "## 2. Zugehörige LUN-Dateien suchen",
+    "",
+    "**Stufe:** ℹ️ Info",
+    "",
+    "Neben der DHD-Datei wurden 2 weitere Dateien gefunden; zusammen sind es 3 Datenträger.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 2.1 | ℹ️ Info | Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel set.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0. |  |",
+    "| 2.2 | ℹ️ Info | set.dhd: ID 0 / LUN 0, 4 KB. | `4096 Byte` |",
+    "| 2.3 | ℹ️ Info | set.s01: ID 0 / LUN 1, 512 Byte. | `512 Byte` |",
+    "| 2.4 | ℹ️ Info | set.s02: ID 0 / LUN 2, 512 Byte. | `512 Byte` |",
+    "| 2.5 | ℹ️ Info | Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei. |  |",
+    "",
+    "<a id=\"schritt-3\"></a>",
+    "",
+    "## 3. Dateien sperren",
+    "",
+    "**Stufe:** ❌ Fehler · **Hinweise:** 0 · **Fehler:** 1",
+    "",
+    "Die Datei set.dhd konnte nicht gesperrt werden; das Öffnen wurde abgebrochen.",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 3.1 | ❌ Fehler | set.dhd konnte nicht gesperrt werden: sie wird bereits von einem anderen Programm verwendet. |  |",
+    "",
+    "<a id=\"schritt-4\"></a>",
+    "",
+    "## 4. Öffnen abgebrochen",
+    "",
+    "**Stufe:** ❌ Fehler",
+    "",
+    "Meldung",
+    "",
+    "| Nr. | Stufe | Eintrag | Werte |",
+    "|----:|-------|---------|-------|",
+    "| 4.1 | ℹ️ Info | Es ist keine Datei geöffnet. |  |",
+    "",
+    "## Begriffe",
+    "",
+    "- **Datenträger:** Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.",
+    "- **LUN:** ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7).",
+    "- **Sperre:** Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert."
+  ],
+  "steps": [
+    {
+      "entries": [
+        "1.1 | info | Gewählt wurde die Datei <ordner>/set.dhd. |  | None",
+        "1.2 | info | Die Endung .dhd passt. |  | None",
+        "1.3 | info | Die Datei ist vorhanden und 4 KB groß. | 4096 Byte | None"
+      ],
+      "explanations": [],
+      "step": "1 | Datei prüfen | Die Datei hat die Endung .dhd und ist 4 KB groß. | 4096 Byte | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "2.1 | info | Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel set.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0. |  | None",
+        "2.2 | info | set.dhd: ID 0 / LUN 0, 4 KB. | 4096 Byte | None",
+        "2.3 | info | set.s01: ID 0 / LUN 1, 512 Byte. | 512 Byte | None",
+        "2.4 | info | set.s02: ID 0 / LUN 2, 512 Byte. | 512 Byte | None",
+        "2.5 | info | Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei. |  | None"
+      ],
+      "explanations": [
+        "Datenträger: Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.",
+        "LUN: ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7)."
+      ],
+      "step": "2 | Zugehörige LUN-Dateien suchen | Neben der DHD-Datei wurden 2 weitere Dateien gefunden; zusammen sind es 3 Datenträger. |  | info | info | skipped=False | expanded=False | hints=0 | errors=0"
+    },
+    {
+      "entries": [
+        "3.1 | error | set.dhd konnte nicht gesperrt werden: sie wird bereits von einem anderen Programm verwendet. |  | None"
+      ],
+      "explanations": [
+        "Sperre: Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert."
+      ],
+      "step": "3 | Dateien sperren | Die Datei set.dhd konnte nicht gesperrt werden; das Öffnen wurde abgebrochen. |  | error | error | skipped=False | expanded=True | hints=0 | errors=1"
+    },
+    {
+      "entries": [
+        "4.1 | info | Es ist keine Datei geöffnet. |  | None"
+      ],
+      "explanations": [],
+      "step": "4 | Öffnen abgebrochen | Meldung |  | error | error | skipped=False | expanded=True | hints=0 | errors=0"
+    }
+  ],
+  "text": [
+    "Analyse: set.dhd",
+    "Datei: <ordner>/set.dhd",
+    "Geöffnet: 12.12.2026 14:03:27",
+    "Ergebnis: fehlgeschlagen – 0 Hinweise, 3 Fehler",
+    "",
+    "1  [Info]  Datei prüfen: Die Datei hat die Endung .dhd und ist 4 KB groß.  |  4096 Byte",
+    "  1.1  [Info]  Gewählt wurde die Datei <ordner>/set.dhd.",
+    "  1.2  [Info]  Die Endung .dhd passt.",
+    "  1.3  [Info]  Die Datei ist vorhanden und 4 KB groß.  |  4096 Byte",
+    "2  [Info]  Zugehörige LUN-Dateien suchen: Neben der DHD-Datei wurden 2 weitere Dateien gefunden; zusammen sind es 3 Datenträger.",
+    "    (Datenträger: Ein Datenträger ist eine einzelne Festplatte der CMD-HD; im Emulator ist das jeweils eine Datei.)",
+    "    (LUN: ID und LUN bilden die Adresse eines Datenträgers am SCSI-Bus (ID 0–6, LUN 0–7).)",
+    "  2.1  [Info]  Weitere Datenträger liegen als Dateien mit gleichem Namen und der Endung .s<ID><LUN> daneben (zum Beispiel set.s01 für ID 0 / LUN 1); die DHD-Datei selbst ist ID 0 / LUN 0.",
+    "  2.2  [Info]  set.dhd: ID 0 / LUN 0, 4 KB.  |  4096 Byte",
+    "  2.3  [Info]  set.s01: ID 0 / LUN 1, 512 Byte.  |  512 Byte",
+    "  2.4  [Info]  set.s02: ID 0 / LUN 2, 512 Byte.  |  512 Byte",
+    "  2.5  [Info]  Alle übrigen möglichen Namen (ID 0–6, LUN 0–7) wurden geprüft; zu ihnen gibt es keine Datei.",
+    "3  [Fehler]  Dateien sperren: Die Datei set.dhd konnte nicht gesperrt werden; das Öffnen wurde abgebrochen.",
+    "    (Sperre: Eine Sperre verhindert, dass ein anderes Programm die Datei gleichzeitig verändert.)",
+    "  3.1  [Fehler]  set.dhd konnte nicht gesperrt werden: sie wird bereits von einem anderen Programm verwendet.",
+    "4  [Fehler]  Öffnen abgebrochen: Meldung",
+    "  4.1  [Info]  Es ist keine Datei geöffnet."
+  ]
+}
