@@ -65,6 +65,8 @@ python -m tools.check              # ruff, mypy und pytest; 0 nur, wenn alle dre
 
 `requirements-lock.txt` legt die genauen Versionen aller Pakete fest, `pyproject.toml` nennt nur die erlaubten Bereiche.
 
+Nach jedem Push auf `master` führt [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) dieselben beiden Befehle unter Linux mit Python 3.14 aus (Workflow `.github/workflows/check.yml`).
+
 - **Tests und Testabbilder:** [docs/TESTS.md](docs/TESTS.md) beschreibt die Testsuite und jedes Testabbild: was es enthält, was damit geprüft wird und wie es mit VICE entstanden ist.
 - **Mutationstests:** `python -m tools.mutation` (rund 10 Minuten), siehe [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md).
 - **Testdaten-Generator:** [tools/vice_testdata/README.md](tools/vice_testdata/README.md) erzeugt die Testabbilder mit echtem HD-DOS in VICE.

@@ -181,6 +181,20 @@ Exit-Codes: `0` gesendet, nichts Neues oder Rückfrage verneint, `1` Funde, `2` 
 
 Die Anmeldung bei GitHub fragt `git` selbst ab (Token, Passwortspeicher oder SSH); das Werkzeug speichert nichts.
 
+### Nach dem Senden: Prüflauf auf GitHub (Spec 035)
+
+Jeder Push auf `master` startet auf GitHub den Workflow „Checks“ (`.github/workflows/check.yml`): frische Installation mit `requirements-lock.txt` und `python -m tools.check` unter Linux mit Python 3.14. Das Ergebnis steht auf der Seite „Actions“ des Repos; ohne Anmeldung lässt es sich auch abfragen:
+
+```bash
+curl -s "https://api.github.com/repos/ZAK256atGitHub/CMD-PartitionScout/actions/runs?branch=master&per_page=1"
+```
+
+Erwartet: `head_sha` gleich dem neuen `master`-Commit, `status` `completed`, `conclusion` `success`.
+
+- **Rot:** Im Protokoll des Laufs den Schritt `python -m tools.check` (Zusammenfassung „Ergebnis“) bzw. die Installation ansehen, den Fehler lokal auf `develop` beheben, `tools.check` laufen lassen und neu senden. Der Lauf blockiert nichts: `master` ist dann schon gesendet.
+- **Wiederholen ohne neuen Stand:** Actions → „Checks“ → „Run workflow“ → Branch `master`.
+- Geprüft wird nur unter Linux mit Python 3.14; Windows, macOS und ältere Python-Versionen sind ein offener Punkt.
+
 ### Pre-Push-Schutz
 
 `schutz_einrichten` (oder der erste Aufruf von `an_GitHub_senden`) legt `.git/hooks/pre-push` an. Er gilt für **jeden** Push aus dem Klon, auch für ein von Hand eingegebenes `git push`:
