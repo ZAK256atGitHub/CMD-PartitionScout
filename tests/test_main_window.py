@@ -636,7 +636,12 @@ def test_window_can_shrink_while_disk_is_open() -> None:
     ])
     app.processEvents()
 
-    for width in (1200, 600, 800, 500):
+    # The minimum width depends on the font: about 490 px with Noto Sans, 511 px
+    # with the fallback font of the GitHub runner (Spec 035). An open disk must
+    # not raise it far above that.
+    minimum = window.minimumSizeHint().width()
+    assert minimum < 600
+    for width in (1200, 600, 800, max(500, minimum)):
         window.resize(width, 700)
         app.processEvents()
 

@@ -57,3 +57,9 @@
 - **Decision**: Kleiner Bugfix im Test: Ist `GITHUB_ACTIONS=true` gesetzt, entfällt der Benutzername, die allgemeinen Regeln laufen weiter. Lokal bleibt der Test unverändert streng.
 - **Rationale**: Genau die in der Spec erwartete versteckte Abhängigkeit von der Umgebung (Edge Case „nur lokal grün“). Der Benutzername eines CI-Runners ist nicht privat.
 - **Alternatives considered**: `runner` in die Erlaubnisliste – würde auch lokal gelten und verwässert die Prüfung; Wort aus den Docs entfernen – kommt auch in Fremdcode (`.specify`) vor.
+
+## R11 Zweiter Lauf rot: Mindestbreite hängt an der Schrift
+
+- **Befund** (21.12.2026, Lauf 50848735329 zu `053fe4c`, Protokoll vom Entwickler kopiert): ruff und mypy grün, 1 Test rot: `tests/test_main_window.py::test_window_can_shrink_while_disk_is_open` erwartet, dass sich das Fenster auf 500 px verkleinern lässt; auf dem Runner bleibt es bei 511 px. Die Mindestbreite hängt an der Schrift: lokal Noto Sans 493 px, mit DejaVu Sans (Ersatzschrift des Runners) 511 px, lokal nachgemessen.
+- **Decision**: Kleiner Bugfix im Test: kleinste Breite ist `max(500, minimumSizeHint)`; zusätzlich muss die Mindestbreite mit geöffnetem Laufwerk unter 600 px bleiben. Damit bleibt der ursprüngliche Fehler (Laufwerk blockiert das Verkleinern) abgedeckt, zusammen mit `test_disk_view_minimum_size_hint_ignores_placeholder_width`.
+- **Alternatives considered**: Noto-Schrift im Workflow installieren – verdeckt die Abhängigkeit nur, und andere Systeme (Windows, macOS) haben andere Schriften.
