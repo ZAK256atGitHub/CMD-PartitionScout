@@ -84,9 +84,28 @@ def dirty_paths(repo: Path) -> list[str]:
     return paths
 
 
-def read_source(repo: Path) -> list[SourceFile]:
-    """Every file of HEAD with mode, blob and content, read with one ``cat-file --batch``."""
-    listing = run_git(repo, "ls-tree", "-r", "-z", "--full-tree", "HEAD")
+def rev_parse(repo: Path, ref: str) -> str | None:
+    """Commit of ``ref``, ``None`` if it does not exist (Spec 034)."""
+    output = run_git(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False)
+    return _text(output) or None
+
+
+def is_ancestor(repo: Path, older: str, newer: str) -> bool:
+    """True if ``older`` is contained in ``newer``; unknown commits count as not contained."""
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", older, newer], cwd=repo,
+                            capture_output=True, check=False)
+    return result.returncode == 0
+
+
+def remote_url(repo: Path, name: str = "origin") -> str | None:
+    """URL of a remote as configured; unlike ``git remote get-url`` without ``insteadOf`` rewriting."""
+    output = run_git(repo, "config", "--get", f"remote.{name}.url", check=False)
+    return _text(output) or None
+
+
+def read_source(repo: Path, rev: str = "HEAD") -> list[SourceFile]:
+    """Every file of ``rev`` with mode, blob and content, read with one ``cat-file --batch``."""
+    listing = run_git(repo, "ls-tree", "-r", "-z", "--full-tree", rev)
     entries: list[tuple[str, str, str]] = []
     for raw in listing.split(b"\0"):
         if not raw:

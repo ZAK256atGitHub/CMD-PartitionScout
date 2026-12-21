@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 import real_images
-from publish_helpers import git_env, publish_settings  # noqa: F401  (fixtures of Spec 033)
+from publish_helpers import answer, git_env, publish_settings, send_clone  # noqa: F401  (fixtures of Spec 033, 034)
 
 
 @dataclass(frozen=True)

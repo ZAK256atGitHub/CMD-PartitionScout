@@ -1,9 +1,13 @@
-"""Command line ``python -m tools.publish`` (Spec 033, contracts/publish-command.md).
+"""Command line ``python -m tools.publish`` (Specs 033 and 034, contracts/publish-command.md).
 
 ``check`` scans the files of HEAD for private data. ``build TARGET`` checks
-the preconditions, scans and then writes the new repository. The tool never
-pushes and never adds a remote. Exit codes (research R9): 0 success, 1 findings,
-2 preconditions or usage errors, 130 Ctrl+C.
+the preconditions, scans and then writes the new repository; it never pushes.
+``an_GitHub_senden MESSAGE`` (Spec 034) puts the state of ``develop`` as one
+commit on ``master`` and pushes ``master`` only; ``schutz_einrichten``
+installs the pre-push guard and the hidden ``pre_push_pruefen`` is what the
+guard calls. Exit codes: 0 success, 1 findings, 2 preconditions or usage
+errors, 3 sending failed (commit taken back), 4 sent but the merge back into
+develop failed, 130 Ctrl+C.
 """
 
 from __future__ import annotations
@@ -18,8 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TextIO
 
-from tools.publish import build, rules, scan, source
-from tools.publish.errors import UsageError
+from tools.publish import build, guard, rules, scan, send, source
+from tools.publish.errors import GitError, UsageError
 from tools.publish.settings import (
     Identity,
     Settings,
@@ -32,6 +36,8 @@ from tools.publish.settings import (
 EXIT_OK = 0
 EXIT_FINDINGS = 1
 EXIT_USAGE = 2
+EXIT_SEND_FAILED = 3
+EXIT_MERGE_FAILED = 4
 EXIT_INTERRUPTED = 130
 
 # Same address as REPOSITORY_URL of the application (test_repository_url_is_the_same_everywhere).
@@ -43,10 +49,12 @@ BRANCH = "master"
 def parser() -> argparse.ArgumentParser:
     main = argparse.ArgumentParser(
         prog="python -m tools.publish",
-        description="Veröffentlichen mit frischer Historie (Spec 033): prüft den eingecheckten Stand auf "
-                    "private Daten und erzeugt daraus ein neues Repo mit genau einem Commit. Pusht nie.",
+        description="Veröffentlichen (Specs 033, 034): prüft den eingecheckten Stand auf private Daten, "
+                    "erzeugt ein neues Repo mit genau einem Commit (build, pusht nie) oder sendet den Stand "
+                    "von develop als einen Commit auf master an GitHub (an_GitHub_senden).",
     )
-    commands = main.add_subparsers(dest="command", required=True, metavar="{check,build}")
+    commands = main.add_subparsers(dest="command", required=True,
+                                   metavar="{check,build,an_GitHub_senden,schutz_einrichten}")
     check = commands.add_parser("check", help="nur prüfen, nichts anlegen")
     check.add_argument("--config", help="Einstellungsdatei (Vorgabe: $CMD_PS_PUBLISH_CONFIG oder "
                                         "~/.config/cmd-partitionscout/publish.toml)")
@@ -57,6 +65,19 @@ def parser() -> argparse.ArgumentParser:
     make.add_argument("--config", help="Einstellungsdatei, wie bei check")
     make.add_argument("--no-search-terms", action="store_true",
                       help="ausdrücklich ohne persönliche Suchbegriffe erzeugen")
+    sender = commands.add_parser("an_GitHub_senden",
+                                 help="Stand von develop als einen Commit auf master legen und master senden")
+    sender.add_argument("message", metavar="NACHRICHT", help="Commit-Nachricht (englisch)")
+    sender.add_argument("--author", help="Git-Identität „Name <E-Mail>“, nur No-Reply-Adresse von GitHub")
+    sender.add_argument("--config", help="Einstellungsdatei, wie bei check")
+    sender.add_argument("--no-search-terms", action="store_true",
+                        help="ausdrücklich ohne persönliche Suchbegriffe senden")
+    sender.add_argument("--yes", action="store_true", help="ohne Rückfrage senden")
+    commands.add_parser("schutz_einrichten", help="Pre-Push-Schutz im Klon einrichten")
+    # Called by the hook only; without help it does not appear in the overview.
+    hook = commands.add_parser("pre_push_pruefen")
+    hook.add_argument("remote", nargs="?")
+    hook.add_argument("url", nargs="?")
     return main
 
 
@@ -188,12 +209,134 @@ def run_build(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     return EXIT_OK
 
 
+def _confirmed() -> bool:
+    try:
+        reply = input("Senden? [j/N] ")
+    except EOFError:
+        print()
+        return False
+    return reply.strip().lower() in ("j", "ja")
+
+
+def _guard(repo: Path, out: TextIO) -> None:
+    if guard.install(repo):
+        print(f"Pre-Push-Schutz eingerichtet: {guard.hook_path(repo)}", file=out)
+
+
+def _take_back(repo: Path, plan: send.SendPlan, commit: str, err: TextIO) -> bool:
+    try:
+        send.rollback(repo, plan, commit)
+    except GitError as error:
+        print(f"Fehler: Zurücknehmen fehlgeschlagen ({error}). Von Hand wiederherstellen:\n"
+              f"  git update-ref refs/heads/master {plan.old_master}", file=err)
+        return False
+    return True
+
+
+def run_send(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    """an_GitHub_senden (Spec 034, data-model.md „Ablauf“)."""
+    repo = source.project_root(Path.cwd())
+    settings = _settings(args.config)
+    identity = send.check_send_preconditions(repo, settings, args.author, args.message, args.no_search_terms,
+                                             REPOSITORY_URL)
+    _guard(repo, out)
+    kept, skipped, stale = rules.apply_exclusions(source.read_source(repo, send.DEVELOP_REF))
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    plan = send.make_plan(repo, [file.path for file, _ in skipped], args.message, identity, now)
+    if plan.is_empty:
+        print("Nichts Neues: develop enthält gegenüber master keine Änderung; nichts gesendet.", file=out)
+        return EXIT_OK
+    report = scan.scan(kept, local_users(), settings.terms, rules.ALLOW + settings.allow)
+    _print_hints(stale, report, out)
+    if report.findings:
+        _print_findings(report, err)
+        print("Nichts gesendet; master ist unverändert. Funde beheben oder freigeben.", file=err)
+        return EXIT_FINDINGS
+    print(f"Prüfung auf private Daten: 0 Funde in {report.files} Dateien ({report.allowed} freigegeben, "
+          f"{_size(report.bytes_scanned)} durchsucht).", file=out)
+    title = plan.message.splitlines()[0]
+    print(f"Zu senden nach {REPOSITORY_URL} (master):", file=out)
+    print(f"  Nachricht:      {title}", file=out)
+    print(f"  Identität:      {identity}", file=out)
+    print(f"  Zeit:           {now:%Y-%m-%d %H:%M:%S} +0000", file=out)
+    print(f"  Änderungen:     {len(plan.added)} neu, {len(plan.modified)} geändert, "
+          f"{len(plan.deleted)} gelöscht", file=out)
+    for file, entry in skipped:
+        print(f"  Ausgelassen:    {file.path} – {entry.reason}", file=out)
+    commit = send.commit_squash(repo, plan)
+    try:
+        if not args.yes and not _confirmed():
+            _take_back(repo, plan, commit, err)
+            print("Nicht gesendet; master ist unverändert.", file=out)
+            return EXIT_OK
+    except KeyboardInterrupt:
+        _take_back(repo, plan, commit, err)
+        raise
+    try:
+        sent = send.push(repo)
+    except KeyboardInterrupt:
+        print(f"Abgebrochen während des Sendens. master lokal: {commit[:7]} (vorher {plan.old_master[:7]}). "
+              "Ob er auf GitHub angekommen ist, zeigt: git ls-remote origin master", file=err)
+        return EXIT_INTERRUPTED
+    if not sent:
+        if _take_back(repo, plan, commit, err):
+            print("Senden fehlgeschlagen (Meldung von git oben); der Commit auf master wurde zurückgenommen, "
+                  "develop ist unverändert.", file=err)
+        return EXIT_SEND_FAILED
+    print(f"Gesendet: master {plan.old_master[:7]} → {commit[:7]} „{title}“", file=out)
+    if not send.merge_back(repo):
+        print("Fehler: master konnte nicht in develop übernommen werden. Der Stand ist gesendet; "
+              "bitte von Hand übernehmen: git merge master", file=err)
+        return EXIT_MERGE_FAILED
+    print("master in develop übernommen; ausgecheckt: develop.", file=out)
+    return EXIT_OK
+
+
+def run_guard(out: TextIO) -> int:
+    repo = source.project_root(Path.cwd())
+    if guard.install(repo):
+        print(f"Pre-Push-Schutz eingerichtet: {guard.hook_path(repo)}", file=out)
+    else:
+        print(f"Pre-Push-Schutz ist schon eingerichtet und aktuell: {guard.hook_path(repo)}", file=out)
+    return EXIT_OK
+
+
+def run_pre_push(stdin: TextIO, err: TextIO) -> int:
+    """Called by the hook: refuse everything but checked fast-forwards of master (FR-011)."""
+    repo = source.project_root(Path.cwd())
+    updates = guard.parse_updates(stdin.read())
+    reasons = guard.check_updates(repo, updates)
+    if reasons:
+        for reason in reasons:
+            print(reason, file=err)
+        return EXIT_FINDINGS
+    settings = _settings(None)
+    for update in updates:
+        kept, _, _ = rules.apply_exclusions(source.read_source(repo, update.local_sha))
+        report = scan.scan(kept, local_users(), settings.terms, rules.ALLOW + settings.allow)
+        if not report.terms_checked:
+            print("Hinweis: persönliche Suchbegriffe wurden nicht geprüft (keine in der Einstellungsdatei).",
+                  file=err)
+        if report.findings:
+            _print_findings(report, err)
+            print(f"Push abgelehnt: {len(report.findings)} Fund(e) bei der Prüfung auf private Daten.", file=err)
+            return EXIT_FINDINGS
+        print(f"Pre-Push-Schutz: master {update.local_sha[:7]} geprüft, 0 Funde.", file=err)
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
     out, err = sys.stdout, sys.stderr
     try:
         if args.command == "check":
             return run_check(args, out, err)
+        if args.command == "an_GitHub_senden":
+            return run_send(args, out, err)
+        if args.command == "schutz_einrichten":
+            return run_guard(out)
+        if args.command == "pre_push_pruefen":
+            return run_pre_push(sys.stdin, err)
         return run_build(args, out, err)
     except UsageError as error:
         print(f"Fehler: {error}", file=err)

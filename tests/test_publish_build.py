@@ -278,3 +278,32 @@ def test_scan_of_the_whole_project_takes_less_than_two_minutes() -> None:
     seconds = time.monotonic() - started
     print(f"Prüfung: {report.files} Dateien, {report.bytes_scanned / 2**30:.2f} GiB, {seconds:.1f} s")
     assert seconds < 120
+
+
+# --- source helpers for Spec 034 (T003) ---------------------------------------
+
+def test_read_source_reads_another_revision(git_env, tmp_path) -> None:
+    repo = make_repo(tmp_path, {"a.txt": b"eins\n"})
+    git(repo, "switch", "--quiet", "-c", "develop")
+    (repo / "b.txt").write_bytes(b"zwei\n")
+    git(repo, "add", "b.txt")
+    git(repo, "commit", "--quiet", "-m", "b")
+    git(repo, "switch", "--quiet", "master")
+    assert [f.path for f in source.read_source(repo)] == ["a.txt"]
+    assert [f.path for f in source.read_source(repo, "refs/heads/develop")] == ["a.txt", "b.txt"]
+
+
+def test_rev_parse_is_ancestor_and_remote_url(git_env, tmp_path) -> None:
+    repo = make_repo(tmp_path, {"a.txt": b"eins\n"})
+    first = source.rev_parse(repo, "refs/heads/master")
+    assert first == git(repo, "rev-parse", "HEAD").strip()
+    assert source.rev_parse(repo, "refs/heads/develop") is None
+    (repo / "a.txt").write_bytes(b"neu\n")
+    git(repo, "commit", "--quiet", "-am", "zwei")
+    second = source.rev_parse(repo, "refs/heads/master")
+    assert source.is_ancestor(repo, first, second)
+    assert not source.is_ancestor(repo, second, first)
+    assert source.remote_url(repo) is None
+    git(repo, "remote", "add", "origin", "https://example.org/x.git")
+    git(repo, "config", "url./elsewhere.insteadOf", "https://example.org/")
+    assert source.remote_url(repo) == "https://example.org/x.git"   # raw, without insteadOf

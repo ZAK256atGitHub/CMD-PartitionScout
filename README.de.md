@@ -46,6 +46,14 @@ cmd-partitionscout                 # oder: python -m cmd_partitionscout
 
 Dann „Datei“ → „Öffnen“ wählen und eine `.dhd`-Datei aussuchen. Testabbilder zum Ausprobieren liegen mit xz gepackt unter `test_data/real/` (z. B. `xz -dk test_data/real/alle_typen.dhd.xz`).
 
+Unter Linux in einer X11-Sitzung (etwa per Remotedesktop mit xrdp) braucht Qt einige X-Bibliotheken, die nicht immer installiert sind. Bricht der Start mit „Could not load the Qt platform plugin "xcb"“ ab, diese nachinstallieren (Debian/Ubuntu):
+
+```bash
+sudo apt install libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1
+```
+
+`QT_DEBUG_PLUGINS=1 cmd-partitionscout` zeigt, welche Bibliothek tatsächlich fehlt.
+
 ## Entwicklung
 
 Für die Entwicklung kommen die zusätzlichen Pakete dazu:
@@ -60,7 +68,7 @@ python -m tools.check              # ruff, mypy und pytest; 0 nur, wenn alle dre
 - **Tests und Testabbilder:** [docs/TESTS.md](docs/TESTS.md) beschreibt die Testsuite und jedes Testabbild: was es enthält, was damit geprüft wird und wie es mit VICE entstanden ist.
 - **Mutationstests:** `python -m tools.mutation` (rund 10 Minuten), siehe [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md).
 - **Testdaten-Generator:** [tools/vice_testdata/README.md](tools/vice_testdata/README.md) erzeugt die Testabbilder mit echtem HD-DOS in VICE.
-- **Veröffentlichen:** `python -m tools.publish check` prüft den eingecheckten Stand auf private Daten; `build` erzeugt daraus das öffentliche Repo mit einem einzigen Commit, siehe [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md).
+- **Veröffentlichen:** `python -m tools.publish check` prüft den eingecheckten Stand auf private Daten; `build` hat daraus das öffentliche Repo mit einem einzigen Commit erzeugt; spätere Stände kommen vom lokalen Branch `develop` mit `an_GitHub_senden` auf `master`, siehe [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md).
 - **Spezifikationen:** Jede Funktion entstand aus einer Spezifikation unter `specs/`, erstellt mit [GitHub Spec Kit](https://github.com/github/spec-kit).
 
 ## Fehler und Wünsche melden

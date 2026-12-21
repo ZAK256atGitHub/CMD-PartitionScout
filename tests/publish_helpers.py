@@ -11,6 +11,8 @@ from __future__ import annotations
 import lzma
 import os
 import subprocess
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -128,3 +130,88 @@ def pem_header() -> str:
 
 def github_token() -> str:
     return "gh" + "p_" + "A1b2C3d4" * 5
+
+
+# --- Clone with a bare "GitHub" for an_GitHub_senden (Spec 034, research R7) --
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+REPOSITORY_URL = "https://github.com/ZAK256atGitHub/CMD-PartitionScout"
+SKIPPED_BACKUP = ".claude/skills/projekt-sicherung/SKILL.md"
+
+
+@dataclass(frozen=True)
+class Clone:
+    repo: Path
+    bare: Path
+
+
+def commit_on(repo: Path, files: dict[str, bytes], message: str, delete: tuple[str, ...] = ()) -> str:
+    """Write files, delete paths and commit on the checked-out branch; returns the new commit."""
+    for name, data in files.items():
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    for name in delete:
+        (repo / name).unlink()
+    git(repo, "add", "--all")
+    git(repo, "commit", "--quiet", "-m", message)
+    return git(repo, "rev-parse", "HEAD").strip()
+
+
+def make_clone(base: Path, global_config: Path, files: dict[str, bytes]) -> Clone:
+    """Bare repository as "GitHub" plus a working clone on ``develop``.
+
+    ``origin`` carries the real repository address; ``insteadOf`` in the test's
+    own global configuration sends every push into the bare repository.
+    """
+    bare = base / "github.git"
+    git(base, "init", "--quiet", "--bare", "--initial-branch=master", str(bare))
+    for suffix in (".git", ""):
+        git(base, "config", "--file", str(global_config), "--add",
+            f"url.{bare.as_posix()}.insteadOf", REPOSITORY_URL + suffix)
+    repo = base / "clone"
+    repo.mkdir()
+    git(repo, "init", "--quiet", "--initial-branch=master")
+    commit_on(repo, files, "Initial public release")
+    git(repo, "remote", "add", "origin", REPOSITORY_URL + ".git")
+    git(repo, "push", "--quiet", "origin", "master")
+    git(repo, "switch", "--quiet", "-c", "develop")
+    return Clone(repo, bare)
+
+
+@pytest.fixture
+def send_clone(git_env: Path, publish_settings: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Clone:
+    """Clone on ``develop`` with settings; the hook finds ``tools`` through PYTHONPATH (research R5)."""
+    clone = make_clone(tmp_path, git_env, {"README.md": b"# Projekt\n", "src/app.py": b"print(1)\n"})
+    monkeypatch.setenv("PYTHONPATH", str(REPO_ROOT))
+    monkeypatch.chdir(clone.repo)
+    return clone
+
+
+def remote_log(bare: Path, ref: str = "master") -> list[tuple[str, str, str, str]]:
+    """(hash, author, raw author date, full message) of every commit on ``ref`` in the bare repository."""
+    text = git(bare, "log", "--date=raw", "--format=%H%x00%an <%ae>%x00%ad%x00%cd%x00%B%x01", ref)
+    entries = []
+    for chunk in text.split("\x01"):
+        chunk = chunk.strip("\n")
+        if chunk:
+            sha, author, date, committer_date, message = chunk.split("\x00")
+            entries.append((sha, author, f"{date}|{committer_date}", message.strip()))
+    return entries
+
+
+def remote_refs(bare: Path) -> list[str]:
+    return git(bare, "for-each-ref", "--format=%(refname)").split()
+
+
+@pytest.fixture
+def answer(monkeypatch: pytest.MonkeyPatch) -> Callable[[str | BaseException], None]:
+    """Replace ``input`` with a fixed answer or an exception (research R6)."""
+    def set_answer(value: str | BaseException) -> None:
+        def fake_input(prompt: str = "") -> str:
+            print(prompt, end="")
+            if isinstance(value, BaseException):
+                raise value
+            return value
+        monkeypatch.setattr("builtins.input", fake_input)
+    return set_answer

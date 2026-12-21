@@ -1,8 +1,17 @@
-# Veröffentlichen mit frischer Historie
+# Veröffentlichen
 
-Das Projekt wird **ohne** seine Git-Historie veröffentlicht (entschieden am 18.12.2026, siehe `docs/OFFENE_PUNKTE.md`). Veröffentlicht wird ein neues Repo mit genau einem Commit, der den geprüften Endstand enthält. Lokal wird weiter mit der vollen Historie gearbeitet.
+Das Projekt wurde **ohne** seine Git-Historie veröffentlicht (entschieden am 18.12.2026, siehe `docs/OFFENE_PUNKTE.md`): ein neues Repo mit genau einem Commit, der den geprüften Endstand enthält (Spec 033, Befehl `build`, erledigt am 20.12.2026).
 
-Das Werkzeug `python -m tools.publish` (Spec 033, `specs/033-veroeffentlichen-frische-historie/`) erledigt das. Es **pusht nie** und trägt kein Remote ein. Den Push macht man selbst.
+Seit dem 21.12.2026 (Spec 034) gilt für alle späteren Stände: Gearbeitet wird in einem **Klon des öffentlichen Repos** auf dem lokalen Branch `develop`, der nie gesendet wird. Nur `master` ist öffentlich. Ein fertiger Stand kommt mit `python -m tools.publish an_GitHub_senden "Nachricht"` als genau ein Commit auf `master` und nach GitHub. Wie man einmalig in den Klon umzieht, steht unten unter „Umzug in den Klon“.
+
+Das Werkzeug `python -m tools.publish` hat diese Befehle:
+
+| Befehl | Zweck |
+|---|---|
+| `check` | prüft den Stand von `HEAD` auf private Daten, legt nichts an |
+| `build ZIELORDNER` | erstes Veröffentlichen: neues Repo mit einem Commit, **pusht nie** (Spec 033) |
+| `an_GitHub_senden NACHRICHT` | spätere Stände: `develop` als einen Commit auf `master`, sendet nur `master` (Spec 034) |
+| `schutz_einrichten` | richtet den Pre-Push-Schutz im Klon ein (Spec 034) |
 
 Voraussetzungen sind Python 3.11 oder neuer (wegen `tomllib`) und `git` im Suchpfad. Weitere Pakete braucht das Werkzeug nicht.
 
@@ -90,4 +99,95 @@ Exit-Codes: `0` Erfolg, `1` Funde, `2` Voraussetzung fehlt oder Bedienfehler, `1
    git push -u origin master
    ```
 
-Spätere Stände kann das Werkzeug noch nicht veröffentlichen. Dafür gibt es einen eigenen offenen Punkt.
+## Umzug in den Klon (einmalig, Spec 034)
+
+Danach wird nur noch im Klon gearbeitet; das bisherige Repo mit der vollen Historie bleibt als Archiv liegen und wird nie gepusht. Beispielpfade: altes Repo `~/Projekte/CMD PartitionScout`, Klon `~/Projekte/CMD-PartitionScout`. Nach dem Umzug wurde das alte Repo in `~/Projekte/CMD-PartitionScout-Archiv` umbenannt, damit es sich deutlich vom Klon unterscheidet; die Befehle unten nennen noch den alten Namen.
+
+1. **Klonen und `develop` anlegen:**
+
+   ```bash
+   cd ~/Projekte
+   git clone https://github.com/ZAK256atGitHub/CMD-PartitionScout.git
+   cd CMD-PartitionScout
+   git switch -c develop
+   ```
+
+2. **Identität nur für diesen Klon** (die No-Reply-Adresse aus der Einstellungsdatei; ohne `--global`):
+
+   ```bash
+   git config user.name "ZAK256"
+   git config user.email "<Nummer>+ZAK256atGitHub@users.noreply.github.com"
+   ```
+
+3. **Neueren Stand des alten Repos übernehmen**, ohne dessen Historie. Der veröffentlichte Ausgangsstand ist der Commit, aus dem `build` erzeugt hat (`c18a3fb`, siehe `docs/OFFENE_PUNKTE.md`):
+
+   ```bash
+   git -C "../CMD PartitionScout" diff --binary c18a3fb HEAD -- . ':!.claude/skills/projekt-sicherung' > ../umzug.patch
+   git apply --index ../umzug.patch
+   git commit -m "Take over the state of the old repository"
+   rm ../umzug.patch
+   ```
+
+4. **`projekt-sicherung` mitnehmen, aber nie committen:** Ordner an dieselbe Stelle kopieren und lokal ausschließen (gilt nur für diesen Klon, wird nicht veröffentlicht):
+
+   ```bash
+   cp -r "../CMD PartitionScout/.claude/skills/projekt-sicherung" .claude/skills/
+   mkdir -p .git/info    # fehlt in einem mit build erzeugten Repo
+   echo ".claude/skills/projekt-sicherung/" >> .git/info/exclude
+   git status --short    # muss leer sein
+   ```
+
+   Das Skript ermittelt den Projektordner aus seinem eigenen Pfad und funktioniert an derselben Stelle ohne Änderung. Die Ausnahmeliste des Werkzeugs bleibt als zweite Sicherung.
+
+5. **Umgebung und Schutz:**
+
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/pip install -e . -c requirements-lock.txt
+   .venv/bin/pip install -e ".[dev]" -c requirements-lock.txt
+   .venv/bin/python -m tools.publish schutz_einrichten
+   .venv/bin/python -m tools.publish check
+   ```
+
+6. **Altes Repo nur noch als Archiv:** dort nicht mehr arbeiten, nie pushen.
+
+## Spätere Stände senden: `an_GitHub_senden` (Spec 034)
+
+```bash
+.venv/bin/python -m tools.publish an_GitHub_senden "Add the hex view" [--no-search-terms] [--yes]
+```
+
+Auf `develop` wird ganz normal mit beliebig vielen Commits gearbeitet; ihre Nachrichten und Zeiten bleiben lokal. Der Befehl prüft der Reihe nach und bricht beim ersten Problem ab, ohne etwas zu verändern:
+
+1. `origin` zeigt auf `https://github.com/ZAK256atGitHub/CMD-PartitionScout`
+2. `master` und `develop` sind vorhanden, ausgecheckt ist `develop`
+3. sauberer Arbeitsbaum
+4. `master` ist in `develop` enthalten (sonst erst `git merge master`)
+5. Nachricht nicht leer (englisch, mehrere Zeilen erlaubt)
+6. persönliche Suchbegriffe vorhanden oder `--no-search-terms`
+7. gültige Identität (wie bei `build`)
+8. Pre-Push-Schutz: fehlt er, wird er eingerichtet; liegt dort ein anderer Hook, bricht der Befehl ab
+
+Dann:
+
+- **Nichts Neues:** Hat `develop` gegenüber `master` keine Änderung, endet der Befehl ohne Commit.
+- **Prüfung** wie bei `check` auf dem Stand von `develop` (ohne die Ausnahmeliste). Bei einem Fund wird nichts angelegt.
+- **Ein Commit auf `master`:** Dateistand von `develop` ohne Ausnahmen, nur die übergebene Nachricht, Autor und Committer gleich der Identität, Zeit in UTC. Gebaut ohne Checkout; der Arbeitsbaum bleibt unberührt.
+- **Rückfrage** „Senden? [j/N]“ mit Zusammenfassung (neue, geänderte, gelöschte Dateien). Nur `j` oder `ja` sendet; sonst wird der Commit zurückgenommen. `--yes` überspringt die Frage.
+- **Senden** nur von `master`, ohne Force, ohne Tags. Scheitert es (kein Netz, Anmeldung, GitHub hat einen neueren `master`), wird der Commit zurückgenommen.
+- **Rück-Merge:** `master` wird in `develop` übernommen, damit der nächste Aufruf ohne Konflikt läuft.
+
+Exit-Codes: `0` gesendet, nichts Neues oder Rückfrage verneint, `1` Funde, `2` Voraussetzung fehlt, `3` Senden gescheitert (Commit zurückgenommen), `4` gesendet, aber Rück-Merge gescheitert (`git merge master` von Hand), `130` abgebrochen.
+
+Die Anmeldung bei GitHub fragt `git` selbst ab (Token, Passwortspeicher oder SSH); das Werkzeug speichert nichts.
+
+### Pre-Push-Schutz
+
+`schutz_einrichten` (oder der erste Aufruf von `an_GitHub_senden`) legt `.git/hooks/pre-push` an. Er gilt für **jeden** Push aus dem Klon, auch für ein von Hand eingegebenes `git push`:
+
+- durch geht nur ein Fast-Forward von `master` auf `master`, nach einer Prüfung auf private Daten des gesendeten Commits;
+- abgelehnt werden andere Branches (auch `develop`), Tags, `--all`, Löschen und Force-Push;
+- kann der Schutz nicht laufen (z. B. `.venv` gelöscht), wird der Push abgelehnt;
+- er verwendet das Werkzeug aus dem **Arbeitsbaum** des Klons. Ist ein Stand ohne Spec 034 ausgecheckt (z. B. `master` vor dem ersten Senden), lehnt er deshalb jeden Push ab. Gesendet wird immer von `develop` aus.
+
+**Nie `git push --no-verify` benutzen**: Das schaltet den Schutz ab, und Git kann das nicht verhindern.

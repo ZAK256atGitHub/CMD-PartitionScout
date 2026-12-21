@@ -2,8 +2,10 @@
 
 ## Git
 
-- Vorerst wird nur lokal gearbeitet: **niemals pushen** (kein `git push`, keine Pull Requests, keine Remote-Branches). Commits nur lokal und nur auf ausdrücklichen Wunsch.
-- Gearbeitet wird direkt auf `master`, ohne Feature-Branches (Spec-Feld „Feature Branch: nicht erstellt“).
+- Arbeitsweise seit dem 21.12.2026 (Spec 034, `docs/VEROEFFENTLICHEN.md`): Gearbeitet wird im **Klon des öffentlichen Repos** auf dem lokalen Branch `develop`, ohne Feature-Branches (Spec-Feld „Feature Branch: nicht erstellt“). Nur `master` ist öffentlich.
+- **`develop` wird nie gepusht.** Nach GitHub gelangt ein Stand ausschließlich mit `python -m tools.publish an_GitHub_senden "Nachricht"` (englisch) und nur auf ausdrücklichen Wunsch des Entwicklers. Kein `git push` von Hand, nie `--no-verify`, nie Force-Push, keine Pull Requests, keine Tags.
+- Commits nur auf `develop` und nur auf ausdrücklichen Wunsch; `master` verändert nur `an_GitHub_senden`.
+- Das bisherige Repo mit der vollen Historie (Ordner `~/Projekte/CMD-PartitionScout-Archiv`, bis 21.12.2026 `CMD PartitionScout`, ohne `origin`) ist Archiv: dort nicht mehr arbeiten, **niemals pushen** und kein Remote eintragen.
 
 ## Sprache
 

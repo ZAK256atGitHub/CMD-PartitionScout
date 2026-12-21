@@ -48,6 +48,14 @@ cmd-partitionscout                 # or: python -m cmd_partitionscout
 
 Then choose „Datei“ → „Öffnen“ (File → Open) and pick a `.dhd` file. Test images to try are under `test_data/real/`, packed with xz (for example `xz -dk test_data/real/alle_typen.dhd.xz`).
 
+On Linux in an X11 session (for example via remote desktop with xrdp), Qt needs a few X libraries that are not always installed. If the start fails with „Could not load the Qt platform plugin "xcb"“, install them (Debian/Ubuntu):
+
+```bash
+sudo apt install libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1
+```
+
+`QT_DEBUG_PLUGINS=1 cmd-partitionscout` shows which library is actually missing.
+
 ## Development
 
 For development, install the extra packages as well:
@@ -62,7 +70,7 @@ python -m tools.check              # ruff, mypy and pytest; 0 only if all three 
 - **Tests and test images:** [docs/TESTS.md](docs/TESTS.md) (German) describes the test suite and every test image: what it contains, what it tests and how it was made with VICE.
 - **Mutation tests:** `python -m tools.mutation` (about 10 minutes), see [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md) (German).
 - **Test data generator:** [tools/vice_testdata/README.md](tools/vice_testdata/README.md) (German) creates the test images with real HD-DOS in VICE.
-- **Publishing:** `python -m tools.publish check` scans the checked-in state for private data; `build` creates the public repository with a single commit, see [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md) (German).
+- **Publishing:** `python -m tools.publish check` scans the checked-in state for private data; `build` created the public repository with a single commit; later states go from the local `develop` branch to `master` with `an_GitHub_senden`, see [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md) (German).
 - **Specifications:** Every feature was built from a specification under `specs/` (German), made with [GitHub Spec Kit](https://github.com/github/spec-kit).
 
 ## Reporting bugs and wishes
