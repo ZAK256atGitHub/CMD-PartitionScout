@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import getpass
+import os
 import re
 import sys
 from pathlib import Path
@@ -229,8 +230,13 @@ def test_tool_imports_only_the_standard_library() -> None:
 # --- the real project (T028, SC-004) ----------------------------------------
 
 def test_checked_in_project_has_no_findings_without_packed_images() -> None:
-    """Generic rules and the real user name; .xz files are left out (research R11)."""
-    users = tuple({getpass.getuser(), Path.home().name})
+    """Generic rules and the real user name; .xz files are left out (research R11).
+
+    On GitHub Actions the user is "runner", a plain word that is not private
+    and occurs in the docs; there only the generic rules apply (Spec 035).
+    """
+    on_ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    users = () if on_ci else tuple({getpass.getuser(), Path.home().name})
     kept, _, _ = rules.apply_exclusions(source.read_source(REPO))
     report = scan.scan([f for f in kept if not f.path.endswith(".xz")], users, (), rules.ALLOW)
     assert report.findings == (), "\n".join(f"{f.path} {f.where} {f.kind}" for f in report.findings)

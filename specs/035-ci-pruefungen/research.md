@@ -50,3 +50,10 @@
 
 - **Decision**: nicht betroffen.
 - **Rationale**: Weder Auswertung noch Anwendung ändern sich; `tests/test_analysis_log.py` und Snapshots bleiben unverändert.
+
+## R10 Erster Lauf rot: Benutzername `runner`
+
+- **Befund** (21.12.2026, Lauf 50845443848 zu `f56eef9`): Installation grün, `tools.check` rot. Das Protokoll ist ohne Admin-Anmeldung nicht abrufbar; lokal nachgestellt (frischer Klon, frisches venv, leeres HOME): `tests/test_publish_rules.py::test_checked_in_project_has_no_findings_without_packed_images` nimmt den angemeldeten Benutzer und den Namen des Home-Ordners als private Suchbegriffe. Auf GitHub ist das `runner`, ein gewöhnliches Wort, das im Repo vorkommt (u. a. `.specify/scripts`, Spec 031, Spec 035).
+- **Decision**: Kleiner Bugfix im Test: Ist `GITHUB_ACTIONS=true` gesetzt, entfällt der Benutzername, die allgemeinen Regeln laufen weiter. Lokal bleibt der Test unverändert streng.
+- **Rationale**: Genau die in der Spec erwartete versteckte Abhängigkeit von der Umgebung (Edge Case „nur lokal grün“). Der Benutzername eines CI-Runners ist nicht privat.
+- **Alternatives considered**: `runner` in die Erlaubnisliste – würde auch lokal gelten und verwässert die Prüfung; Wort aus den Docs entfernen – kommt auch in Fremdcode (`.specify`) vor.
