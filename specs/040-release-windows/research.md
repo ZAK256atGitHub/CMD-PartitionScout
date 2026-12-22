@@ -111,3 +111,10 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
 - **Alle zehn Tests der echten Windows-Sperre bestanden** (R3 bestätigt).
 - Gescheitert, alles Annahmen der Tests: verdoppelte Rückstriche im Markdown-Export (20 Log-Vergleiche), Windows unterscheidet bei Dateinamen nicht zwischen Groß- und Kleinschreibung (2 Tests zu LUN-Dateien), feste Obergrenze der Fensterbreite trotz anderer Schrift (1 Test).
 - Für Runde 2: Testdateien laufen einzeln mit Zeitgrenze, nicht ersetzte Dialoge scheitern sofort, das Protokoll erscheint bei Fehlern als öffentliche Anmerkung.
+
+### T011 – Runde 2 (Commit `115331e`, 22.12.2026)
+
+- Lauf in 9½ Minuten vollständig. Die drei Fehlergruppen aus Runde 1 sind behoben. GitHub kürzt Anmerkungen nach rund 4 KB, deshalb sind nur die Ergebnisse bis `test_publish_build.py` lesbar.
+- `test_mutations.py`: Der Byte-Durchlauf (3072 Auswertungen) wurde beendet, sehr wahrscheinlich von seiner eigenen Grenze von 60 s; das erklärt vermutlich auch den Hänger in Runde 1. Fünf weitere Tests mit 32-MiB-Abbildern scheiterten, vermutlich an der Grenze von 0,5 s je Auswertung. Beide Grenzen sind unter Windows höher; ob das genügt, zeigt Runde 3.
+- `test_partition_bar.py`: Legende 1109 statt höchstens 800 Pixel breit, wegen der Schrift.
+- `bestand_pruefen` hielt unter Windows jede Datei für ausführbar (`os.access`). Dort entscheiden jetzt die Endungen `.exe`, `.dll` und `.pyd`.

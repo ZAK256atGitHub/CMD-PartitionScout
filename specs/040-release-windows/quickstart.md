@@ -27,7 +27,8 @@ Rechner oder VM ohne Python, ZIP aus dem Probebau über den Browser laden:
 4. Testabbild öffnen: alle Reiter gefüllt, Analyse-Log ohne Fehler. **Wichtigster Punkt** wegen research R3.
 5. Zweite Instanz starten und dasselbe Abbild öffnen: Meldung „gesperrt“.
 6. Abbild in VICE anhängen und dann öffnen: Meldung notieren und mit dem README-Text vergleichen.
-7. „Über“ → Version und „Lizenzen“ (nur Windows-Bestandteile).
+7. Legende und Fenster bei schmaler Breite ansehen: Unter Windows ist die Schrift breiter, die Legende darf nicht unlesbar abgeschnitten sein.
+8. „Über“ → Version und „Lizenzen“ (nur Windows-Bestandteile).
 
 ARM64 ebenso, falls ein Gerät verfügbar ist.
 

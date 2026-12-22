@@ -85,3 +85,12 @@ def test_invalid_examples_are_refused(change, message) -> None:
     change(data)
     with pytest.raises(ValueError, match=message):
         inventory.parse(data)
+
+
+def test_windows_libraries_are_found_by_their_ending(tmp_path, monkeypatch) -> None:
+    """On Windows every file counts as executable for ``os.access`` (Spec 040)."""
+    monkeypatch.setattr(inventory, "HAS_EXECUTABLE_BIT", False)
+    for name in ("app.exe", "Qt6Core.DLL", "_ssl.pyd", "METADATA", "README.txt"):
+        (tmp_path / name).write_bytes(b"")
+        (tmp_path / name).chmod(0o755)
+    assert sorted(inventory.shipped_files(tmp_path)) == ["Qt6Core.DLL", "_ssl.pyd", "app.exe"]

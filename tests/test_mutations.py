@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -116,7 +117,10 @@ def test_sweep_values_are_three_distinct_changes() -> None:
 
 from test_analysis_log import analyse  # noqa: E402  (the evaluation of the app, analyse_disk_set)
 
-MAX_SECONDS = 0.5  # research R2; one evaluation takes about 1 ms
+# Research R2: one evaluation takes about 1 ms on Linux. The limits only have to
+# notice endless loops; reading fresh images is much slower on Windows (Spec 040).
+MAX_SECONDS = 5.0 if sys.platform == "win32" else 0.5
+SWEEP_SECONDS = 600 if sys.platform == "win32" else 60
 SCENARIOS = sorted({m.scenario for m in mutations.CATALOG})
 
 
@@ -190,7 +194,7 @@ def test_byte_sweep_never_fails(pristine_image, tmp_path: Path) -> None:
     path = real_images.copy_sparse(source, tmp_path / source.name)
     failures: list[str] = []
     count = 0
-    faulthandler.dump_traceback_later(60, exit=True)
+    faulthandler.dump_traceback_later(SWEEP_SECONDS, exit=True)
     try:
         with path.open("r+b") as handle:
             for variant in mutations.sweep_variants(source):

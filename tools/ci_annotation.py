@@ -11,15 +11,23 @@ import re
 import sys
 from pathlib import Path
 
-# GitHub shows ten annotations per step and cuts long messages off.
-PART_CHARS = 15_000
+# GitHub shows ten annotations per step and cuts a message after about 4 KB.
+PART_CHARS = 3_500
 MAX_PARTS = 9
 PROGRESS = re.compile(r"[.sFExX]+\s+\[\s*\d+%\]")
+FILE_START = re.compile(r"^(?=== tests/)", re.MULTILINE)
+FAILED = "== failed ("
+
+
+def failed_sections(text: str) -> str:
+    """The parts of the log of failed test files; the whole log if none is marked."""
+    failed = [part for part in FILE_START.split(text) if FAILED in part]
+    return "".join(failed) or text
 
 
 def error_commands(text: str, title: str) -> list[str]:
     """The workflow commands; line breaks and percent signs are escaped as GitHub expects."""
-    lines = [line for line in text.splitlines() if not PROGRESS.fullmatch(line.strip())]
+    lines = [line for line in failed_sections(text).splitlines() if not PROGRESS.fullmatch(line.strip())]
     message = "\n".join(lines).strip()[-PART_CHARS * MAX_PARTS:]
     parts = [message[start:start + PART_CHARS] for start in range(0, len(message), PART_CHARS)]
     return [f"::error title={title} {number}/{len(parts)}::" + part.replace("%", "%25").replace("\n", "%0A")

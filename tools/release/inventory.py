@@ -25,7 +25,9 @@ PLACEHOLDERS = ("{python}", "{qt}")
 # Same plugins as cmd_partitionscout.self_test.PLATFORM_PLUGINS (a test keeps them in step).
 PLATFORM_PLUGINS: dict[str, str] = {"xcb": "libqxcb.so", "wayland": "libqwayland*.so"}
 PLATFORMS_DIR = "_internal/PySide6/Qt/plugins/platforms"
-LIBRARY = re.compile(r"\.so(\.\d+)*$")
+LIBRARY = re.compile(r"\.so(\.\d+)*$|\.(dll|pyd|exe)$", re.IGNORECASE)
+# On Windows os.access reports every file as executable; the endings above decide there.
+HAS_EXECUTABLE_BIT = os.name != "nt"
 QT_CORE_FILE = re.compile(r"^libQt6Core\.so\.(\d+\.\d+\.\d+)$")
 
 
@@ -155,7 +157,8 @@ def shipped_files(folder: Path) -> list[str]:
         if not path.is_file() or path.is_symlink():
             continue
         relative = path.relative_to(folder).as_posix()
-        if LIBRARY.search(path.name) or (os.access(path, os.X_OK) and path.suffix not in (".py", ".pyc", ".txt")):
+        executable = HAS_EXECUTABLE_BIT and os.access(path, os.X_OK) and path.suffix not in (".py", ".pyc", ".txt")
+        if LIBRARY.search(path.name) or executable:
             found.append(relative)
     return found
 

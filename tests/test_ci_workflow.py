@@ -139,6 +139,12 @@ def test_annotations_are_escaped_and_hold_the_end_of_the_log() -> None:
     assert all(len(line) <= ci_annotation.PART_CHARS + 100 for line in lines)
 
 
+def test_only_failed_files_are_shown() -> None:
+    text = "== tests/test_a.py\n1 passed\n== tests/test_b.py\nE  boom\n== failed (1): tests/test_b.py\n== tests/test_c.py\n1 passed\n"
+    assert ci_annotation.error_commands(text, "x") == [
+        "::error title=x 1/1::== tests/test_b.py%0AE  boom%0A== failed (1): tests/test_b.py"]
+
+
 def test_progress_lines_are_left_out_of_the_annotation() -> None:
     text = "== a\n....s.F.. [ 10%]\nFAILED a\n"
     assert ci_annotation.error_commands(text, "x") == ["::error title=x 1/1::== a%0AFAILED a"]
