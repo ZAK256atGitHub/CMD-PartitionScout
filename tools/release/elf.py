@@ -1,18 +1,13 @@
-"""Direct dependencies of Linux libraries and pruning of a PyInstaller package (Spec 038, research R9).
+"""Direct dependencies of Linux libraries (Spec 038, research R9), for tools/release/pruning.py.
 
-PyInstaller collects every library that ``ldd`` names, including the
-dependencies of libraries that are never shipped. ``prune`` keeps only what
-the roots (Python extension modules, libpython, the wanted Qt plugins) need
-directly or through other kept libraries. ``needed`` reads ``DT_NEEDED`` from
-the ELF file itself (64-bit little endian, as on x86_64 and aarch64), so no
-tool is needed.
+``needed`` reads ``DT_NEEDED`` from the ELF file itself (64-bit little endian,
+as on x86_64 and aarch64), so no tool is needed.
 """
 
 from __future__ import annotations
 
 import struct
-from collections.abc import Callable, Iterable
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 PT_LOAD = 1
 PT_DYNAMIC = 2
@@ -58,21 +53,3 @@ def needed(path: Path) -> list[str]:
     if table is None:
         return []
     return [data[table + entry:data.index(b"\0", table + entry)].decode("utf-8", "replace") for entry in entries]
-
-
-def prune(binaries: Iterable[tuple[str, str, str]], is_root: Callable[[str], bool], never_shipped: set[str],
-          read_needed: Callable[[Path], list[str]] = needed) -> list[tuple[str, str, str]]:
-    """The entries of a PyInstaller TOC (dest, source, kind) that the roots need; order kept."""
-    entries = list(binaries)
-    by_name = {PurePosixPath(dest).name: (dest, source) for dest, source, _ in entries}
-    todo = [dest for dest, _, _ in entries if is_root(dest)]
-    kept: set[str] = set()
-    while todo:
-        dest = todo.pop()
-        if dest in kept:
-            continue
-        kept.add(dest)
-        for name in read_needed(Path(by_name[PurePosixPath(dest).name][1])):
-            if name in by_name and name not in never_shipped:
-                todo.append(by_name[name][0])
-    return [entry for entry in entries if entry[0] in kept]

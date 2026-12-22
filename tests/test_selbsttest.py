@@ -22,8 +22,8 @@ def qapp():
     return QApplication.instance() or QApplication([])
 
 
-def start(env_value: str | None) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}
+def start(env_value: str | None, **variables: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", **variables}
     env.pop(self_test.ENV_VARIABLE, None)
     if env_value is not None:
         env[self_test.ENV_VARIABLE] = env_value
@@ -95,16 +95,69 @@ def _plugins(tmp_path: Path, *names: str) -> Path:
 
 def test_package_without_wayland_plugin_fails(tmp_path) -> None:
     plugin_dir = _plugins(tmp_path, "libqxcb.so", "libqoffscreen.so")
-    assert self_test.missing_platform_plugins(plugin_dir) == ["wayland"]
-    reasons = self_test.problems(frozen=True, plugin_dir=plugin_dir)
+    assert self_test.missing_platform_plugins(plugin_dir, "linux") == ["wayland"]
+    reasons = self_test.problems(frozen=True, plugin_dir=plugin_dir, system="linux")
     assert reasons == ["Qt-Anbindung fehlt im Paket: wayland (libqwayland*.so)."]
 
 
 def test_package_with_both_plugins_passes(tmp_path) -> None:
     plugin_dir = _plugins(tmp_path, "libqxcb.so", "libqwayland.so")
-    assert self_test.problems(frozen=True, plugin_dir=plugin_dir) == []
+    assert self_test.problems(frozen=True, plugin_dir=plugin_dir, system="linux") == []
 
 
 @pytest.mark.parametrize("names", [(), ("libqwayland-egl.so",)])
 def test_missing_xcb_is_reported(tmp_path, names) -> None:
-    assert "xcb" in self_test.missing_platform_plugins(_plugins(tmp_path, *names))
+    assert "xcb" in self_test.missing_platform_plugins(_plugins(tmp_path, *names), "linux")
+
+
+# --- Windows (Spec 040 T016, data-model.md SelfTestReport) ---------------------------
+
+def test_windows_package_needs_the_windows_plugin(tmp_path) -> None:
+    plugin_dir = _plugins(tmp_path, "qoffscreen.dll")
+    assert self_test.problems(frozen=True, plugin_dir=plugin_dir, system="windows") == [
+        "Qt-Anbindung fehlt im Paket: windows (qwindows.dll)."]
+    (plugin_dir / "platforms" / "qwindows.dll").write_bytes(b"")
+    assert self_test.problems(frozen=True, plugin_dir=plugin_dir, system="windows") == []
+
+
+def test_plugin_folder_per_system() -> None:
+    assert self_test.qt_plugin_dir("linux").parts[-3:] == ("PySide6", "Qt", "plugins")
+    assert self_test.qt_plugin_dir("windows").parts[-2:] == ("PySide6", "plugins")
+    # The folder of the running system exists, so the paths fit the real wheel.
+    assert self_test.missing_platform_plugins(self_test.qt_plugin_dir()) == []
+
+
+def test_report_file_has_the_same_text_as_the_output(tmp_path) -> None:
+    target = tmp_path / "Bericht.txt"
+    result = start("1", CMD_PS_SELBSTTEST_BERICHT=str(target))
+    assert result.returncode == 0, result.stdout + result.stderr
+    text = target.read_text(encoding="utf-8")
+    assert text.startswith("Selbsttest bestanden:") and text in result.stdout
+
+
+class _LoopApp:
+    def quit(self) -> None:
+        pass
+
+    def exec(self) -> int:
+        return 0
+
+
+@pytest.mark.parametrize(("reasons", "code", "first"), [
+    ([], 0, "Selbsttest bestanden:"), (["App-Symbol fehlt."], 1, "Selbsttest fehlgeschlagen:\n  App-Symbol fehlt.")])
+def test_without_a_console_the_report_is_written(tmp_path, monkeypatch, reasons, code, first) -> None:
+    target = tmp_path / "Bericht.txt"
+    monkeypatch.setenv(self_test.REPORT_VARIABLE, str(target))
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(self_test, "problems", lambda: reasons)
+    monkeypatch.setattr(self_test.QTimer, "singleShot", lambda delay, function: None)
+    assert self_test.run(_LoopApp()) == code
+    assert target.read_text(encoding="utf-8").startswith(first)
+
+
+def test_a_report_that_cannot_be_written_fails(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv(self_test.REPORT_VARIABLE, str(tmp_path / "missing" / "Bericht.txt"))
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(self_test, "problems", lambda: [])
+    monkeypatch.setattr(self_test.QTimer, "singleShot", lambda delay, function: None)
+    assert self_test.run(_LoopApp()) == 1

@@ -1,6 +1,6 @@
 Drittbestandteile von Qt 6.12.1
 
-Erzeugt mit python -m tools.release qt_hinweise aus den qt_attribution.json der Qt-Quellen (qtbase, qtsvg, qtwayland). Aufgeführt sind die Bestandteile, die in die Qt-Bibliotheken eingehen; nicht jeder davon wird unter Linux gebaut (z. B. nur für Windows oder macOS bestimmte). Die Lizenztexte stehen am Ende, jeder einmal.
+Erzeugt mit python -m tools.release qt_hinweise aus den qt_attribution.json der Qt-Quellen (qtbase, qtimageformats, qtsvg, qtwayland). Aufgeführt sind die Bestandteile, die in die Qt-Bibliotheken eingehen; nicht jeder davon ist in jedem Paket enthalten (z. B. nur für Windows, Linux oder macOS bestimmte). Die Lizenztexte stehen am Ende, jeder einmal.
 
 == Adobe Glyph List For New Fonts 1.7
 Lizenz: BSD 3-Clause "New" or "Revised" License (BSD-3-Clause)
@@ -307,6 +307,12 @@ Quelle: http://publicsuffix.org/
 The list was originally provided by Jo Hermans <jo.hermans@gmail.com>.
 It is now maintained on github (https://github.com/publicsuffix/list).
 
+== TIFF Software Distribution (libtiff) 4.7.2
+Lizenz: libtiff License (libtiff)
+Quelle: http://www.simplesystems.org/libtiff/
+Copyright (c) 1988-1997 Sam Leffler
+Copyright (c) 1991-1997 Silicon Graphics, Inc.
+
 == TinyCBOR 7.1
 Lizenz: MIT License (MIT)
 Quelle: https://github.com/intel/tinycbor
@@ -508,6 +514,11 @@ Copyright © 2024 Matthias Klumpp 2024 David Edmundson
 Lizenz: MIT License (MIT)
 Quelle: https://webgradients.com/
 Copyright (c) 2017 itmeo
+
+== WebP (libwebp) 1.6.0
+Lizenz: BSD 3-clause "New" or "Revised" License (BSD-3-Clause)
+Quelle: https://developers.google.com/speed/webp/
+Copyright (c) 2010, Google Inc. All rights reserved.
 
 == Wintab API
 Lizenz: LCS-Telegraphics License (LicenseRef-Lcs-Telegraphics)
@@ -2643,6 +2654,29 @@ without fee, and encourage the use of this source code as a component
 to supporting the PNG file format in commercial products.  If you use
 this source code in a product, acknowledgment is not required but would
 be appreciated.
+
+--- libtiff ---
+Copyright (c) 1988-1997 Sam Leffler
+Copyright (c) 1991-1997 Silicon Graphics, Inc.
+
+Permission to use, copy, modify, distribute, and sell this software and 
+its documentation for any purpose is hereby granted without fee, provided
+that (i) the above copyright notices and this permission notice appear in
+all copies of the software and related documentation, and (ii) the names of
+Sam Leffler and Silicon Graphics may not be used in any advertising or
+publicity relating to the software without the specific, prior written
+permission of Sam Leffler and Silicon Graphics.
+
+THE SOFTWARE IS PROVIDED "AS-IS" AND WITHOUT WARRANTY OF ANY KIND, 
+EXPRESS, IMPLIED OR OTHERWISE, INCLUDING WITHOUT LIMITATION, ANY 
+WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.  
+
+IN NO EVENT SHALL SAM LEFFLER OR SILICON GRAPHICS BE LIABLE FOR
+ANY SPECIAL, INCIDENTAL, INDIRECT OR CONSEQUENTIAL DAMAGES OF ANY KIND,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER OR NOT ADVISED OF THE POSSIBILITY OF DAMAGE, AND ON ANY THEORY OF 
+LIABILITY, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE 
+OF THIS SOFTWARE.
 
 --- LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception ---
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:

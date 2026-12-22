@@ -148,11 +148,13 @@ def _bundle(tmp_path: Path) -> Path:
     bundle.mkdir()
     (bundle / "inventory.json").write_text(json.dumps({"qt_version_of_third_party_text": "6", "components": [
         {"name": "Python", "version": "{python}", "license_name": "PSF", "source_url": "https://www.python.org",
-         "text_file": "python.txt", "files": [], "shown": True},
+         "text_file": "python.txt", "files": [], "shown": True, "systems": ["linux", "windows"]},
         {"name": "Qt (fest)", "version": "{qt}", "license_name": "LGPL", "source_url": "https://www.qt.io",
-         "text_file": "", "files": [], "shown": False},
+         "text_file": "", "files": [], "shown": False, "systems": ["linux", "windows"]},
         {"name": "zlib", "version": "", "license_name": "zlib", "source_url": "https://zlib.net",
-         "text_file": "zlib.txt", "files": [], "shown": True},
+         "text_file": "zlib.txt", "files": [], "shown": True, "systems": ["linux"]},
+        {"name": "zlib-ng", "version": "2", "license_name": "zlib", "source_url": "https://zlib-ng",
+         "text_file": "zlib-ng.txt", "files": [], "shown": True, "systems": ["windows"]},
     ]}), encoding="utf-8")
     (bundle / "python.txt").write_text("PSF text\n", encoding="utf-8")
     (bundle / "zlib.txt").write_text("zlib text\n", encoding="utf-8")
@@ -168,12 +170,23 @@ def test_in_the_package_the_shown_inventory_entries_follow(monkeypatch, tmp_path
     package = _bundle(tmp_path)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(about_info.resources, "files", lambda name: package)
+    monkeypatch.setattr(about_info, "package_system", lambda: "linux")
     notices = about_info.license_notices()
     assert [notice.name for notice in notices] == [*FIXED_NAMES, "Python", "zlib"]
     python, zlib = notices[-2:]
     assert python.version == platform.python_version() and zlib.version == "–"
     assert about_info.license_text(python) == "PSF text\n"
     assert about_info.license_text(notices[0]).startswith("MIT")   # fixed entries still from licenses/
+
+
+def test_the_package_shows_only_the_entries_of_its_system(monkeypatch, tmp_path) -> None:
+    """Spec 040 FR-007."""
+    package = _bundle(tmp_path)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(about_info.resources, "files", lambda name: package)
+    for platform_name, last in (("linux", "zlib"), ("win32", "zlib-ng")):
+        monkeypatch.setattr(sys, "platform", platform_name)
+        assert [notice.name for notice in about_info.license_notices()] == [*FIXED_NAMES, "Python", last]
 
 
 def test_in_the_package_without_inventory_only_the_fixed_entries(monkeypatch, tmp_path) -> None:

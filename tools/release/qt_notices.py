@@ -1,8 +1,8 @@
 """Notices of Qt's third-party components: ``python -m tools.release qt_hinweise`` (Spec 038, research R9).
 
 Qt keeps one ``qt_attribution.json`` per third-party component in its sources.
-The developer unpacks the sources of the shipped modules (qtbase, qtsvg,
-qtwayland) of the Qt version in requirements-lock.txt and runs this command
+The developer unpacks the sources of the shipped modules (REQUIRED_MODULES)
+of the Qt version in requirements-lock.txt and runs this command
 once per Qt version; it writes packaging/licenses/qt-third-party.txt. The
 license texts come from the SPDX files in the ``LICENSES`` folders of the
 sources. The first line names the Qt version; ``bestand_pruefen`` compares it.
@@ -21,6 +21,8 @@ from tools.release.cli import ReleaseError
 
 OUTPUT = Path("packaging") / "licenses" / "qt-third-party.txt"
 HEADER_PREFIX = "Drittbestandteile von Qt "
+# qtimageformats: the plugins for TIFF and WebP bring libtiff and libwebp along (Spec 040 T023).
+REQUIRED_MODULES = ("qtbase", "qtimageformats", "qtsvg", "qtwayland")
 SOURCE_DIR = re.compile(r"^(qt[a-z0-9]+)-everywhere-src-(\d+\.\d+\.\d+)$")
 # Only parts that end up in the libraries; tools, examples and tests are not shipped.
 SHIPPED_PARTS = {"libs"}
@@ -130,7 +132,7 @@ def render(version: str, attributions: list[Attribution], texts: dict[str, str],
         "",
         "Erzeugt mit python -m tools.release qt_hinweise aus den qt_attribution.json der Qt-Quellen "
         f"({', '.join(modules)}). Aufgeführt sind die Bestandteile, die in die Qt-Bibliotheken eingehen; "
-        "nicht jeder davon wird unter Linux gebaut (z. B. nur für Windows oder macOS bestimmte). "
+        "nicht jeder davon ist in jedem Paket enthalten (z. B. nur für Windows, Linux oder macOS bestimmte). "
         "Die Lizenztexte stehen am Ende, jeder einmal.",
         "",
     ]
@@ -159,6 +161,9 @@ def header_version(text: str) -> str | None:
 
 def write_notices(sources: Path, project: Path, out: TextIO) -> Path:
     modules = source_modules(sources)
+    missing = [module for module in REQUIRED_MODULES if module not in modules]
+    if missing:
+        raise ReleaseError(f"Qt-Quellen fehlen in {sources}: {', '.join(missing)}")
     version, attributions, texts = collect(sources)
     target = project / OUTPUT
     target.write_text(render(version, attributions, texts, sorted(modules)), encoding="utf-8")

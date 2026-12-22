@@ -1,4 +1,4 @@
-"""Generate the PNG files of the app icon from its SVG files (Spec 036).
+"""Generate the PNG files and the Windows icon of the app from its SVG files (Spec 036, Spec 040 R6).
 
 Call from the project folder::
 
@@ -6,7 +6,9 @@ Call from the project folder::
 
 Writes src/cmd_partitionscout/icons/app-icon-<n>.png for every size in
 ICON_SIZES. The source of each size is its own pixel version app-icon-<n>.svg
-if there is one (16, 22 and 24 px), otherwise the large app-icon.svg.
+if there is one (16, 22 and 24 px), otherwise the large app-icon.svg. The same
+images in the sizes ICO_SIZES go into packaging/windows/app-icon.ico, the icon
+of the Windows program.
 tests/test_app_icon.py compares the checked-in files with a fresh rendering,
 so run this after every change to an SVG.
 """
@@ -14,11 +16,12 @@ so run this after every change to an SVG.
 from __future__ import annotations
 
 import os
+import struct
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QGuiApplication, QImage, QPainter
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, Qt
+from PySide6.QtGui import QGuiApplication, QImage, QImageWriter, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 from cmd_partitionscout.app_icon import ICON_SIZES, png_name
@@ -26,6 +29,8 @@ from cmd_partitionscout.app_icon import ICON_SIZES, png_name
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 ICON_DIR = PROJECT_DIR / "src" / "cmd_partitionscout" / "icons"
 SVG_PATH = ICON_DIR / "app-icon.svg"
+ICO_PATH = PROJECT_DIR / "packaging" / "windows" / "app-icon.ico"
+ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 256)
 
 
 def source_svg(size: int, source_dir: Path = ICON_DIR) -> Path:
@@ -60,12 +65,37 @@ def write_pngs(folder: Path, source_dir: Path = ICON_DIR) -> list[Path]:
     return written
 
 
+def _png(image: QImage) -> bytes:
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    if not QImageWriter(buffer, QByteArray(b"png")).write(image):
+        raise OSError("Fehler beim Erzeugen eines PNG für das Windows-Symbol")
+    return bytes(data.data())
+
+
+def ico_bytes(source_dir: Path = ICON_DIR) -> bytes:
+    """All sizes as PNG images in one ICO container (understood since Windows Vista)."""
+    images = [_png(render(source_svg(size, source_dir), size)) for size in ICO_SIZES]
+    header = struct.pack("<HHH", 0, 1, len(images))
+    offset = len(header) + 16 * len(images)
+    directory = b""
+    for size, data in zip(ICO_SIZES, images, strict=True):
+        edge = size % 256       # 0 stands for 256
+        directory += struct.pack("<BBBBHHII", edge, edge, 0, 0, 1, 32, len(data), offset)
+        offset += len(data)
+    return header + directory + b"".join(images)
+
+
 def main() -> int:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QGuiApplication.instance() or QGuiApplication(sys.argv[:1])
     try:
         for target in write_pngs(ICON_DIR):
             print(f"geschrieben: {target.relative_to(PROJECT_DIR)}")
+        ICO_PATH.parent.mkdir(parents=True, exist_ok=True)
+        ICO_PATH.write_bytes(ico_bytes())
+        print(f"geschrieben: {ICO_PATH.relative_to(PROJECT_DIR)}")
     except OSError as error:
         print(error, file=sys.stderr)
         return 1

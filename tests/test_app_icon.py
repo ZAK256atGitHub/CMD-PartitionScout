@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import struct
 import tomllib
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from PySide6.QtWidgets import QApplication
 from cmd_partitionscout import app as app_module
 from cmd_partitionscout import app_icon
 from cmd_partitionscout.app_icon import DESKTOP_FILE_NAME, ICON_SIZES, png_name
-from tools.app_icon import ICON_DIR, SVG_PATH, render, source_svg, write_pngs
+from tools.app_icon import ICO_PATH, ICO_SIZES, ICON_DIR, SVG_PATH, ico_bytes, render, source_svg, write_pngs
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 # Colodore colours of the icon: blue, yellow, brown, three greys, white.
@@ -97,6 +98,34 @@ def test_write_pngs_writes_every_size(tmp_path, qapp: QApplication) -> None:
     assert [p.name for p in written] == [png_name(n) for n in ICON_SIZES]
     for size, path in zip(ICON_SIZES, written, strict=True):
         assert QImage(str(path)).size() == QSize(size, size)
+
+
+def _ico_images(data: bytes) -> dict[int, QImage]:
+    """The images of an ICO file by edge length, checked against its directory."""
+    reserved, kind, count = struct.unpack_from("<HHH", data)
+    assert (reserved, kind) == (0, 1)
+    images = {}
+    end = 6 + 16 * count
+    for index in range(count):
+        width, height, _, _, planes, bits, size, offset = struct.unpack_from("<BBBBHHII", data, 6 + 16 * index)
+        assert width == height and (planes, bits) == (1, 32)
+        assert offset == end, "Bilder liegen nicht lückenlos hintereinander"
+        end = offset + size
+        image = QImage.fromData(data[offset:end], "PNG")
+        assert image.width() == image.height() == (width or 256) and image.hasAlphaChannel()
+        images[image.width()] = image
+    assert end == len(data)
+    return images
+
+
+def test_windows_icon_has_every_size_and_matches_the_svg(qapp: QApplication) -> None:
+    """Spec 040 R6: packaging/windows/app-icon.ico, the icon of the Windows program."""
+    images = _ico_images(ICO_PATH.read_bytes())
+    assert tuple(images) == ICO_SIZES == (16, 20, 24, 32, 40, 48, 64, 256)
+    assert tuple(_ico_images(ico_bytes())) == ICO_SIZES
+    for size, image in images.items():
+        mean, strong = _difference(image, render(source_svg(size), size))
+        assert mean < 1.0 and strong <= 0.02, f"{size} px passt nicht – python -m tools.app_icon ausführen"
 
 
 def test_icons_are_package_data() -> None:

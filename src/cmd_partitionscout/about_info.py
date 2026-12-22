@@ -26,6 +26,11 @@ BUNDLE_FOLDER = "bundle_licenses"
 BUNDLE_INVENTORY = "inventory.json"
 
 
+def package_system() -> str:
+    """The system whose package entries apply: ``windows`` or ``linux`` (Spec 040)."""
+    return "windows" if sys.platform == "win32" else "linux"
+
+
 def application_version() -> str:
     """Installed version of the application, or "unbekannt" (research R1)."""
     try:
@@ -109,7 +114,8 @@ def _pyside_version() -> str:
 
 
 def _bundle_notices(qt_version: str) -> list[LicenseNotice]:
-    """Shown entries of the inventory in the release package, empty from the sources (Spec 038, R9)."""
+    """Shown entries of the inventory for this system in the release package, empty from the
+    sources (Spec 038 R9, Spec 040 FR-007)."""
     if not getattr(sys, "frozen", False):
         return []
     inventory = resources.files("cmd_partitionscout") / BUNDLE_FOLDER / BUNDLE_INVENTORY
@@ -119,7 +125,7 @@ def _bundle_notices(qt_version: str) -> list[LicenseNotice]:
     values = {"{python}": platform.python_version(), "{qt}": qt_version}
     notices = []
     for entry in data["components"]:
-        if not entry["shown"]:
+        if not entry["shown"] or package_system() not in entry["systems"]:
             continue
         version = entry["version"]
         for placeholder, value in values.items():

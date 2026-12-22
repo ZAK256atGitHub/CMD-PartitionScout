@@ -39,7 +39,7 @@ def _run_commands(text: str) -> list[str]:
 
 
 def test_jobs_in_order() -> None:
-    assert list(_jobs()) == ["pruefen", "bauen", "veroeffentlichen"]
+    assert list(_jobs()) == ["pruefen", "pruefen_windows", "bauen", "veroeffentlichen"]
 
 
 def test_triggers_are_version_tags_and_manual_start_only() -> None:
@@ -67,7 +67,7 @@ def test_write_permission_only_in_the_publish_job() -> None:
     assert "\npermissions:\n  contents: read\n" in _head()
     jobs = _jobs()
     assert "contents: write" in jobs["veroeffentlichen"]
-    for name in ("pruefen", "bauen"):
+    for name in ("pruefen", "pruefen_windows", "bauen"):
         assert "contents: write" not in jobs[name]
     assert _text().count("contents: write") == 1
 
@@ -81,7 +81,7 @@ def test_no_secrets_and_only_actions_from_github() -> None:
 
 
 def test_check_job_uses_the_commands_of_check_yml() -> None:
-    # Only the Linux job; the Windows job gets its counterpart with Spec 040 T027.
+    # The Linux job; test_windows_check_job_is_the_one_of_check_yml has the other one.
     check = CHECK_WORKFLOW.read_text(encoding="utf-8").split("\n  check_windows:\n", 1)[0]
     job = _jobs()["pruefen"]
     for command in _run_commands(check):
@@ -92,6 +92,19 @@ def test_check_job_uses_the_commands_of_check_yml() -> None:
     assert "-c requirements-lock.txt" in job and "python -m tools.check" in _run_commands(job)
     assert 'python -m tools.release version_pruefen "$TAG"' in _run_commands(job)
     assert "if: env.TAG != ''" in job
+
+
+def test_windows_check_job_is_the_one_of_check_yml() -> None:
+    """Spec 040 FR-010: the same steps, only the checked out state differs."""
+    check = CHECK_WORKFLOW.read_text(encoding="utf-8").split("\n  check_windows:\n", 1)[1].rstrip("\n")
+    job = _jobs()["pruefen_windows"].rstrip("\n")
+    ref = "        with:\n          ref: ${{ inputs.tag || github.ref }}\n"
+    assert job.count(ref) == 1
+    assert job.replace(ref, "") == check
+
+
+def test_nothing_is_built_before_both_checks_passed() -> None:
+    assert "    needs: [pruefen, pruefen_windows]\n" in _jobs()["bauen"]
 
 
 def _matrix_entries() -> list[dict[str, str]]:
@@ -106,36 +119,80 @@ def _matrix_entries() -> list[dict[str, str]]:
     return entries
 
 
-def test_build_job_is_a_matrix_with_two_linux_architectures() -> None:
-    # Spec 039 FR-003: x86_64 on Ubuntu 22.04 (glibc 2.35), aarch64 on Ubuntu 24.04 arm64 (glibc 2.39).
+def _steps() -> dict[str, str]:
+    """The named steps of the build job."""
+    parts = re.split(r"^      - ", _jobs()["bauen"], flags=re.MULTILINE)[1:]
+    return {part.split("\n", 1)[0].removeprefix("name: "): part for part in parts if part.startswith("name: ")}
+
+
+def test_build_job_is_a_matrix_of_all_targets() -> None:
+    # Spec 039 FR-003: glibc 2.35 and 2.39; Spec 040 research R1: fixed Windows versions.
     assert _matrix_entries() == [
-        {"system": "linux", "arch": "x86_64", "runs-on": "ubuntu-22.04"},
-        {"system": "linux", "arch": "aarch64", "runs-on": "ubuntu-24.04-arm"},
+        {"system": "linux", "arch": "x86_64", "runs-on": "ubuntu-22.04", "python-arch": "x64"},
+        {"system": "linux", "arch": "aarch64", "runs-on": "ubuntu-24.04-arm", "python-arch": "arm64"},
+        {"system": "windows", "arch": "x64", "runs-on": "windows-2025", "python-arch": "x64"},
+        {"system": "windows", "arch": "arm64", "runs-on": "windows-11-arm", "python-arch": "arm64"},
     ]
     from tools.release import notes
-    assert [entry["arch"] for entry in _matrix_entries()] == [arch.machine for arch in notes.ARCHITECTURES]
+    assert [(entry["system"], entry["arch"]) for entry in _matrix_entries()] == [
+        (target.system, target.arch) for target in notes.TARGETS]
     job = _jobs()["bauen"]
-    assert "fail-fast: false" in job
+    assert "fail-fast: false" in job and "architecture: ${{ matrix.python-arch }}" in job
     check = CHECK_WORKFLOW.read_text(encoding="utf-8")
     python = re.search(r'python-version: "([\d.]+)"', check)
     assert python and f'python-version: "{python.group(1)}"' in job
 
 
-def test_build_job_builds_checks_and_starts_both_packages() -> None:
+def test_build_step_for_every_system() -> None:
     job = _jobs()["bauen"]
-    assert "python -m tools.release bauen --installieren\n" in job
-    assert "python -m tools.release bauen --installieren --probe" in job
-    # Spec 039 research R7: the inventory and the start test use the unpacked archive.
-    assert 'tar -xzf dist/release/*.tar.gz -C "$RUNNER_TEMP/archive"' in job
-    assert 'python -m tools.release bestand_pruefen "$ARCHIVE_FOLDER"' in _run_commands(job)
-    assert job.count('CMD_PS_SELBSTTEST: "1"') == 2 and 'APPIMAGE_EXTRACT_AND_RUN: "1"' in job
-    assert job.count("QT_QPA_PLATFORM: offscreen") == 2
-    assert "timeout 60 dist/release/*.AppImage" in _run_commands(job)
-    assert 'timeout 60 "$ARCHIVE_FOLDER/cmd-partitionscout"' in _run_commands(job)
-    assert job.index("bestand_pruefen") < job.index("timeout 60")
+    build = _steps()["Build the packages"]
+    assert "python -m tools.release bauen --installieren\n" in build
+    assert "python -m tools.release bauen --installieren --probe" in build
+    # bash sets pipefail, so a failed build is not hidden by tee.
+    assert "        shell: bash\n" in build and "| tee build.log" in build and "        if:" not in build
+    assert "run: python -m tools.ci_annotation build.log" in job
     assert "name: release-${{ matrix.system }}-${{ matrix.arch }}" in job
     assert "pruefsummen" not in job and "SHA256SUMS" not in job
     assert "pip install" not in job, "die Bau-Umgebung richtet bauen --installieren ein"
+
+
+def test_linux_packages_are_checked_and_started() -> None:
+    job = _jobs()["bauen"]
+    # Spec 039 research R7: the inventory and the start test use the unpacked archive.
+    assert 'tar -xzf dist/release/*.tar.gz -C "$RUNNER_TEMP/archive"' in job
+    assert 'python -m tools.release bestand_pruefen "$ARCHIVE_FOLDER"' in _run_commands(job)
+    assert "timeout 60 dist/release/*.AppImage" in _run_commands(job)
+    assert 'timeout 60 "$ARCHIVE_FOLDER/cmd-partitionscout"' in _run_commands(job)
+    steps = _steps()
+    for name in ("Start test of the AppImage", "Start test of the program from the tar.gz"):
+        assert 'CMD_PS_SELBSTTEST: "1"' in steps[name] and "QT_QPA_PLATFORM: offscreen" in steps[name]
+    assert 'APPIMAGE_EXTRACT_AND_RUN: "1"' in steps["Start test of the AppImage"]
+    for name in ("Install system libraries for Qt", "Unpack the tar.gz", "Check the inventory of the tar.gz",
+                 "Start test of the AppImage", "Start test of the program from the tar.gz"):
+        assert "        if: matrix.system == 'linux'\n" in steps[name], name
+    assert job.index("bestand_pruefen") < job.index("timeout 60")
+
+
+def test_windows_package_is_checked_and_started() -> None:
+    """Spec 040 FR-011, FR-012; contracts/release-workflow.md."""
+    steps = _steps()
+    names = ["Unpack the ZIP", "Check the inventory of the ZIP", "Start test of the program from the ZIP"]
+    order = list(steps)
+    assert [name for name in order if name in names] == names
+    for name in names:
+        assert "        if: matrix.system == 'windows'\n        shell: bash\n" in steps[name], name
+    # The ZIP is expected under the name of its architecture, in a folder with a space and an umlaut.
+    assert "dist/release/*-windows-${{ matrix.arch }}.zip" in steps[names[0]]
+    folder = re.search(r"WINDOWS_FOLDER: (.+)", _jobs()["bauen"])
+    assert folder and " " in folder.group(1).rsplit("/", 1)[1] and "ü" in folder.group(1)
+    assert 'bestand_pruefen "$WINDOWS_FOLDER"/*/' in steps[names[1]]
+    start = steps[names[2]]
+    assert 'timeout 60 "$WINDOWS_FOLDER"/*/cmd-partitionscout.exe' in start
+    assert 'CMD_PS_SELBSTTEST: "1"' in start and "CMD_PS_SELBSTTEST_BERICHT:" in start
+    assert "QT_QPA_PLATFORM:" not in start, "der Starttest soll die echte Windows-Anbindung laden"
+    assert "QT_QPA_PLATFORM" not in _jobs()["bauen"].split("    steps:\n", 1)[0]
+    report = steps["Show the report of the start test"]
+    assert "if: always() && matrix.system == 'windows'" in report and 'cat "$WINDOWS_REPORT"' in report
 
 
 def test_publish_job_skips_probe_builds_and_never_shows_half_a_release() -> None:

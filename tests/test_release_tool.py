@@ -10,11 +10,12 @@ import json
 import os
 import sys
 import tarfile
+import zipfile
 from pathlib import Path
 
 import pytest
 
-from tools.release import build, cli, inventory, notes, qt_notices
+from tools.release import build, cli, inventory, notes, qt_notices, windows
 from tools.release.cli import ReleaseError
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -57,6 +58,24 @@ def test_release_notes(capsys) -> None:
         assert part in text, part
 
 
+@pytest.mark.parametrize("language", [0, 1])
+def test_release_notes_explain_windows_in_both_languages(language) -> None:
+    """Spec 040 FR-015: six files, minimum versions, start, missing signature, checksum."""
+    text = notes.release_notes("0.1.0").split("\n---\n")[language]
+    files = [notes.zip_name("0.1.0", target.arch) for target in notes.targets(notes.WINDOWS)]
+    for target in notes.targets(notes.LINUX):
+        files += [notes.appimage_name("0.1.0", target.arch), notes.archive_name("0.1.0", target.arch)]
+    assert len(files) == 6
+    for name in files:
+        assert text.count(f"| `{name}` |") == 1, name
+    own = [("Alle extrahieren", "nicht digital signiert", "Der Computer wurde durch\nWindows geschützt",
+            "Weitere Informationen", "Trotzdem ausführen", "Systemtyp", "1809 oder neuer"),
+           ("Extract All", "not digitally signed", "Windows protected your PC", "More info", "Run anyway",
+            "System type", "1809 or later")][language]
+    for part in (*own, "cmd-partitionscout.exe", "certutil -hashfile", "SHA256SUMS", "Windows ARM64: Windows 11"):
+        assert part in text, part
+
+
 @pytest.mark.parametrize(("machine", "probe", "appimage", "archive"), [
     ("x86_64", False, "CMD-PartitionScout-0.1.0-x86_64.AppImage", "CMD-PartitionScout-0.1.0-x86_64.tar.gz"),
     ("x86_64", True, "CMD-PartitionScout-0.1.0-probe-x86_64.AppImage",
@@ -72,11 +91,54 @@ def test_package_names(machine, probe, appimage, archive) -> None:
 
 
 def test_unknown_architecture_is_refused() -> None:
-    assert [arch.machine for arch in notes.ARCHITECTURES] == ["x86_64", "aarch64"]
     with pytest.raises(ValueError, match="armv7l"):
-        notes.architecture("armv7l")
+        notes.find_target("linux", "armv7l")
     with pytest.raises(ValueError):
         notes.appimage_name("0.1.0", "armv7l")
+    with pytest.raises(ValueError):
+        notes.zip_name("0.1.0", "x86_64")       # a Linux architecture
+
+
+def test_the_four_targets() -> None:
+    assert [(target.system, target.arch, target.formats) for target in notes.TARGETS] == [
+        ("linux", "x86_64", ("AppImage", "tar.gz")), ("linux", "aarch64", ("AppImage", "tar.gz")),
+        ("windows", "x64", ("ZIP",)), ("windows", "arm64", ("ZIP",))]
+    assert all(target.min_system_de and target.min_system_en for target in notes.TARGETS)
+
+
+@pytest.mark.parametrize(("arch", "probe", "name"), [
+    ("x64", False, "CMD-PartitionScout-0.1.0-windows-x64.zip"),
+    ("x64", True, "CMD-PartitionScout-0.1.0-probe-windows-x64.zip"),
+    ("arm64", False, "CMD-PartitionScout-0.1.0-windows-arm64.zip"),
+    ("arm64", True, "CMD-PartitionScout-0.1.0-probe-windows-arm64.zip"),
+])
+def test_windows_package_names(arch, probe, name) -> None:
+    assert notes.zip_name("0.1.0", arch, probe) == name
+
+
+@pytest.mark.parametrize(("platform_name", "machine", "expected"), [
+    ("win-amd64", "ARM64", ("windows", "x64")),     # x64 Python under emulation on an ARM computer
+    ("win-arm64", "ARM64", ("windows", "arm64")),
+])
+def test_windows_architecture_is_the_one_of_python(monkeypatch, platform_name, machine, expected) -> None:
+    monkeypatch.setattr(notes.sys, "platform", "win32")
+    monkeypatch.setattr(notes.sysconfig, "get_platform", lambda: platform_name)
+    monkeypatch.setattr(notes.platform, "machine", lambda: machine)
+    target = notes.current_target()
+    assert (target.system, target.arch) == expected
+
+
+def test_linux_target_and_unsupported_systems(monkeypatch) -> None:
+    monkeypatch.setattr(notes.sys, "platform", "linux")
+    monkeypatch.setattr(notes.platform, "machine", lambda: "aarch64")
+    assert notes.current_target() == notes.find_target("linux", "aarch64")
+    monkeypatch.setattr(notes.sys, "platform", "darwin")
+    with pytest.raises(ReleaseError, match="darwin/aarch64.*nicht unterstützt"):
+        build.build(PROJECT_DIR, install=False, probe=True, out=sys.stdout)
+    monkeypatch.setattr(notes.sys, "platform", "win32")
+    monkeypatch.setattr(notes.sysconfig, "get_platform", lambda: "win32")
+    with pytest.raises(ReleaseError, match="windows/win32"):
+        build.build(PROJECT_DIR, install=False, probe=True, out=sys.stdout)
 
 
 # --- pure parts of bauen (T017) and the desktop entry (T018) --------------------
@@ -160,7 +222,7 @@ def test_tools_per_architecture(machine) -> None:
     for download in (tool, runtime):
         assert download.name.endswith(machine) or download.name.endswith(f"{machine}.AppImage")
         assert download.url.endswith(machine) or download.url.endswith(f"{machine}.AppImage")
-    assert set(build.TOOLS) == {arch.machine for arch in notes.ARCHITECTURES}
+    assert set(build.TOOLS) == {target.arch for target in notes.targets(notes.LINUX)}
 
 
 def test_tools_for_unknown_architecture() -> None:
@@ -225,7 +287,68 @@ def test_archive_without_extras_is_the_pyinstaller_folder(tmp_path) -> None:
 def test_build_writes_no_checksums() -> None:
     import inspect
 
-    assert "write_checksums" not in inspect.getsource(build.build)
+    for function in (build.build, build._build_linux, build._build_windows):
+        assert "write_checksums" not in inspect.getsource(function)
+
+
+# --- Windows ZIP (Spec 040 T012, contracts/windows-package.md) -------------------
+
+def _windows_frozen(tmp_path: Path) -> Path:
+    frozen = tmp_path / "dist" / build.APP_NAME
+    (frozen / "_internal" / "PySide6").mkdir(parents=True)
+    (frozen / f"{build.APP_NAME}.exe").write_bytes(b"MZ")
+    (frozen / "_internal" / "PySide6" / "Qt6Core.dll").write_bytes(b"MZ core")
+    return frozen
+
+
+def test_zip_layout(tmp_path) -> None:
+    readme = build.Paths(PROJECT_DIR).windows_readme
+    target = windows.make_zip(_windows_frozen(tmp_path), tmp_path / "release" / notes.zip_name("0.1.0", "x64"), readme)
+    top = "CMD-PartitionScout-0.1.0-windows-x64"
+    with zipfile.ZipFile(target) as archive:
+        assert archive.namelist() == [f"{top}/README.txt", f"{top}/_internal/PySide6/Qt6Core.dll",
+                                      f"{top}/cmd-partitionscout.exe"]
+        assert archive.read(f"{top}/README.txt") == readme.read_bytes()
+        assert archive.read(f"{top}/_internal/PySide6/Qt6Core.dll") == b"MZ core"
+        assert archive.testzip() is None
+    assert [path.name for path in target.parent.iterdir()] == [target.name]
+
+
+def test_zip_refuses_long_paths(tmp_path) -> None:
+    frozen = _windows_frozen(tmp_path)
+    (frozen / ("x" * 130)).write_bytes(b"")
+    target = tmp_path / notes.zip_name("0.1.0", "x64")
+    with pytest.raises(ReleaseError, match="160 Zeichen"):
+        windows.make_zip(frozen, target, build.Paths(PROJECT_DIR).windows_readme)
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("parts", [
+    ("Alle extrahieren", "Extract All"), ("cmd-partitionscout.exe",), ("Trotzdem ausführen", "Run anyway"),
+    ("nicht digital signiert", "not digitally signed"), ("certutil -hashfile", "SHA256SUMS"),
+    ("1809", "Windows 11"), ("Ordner löschen", "delete the folder"), ("VICE",),
+])
+def test_windows_readme_names_everything(parts) -> None:
+    text = build.Paths(PROJECT_DIR).windows_readme.read_text(encoding="utf-8")
+    for part in parts:
+        assert part in text, part
+
+
+def test_windows_build_stops_for_the_wrong_architecture(tmp_path, monkeypatch) -> None:
+    paths = build.Paths(tmp_path)
+    monkeypatch.setattr(build, "_run_pyinstaller", lambda paths, out: None)
+    monkeypatch.setattr(windows.pe, "architecture", lambda path: "x64")
+    paths.release.mkdir(parents=True)
+    (paths.release / "old.zip").write_bytes(b"")
+    with pytest.raises(ReleaseError, match="für x64 gebaut.*für arm64"):
+        build._build_windows(paths, "0.1.0", "arm64", True, sys.stdout)
+    (paths.frozen).mkdir(parents=True)
+    (paths.frozen / "cmd-partitionscout.exe").write_bytes(b"MZ")
+    paths.windows_readme.parent.mkdir(parents=True)
+    paths.windows_readme.write_text("x", encoding="utf-8")
+    packages = build._build_windows(paths, "0.1.0", "x64", True, sys.stdout)
+    assert [path.name for path in packages] == ["CMD-PartitionScout-0.1.0-probe-windows-x64.zip"]
+    assert list(paths.release.iterdir()) == packages     # older packages are gone
 
 
 def test_pruefsummen_command(tmp_path, capsys) -> None:
@@ -270,7 +393,7 @@ def _package(tmp_path: Path, files: tuple[str, ...], qt_version: str | None = "6
     for name in files:
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(b"")
-    plugin_dir = folder / inventory.PLATFORMS_DIR
+    plugin_dir = folder / inventory.PLATFORMS_DIR["linux"]
     plugin_dir.mkdir(parents=True, exist_ok=True)
     for name in platforms:
         (plugin_dir / name).write_bytes(b"")
@@ -283,30 +406,31 @@ def _package(tmp_path: Path, files: tuple[str, ...], qt_version: str | None = "6
 
 def _inventory(*patterns: str) -> inventory.Inventory:
     entry = inventory.InventoryEntry("X", "1", "MIT", "https://x", "x.txt",
-                                     (*patterns, "_internal/PySide6/Qt/plugins/**/*.so"), True)
+                                     (*patterns, "_internal/PySide6/Qt/plugins/**/*.so"), True, ("linux",))
     return inventory.Inventory("6.12.1", (entry,))
 
 
 def test_everything_covered(tmp_path) -> None:
     folder = _package(tmp_path, ("_internal/libz.so.1", "_internal/python3.14/lib-dynload/_ssl.so"))
-    result = inventory.check_folder(folder, _inventory("_internal/libz.so*", "_internal/python3*/lib-dynload/*.so"))
+    result = inventory.check_folder(folder, _inventory("_internal/libz.so*", "_internal/python3*/lib-dynload/*.so"),
+                                    "linux")
     assert result.ok and result.files == 4 and result.unused_patterns == []
 
 
 def test_uncovered_library_is_reported(tmp_path) -> None:
     folder = _package(tmp_path, ("_internal/libz.so.1", "_internal/libnew.so.2"))
-    result = inventory.check_folder(folder, _inventory("_internal/libz.so*", "_internal/libold.so*"))
+    result = inventory.check_folder(folder, _inventory("_internal/libz.so*", "_internal/libold.so*"), "linux")
     assert result.uncovered == ["_internal/libnew.so.2"] and not result.ok
     assert result.unused_patterns == ["_internal/libold.so*"]   # only a hint
 
 
 def test_qt_version_from_metadata_or_file_name(tmp_path) -> None:
     folder = _package(tmp_path, (), qt_version="6.12.2")
-    assert "6.12.2" in (inventory.check_folder(folder, _inventory()).qt_mismatch or "")
+    assert "6.12.2" in (inventory.check_folder(folder, _inventory(), "linux").qt_mismatch or "")
     folder = _package(tmp_path / "b", ("_internal/PySide6/Qt/lib/libQt6Core.so.6.12.1",), qt_version=None)
     assert inventory.qt_version_in(folder) == "6.12.1"
     folder = _package(tmp_path / "c", (), qt_version=None)
-    assert inventory.check_folder(folder, _inventory()).qt_mismatch == "Qt-Version im Paket nicht ermittelbar."
+    assert inventory.check_folder(folder, _inventory(), "linux").qt_mismatch == "Qt-Version im Paket nicht ermittelbar."
 
 
 @pytest.mark.parametrize(("platforms", "missing"), [
@@ -314,7 +438,7 @@ def test_qt_version_from_metadata_or_file_name(tmp_path) -> None:
 ])
 def test_missing_platform_plugins(tmp_path, platforms, missing) -> None:
     folder = _package(tmp_path, (), platforms=platforms)
-    result = inventory.check_folder(folder, _inventory())
+    result = inventory.check_folder(folder, _inventory(), "linux")
     assert result.missing_platforms == missing and not result.ok
 
 
@@ -329,10 +453,10 @@ def test_run_check_on_the_project_inventory(tmp_path, capsys) -> None:
     data = json.loads((PROJECT_DIR / inventory.INVENTORY).read_text(encoding="utf-8"))
     files = ["_internal/libz.so.1"]
     folder = _package(tmp_path, tuple(files), qt_version=data["qt_version_of_third_party_text"])
-    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr) == 0
+    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr, "linux") == 0
     assert "alle abgedeckt" in capsys.readouterr().out
     (folder / "_internal" / "libunknown.so.1").write_bytes(b"")
-    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr) == 1
+    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr, "linux") == 1
     assert "libunknown.so.1" in capsys.readouterr().err
 
 
@@ -343,7 +467,7 @@ def test_inventory_covers_the_archive_extras(tmp_path) -> None:
     script = folder / "install-menu-entry.sh"
     script.write_bytes(b"#!/bin/sh\n")
     os.chmod(script, 0o755)
-    result = inventory.check_folder(folder, inventory.load(PROJECT_DIR / inventory.INVENTORY))
+    result = inventory.check_folder(folder, inventory.load(PROJECT_DIR / inventory.INVENTORY), "linux")
     assert result.uncovered == [] and result.ok
 
 
@@ -351,11 +475,11 @@ def test_run_check_annotates_on_github(tmp_path, capsys, monkeypatch) -> None:
     data = json.loads((PROJECT_DIR / inventory.INVENTORY).read_text(encoding="utf-8"))
     folder = _package(tmp_path, ("_internal/libunknown.so.1",), qt_version=data["qt_version_of_third_party_text"])
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
-    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr) == 1
+    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr, "linux") == 1
     out = capsys.readouterr().out
     assert "::error title=Bestandsliste::ohne Eintrag: _internal/libunknown.so.1" in out
     monkeypatch.delenv("GITHUB_ACTIONS")
-    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr) == 1
+    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr, "linux") == 1
     assert "::error" not in capsys.readouterr().out
 
 
@@ -404,6 +528,22 @@ def test_missing_license_text_is_an_error(tmp_path) -> None:
     version, items, texts = qt_notices.collect(sources)
     with pytest.raises(ReleaseError, match="MIT"):
         qt_notices.render(version, items, texts, ["qtbase"])
+
+
+def test_software_built_into_python_has_a_notice_on_every_system() -> None:
+    loaded = inventory.load(PROJECT_DIR / inventory.INVENTORY)
+    text = (PROJECT_DIR / "packaging" / "licenses" / "python-incorporated.txt").read_text(encoding="utf-8")
+    assert "Stefan Krah" in text and "mimalloc" in text and "HACL* Contributors" in text
+    for system in inventory.SYSTEMS:
+        assert "python-incorporated.txt" in [entry.text_file for entry in loaded.for_system(system).entries]
+
+
+def test_missing_qt_module_is_refused(tmp_path) -> None:
+    """The package ships plugins of qtimageformats; its notices were once forgotten (Spec 040 T023)."""
+    with pytest.raises(ReleaseError, match="qtimageformats, qtwayland"):
+        qt_notices.write_notices(_qt_sources(tmp_path), tmp_path, sys.stdout)
+    text = (PROJECT_DIR / qt_notices.OUTPUT).read_text(encoding="utf-8")
+    assert "== TIFF Software Distribution (libtiff)" in text and "== WebP (libwebp)" in text
 
 
 def test_sources_of_different_versions_are_refused(tmp_path) -> None:

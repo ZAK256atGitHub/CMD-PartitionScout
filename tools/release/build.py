@@ -1,10 +1,11 @@
-"""Build the Linux packages: ``python -m tools.release bauen`` (Spec 038 R1–R6, Spec 039 R3, R4, R6).
+"""Build the packages: ``python -m tools.release bauen`` (Spec 038 R1–R6, Spec 039 R3, R4, R6, Spec 040 R5, R9).
 
-Steps: check (or with ``--installieren`` set up) the build environment, fetch
+Steps on Linux: check (or with ``--installieren`` set up) the build environment, fetch
 appimagetool and the AppImage runtime of the running architecture with fixed
 checksums, run PyInstaller with packaging/cmd-partitionscout.spec, put the
 result into an AppDir with desktop entry and icons, make the AppImage and the
-tar.gz archive. Results: ``dist/pyinstaller/cmd-partitionscout/`` and
+tar.gz archive. On Windows PyInstaller's folder goes into a ZIP
+(tools/release/windows.py). Results: ``dist/pyinstaller/cmd-partitionscout/`` and
 ``dist/release/`` (uploaded by the workflow). SHA256SUMS over the packages of
 all architectures is written by ``pruefsummen`` when the release is published.
 """
@@ -14,7 +15,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import platform
 import re
 import shutil
 import subprocess
@@ -26,7 +26,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import TextIO
 
-from tools.release import notes
+from tools.release import notes, windows
 from tools.release.cli import ReleaseError, project_version
 
 APP_NAME = "cmd-partitionscout"
@@ -80,9 +80,8 @@ TOOLS: dict[str, tuple[Download, Download]] = {
 def tools_for(machine: str) -> tuple[Download, Download]:
     """appimagetool and runtime for ``machine``; ReleaseError for an unsupported architecture."""
     try:
-        notes.architecture(machine)
         return TOOLS[machine]
-    except (ValueError, KeyError) as error:
+    except KeyError as error:
         raise ReleaseError(f"Architektur „{machine}“ wird nicht unterstützt (nur {', '.join(TOOLS)}).") from error
 
 
@@ -109,6 +108,10 @@ class Paths:
     @property
     def archive_readme(self) -> Path:
         return self.project / "packaging" / "linux" / ARCHIVE_README
+
+    @property
+    def windows_readme(self) -> Path:
+        return self.project / "packaging" / "windows" / ARCHIVE_README
 
     @property
     def build_requirements(self) -> Path:
@@ -331,8 +334,50 @@ def write_checksums(folder: Path) -> Path:
 
 # --- whole build ------------------------------------------------------------------
 
-def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> tuple[Path, Path]:
-    """The whole build for the running architecture; returns the AppImage and the archive."""
+def _run_pyinstaller(paths: Paths, out: TextIO) -> None:
+    print("PyInstaller …", file=out, flush=True)
+    _run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--log-level", "WARN",
+          "--distpath", str(paths.pyinstaller_dist), "--workpath", str(paths.pyinstaller_work), str(paths.spec)],
+         "PyInstaller")
+
+
+def _clear_release(paths: Paths) -> None:
+    if paths.release.exists():
+        shutil.rmtree(paths.release)
+
+
+def _build_linux(paths: Paths, version: str, machine: str, probe: bool, out: TextIO) -> list[Path]:
+    tool_download, runtime_download = tools_for(machine)
+    tool = fetch(tool_download, paths.tools, out)
+    runtime = fetch(runtime_download, paths.tools, out)
+    _run_pyinstaller(paths, out)
+    make_appdir(paths.frozen, paths.appdir, paths.desktop, paths.icons)
+    _clear_release(paths)
+    appimage = paths.release / notes.appimage_name(version, machine, probe)
+    print(f"AppImage {appimage.name} …", file=out, flush=True)
+    make_appimage(paths.appdir, appimage, tool, runtime, machine)
+    archive = paths.release / notes.archive_name(version, machine, probe)
+    print(f"Archiv {archive.name} …", file=out, flush=True)
+    make_archive(paths.frozen, archive, desktop=paths.desktop, icons=paths.icons,
+                 script=paths.menu_script, readme=paths.archive_readme)
+    return [appimage, archive]
+
+
+def _build_windows(paths: Paths, version: str, arch: str, probe: bool, out: TextIO) -> list[Path]:
+    _run_pyinstaller(paths, out)
+    windows.check_architecture(paths.frozen / f"{APP_NAME}.exe", arch)
+    _clear_release(paths)
+    target = paths.release / notes.zip_name(version, arch, probe)
+    print(f"ZIP {target.name} …", file=out, flush=True)
+    return [windows.make_zip(paths.frozen, target, paths.windows_readme)]
+
+
+def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> list[Path]:
+    """The whole build for the running system and architecture; returns the packages."""
+    try:
+        target = notes.current_target()
+    except ValueError as error:
+        raise ReleaseError(str(error)) from error
     paths = Paths(project)
     if install:
         install_environment(paths, out)
@@ -342,24 +387,8 @@ def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> tuple[Pa
                                    "anlegen und dort `python -m tools.release bauen --installieren` aufrufen.")
         raise ReleaseError("Bau-Umgebung passt nicht:\n  " + "\n  ".join(problems) + "\n" + hint)
     version = project_version(project)
-    machine = platform.machine()
-    tool_download, runtime_download = tools_for(machine)
-    tool = fetch(tool_download, paths.tools, out)
-    runtime = fetch(runtime_download, paths.tools, out)
-    print("PyInstaller …", file=out, flush=True)
-    _run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--log-level", "WARN",
-          "--distpath", str(paths.pyinstaller_dist), "--workpath", str(paths.pyinstaller_work), str(paths.spec)],
-         "PyInstaller")
-    make_appdir(paths.frozen, paths.appdir, paths.desktop, paths.icons)
-    if paths.release.exists():
-        shutil.rmtree(paths.release)
-    target = paths.release / notes.appimage_name(version, machine, probe)
-    print(f"AppImage {target.name} …", file=out, flush=True)
-    make_appimage(paths.appdir, target, tool, runtime, machine)
-    archive = paths.release / notes.archive_name(version, machine, probe)
-    print(f"Archiv {archive.name} …", file=out, flush=True)
-    make_archive(paths.frozen, archive, desktop=paths.desktop, icons=paths.icons,
-                 script=paths.menu_script, readme=paths.archive_readme)
-    for path in (target, archive):
+    build_target = _build_windows if target.system == notes.WINDOWS else _build_linux
+    packages = build_target(paths, version, target.arch, probe, out)
+    for path in packages:
         print(f"Fertig: {path} ({path.stat().st_size / 2**20:.0f} MiB)", file=out)
-    return target, archive
+    return packages

@@ -5,7 +5,8 @@ with license, source and license text (contracts/inventory.md). The same file
 feeds the "Lizenzen" tab of the packaged application. The check goes through
 every library of a PyInstaller folder: each one must match a pattern of the
 list, the Qt version must be the one qt-third-party.txt was written for, and
-the Qt platform plugins for X11 and Wayland must be there.
+the Qt platform plugins of the system must be there. Every entry names the
+systems it applies to (Spec 040); a check uses only those of one system.
 """
 
 from __future__ import annotations
@@ -23,8 +24,15 @@ from tools.release import qt_notices
 INVENTORY = Path("packaging") / "licenses" / "inventory.json"
 PLACEHOLDERS = ("{python}", "{qt}")
 # Same plugins as cmd_partitionscout.self_test.PLATFORM_PLUGINS (a test keeps them in step).
-PLATFORM_PLUGINS: dict[str, str] = {"xcb": "libqxcb.so", "wayland": "libqwayland*.so"}
-PLATFORMS_DIR = "_internal/PySide6/Qt/plugins/platforms"
+PLATFORM_PLUGINS: dict[str, dict[str, str]] = {
+    "linux": {"xcb": "libqxcb.so", "wayland": "libqwayland*.so"},
+    "windows": {"windows": "qwindows.dll"},
+}
+PLATFORMS_DIR = {
+    "linux": "_internal/PySide6/Qt/plugins/platforms",
+    "windows": "_internal/PySide6/plugins/platforms",
+}
+SYSTEMS = tuple(PLATFORM_PLUGINS)
 LIBRARY = re.compile(r"\.so(\.\d+)*$|\.(dll|pyd|exe)$", re.IGNORECASE)
 # On Windows os.access reports every file as executable; the endings above decide there.
 HAS_EXECUTABLE_BIT = os.name != "nt"
@@ -42,12 +50,17 @@ class InventoryEntry:
     text_file: str
     files: tuple[str, ...]
     shown: bool
+    systems: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class Inventory:
     qt_version: str
     entries: tuple[InventoryEntry, ...]
+
+    def for_system(self, system: str) -> Inventory:
+        """Only the entries of one system."""
+        return Inventory(self.qt_version, tuple(entry for entry in self.entries if system in entry.systems))
 
 
 @dataclass
@@ -79,8 +92,12 @@ def _entry(data: Any, index: int) -> InventoryEntry:
     files = data.get("files")
     if not isinstance(files, list) or not all(isinstance(item, str) for item in files):
         raise ValueError(f"Bestandsliste: {where} – Feld „files“ muss eine Liste von Mustern sein.")
+    systems = data.get("systems")
+    if not isinstance(systems, list) or not systems or not all(item in SYSTEMS for item in systems) \
+            or len(set(systems)) != len(systems):
+        raise ValueError(f"Bestandsliste: {where} – Feld „systems“ muss Systeme aus {', '.join(SYSTEMS)} nennen.")
     return InventoryEntry(data["name"], data["version"], data["license_name"], data["source_url"],
-                          data["text_file"], tuple(files), data["shown"])
+                          data["text_file"], tuple(files), data["shown"], tuple(systems))
 
 
 def parse(data: Any) -> Inventory:
@@ -91,10 +108,11 @@ def parse(data: Any) -> Inventory:
     if not isinstance(qt_version, str) or not qt_version:
         raise ValueError("Bestandsliste: es fehlt „qt_version_of_third_party_text“.")
     entries = tuple(_entry(item, index) for index, item in enumerate(data["components"]))
-    names = [entry.name for entry in entries]
-    doubled = sorted({name for name in names if names.count(name) > 1})
-    if doubled:
-        raise ValueError(f"Bestandsliste: Name mehrfach vergeben: {', '.join(doubled)}")
+    for system in SYSTEMS:
+        names = [entry.name for entry in entries if system in entry.systems]
+        doubled = sorted({name for name in names if names.count(name) > 1})
+        if doubled:
+            raise ValueError(f"Bestandsliste: Name für {system} mehrfach vergeben: {', '.join(doubled)}")
     for entry in entries:
         if not entry.name.strip():
             raise ValueError("Bestandsliste: ein Eintrag hat keinen Namen.")
@@ -130,7 +148,7 @@ def missing_texts(inventory: Inventory, folder: Path) -> list[str]:
 
 # --- checking a PyInstaller folder -------------------------------------------------
 
-def glob_regex(pattern: str) -> re.Pattern[str]:
+def glob_regex(pattern: str, ignore_case: bool = False) -> re.Pattern[str]:
     """``*`` within one folder, ``**/`` over any number of folders, ``?`` one character."""
     parts = []
     index = 0
@@ -147,7 +165,7 @@ def glob_regex(pattern: str) -> re.Pattern[str]:
         else:
             parts.append(re.escape(pattern[index]))
             index += 1
-    return re.compile("^" + "".join(parts) + "$")
+    return re.compile("^" + "".join(parts) + "$", re.IGNORECASE if ignore_case else 0)
 
 
 def shipped_files(folder: Path) -> list[str]:
@@ -179,11 +197,13 @@ def qt_version_in(folder: Path) -> str | None:
     return None
 
 
-def check_folder(folder: Path, inventory: Inventory) -> FolderCheck:
+def check_folder(folder: Path, inventory: Inventory, system: str) -> FolderCheck:
+    """Compare the folder with the entries of ``system``; Windows file names ignore case."""
     result = FolderCheck()
     files = shipped_files(folder)
     result.files = len(files)
-    patterns = [(pattern, glob_regex(pattern)) for entry in inventory.entries for pattern in entry.files]
+    patterns = [(pattern, glob_regex(pattern, ignore_case=system == "windows"))
+                for entry in inventory.for_system(system).entries for pattern in entry.files]
     used: set[str] = set()
     for relative in files:
         hits = [pattern for pattern, regex in patterns if regex.match(relative)]
@@ -197,8 +217,9 @@ def check_folder(folder: Path, inventory: Inventory) -> FolderCheck:
     elif version != inventory.qt_version:
         result.qt_mismatch = (f"Qt im Paket ist {version}, qt-third-party.txt wurde für {inventory.qt_version} "
                               "erzeugt; mit python -m tools.release qt_hinweise neu erzeugen.")
-    platforms = folder / PLATFORMS_DIR
-    result.missing_platforms = [name for name, pattern in PLATFORM_PLUGINS.items() if not any(platforms.glob(pattern))]
+    platforms = folder / PLATFORMS_DIR[system]
+    result.missing_platforms = [name for name, pattern in PLATFORM_PLUGINS[system].items()
+                                if not any(platforms.glob(pattern))]
     return result
 
 
@@ -219,8 +240,16 @@ def _annotate(problems: list[str], result: FolderCheck) -> None:
     print(f"::error title=Bestandsliste::{text}", file=sys.stdout)
 
 
-def run_check(folder: Path, project: Path, out: TextIO, err: TextIO) -> int:
-    """``bestand_pruefen``: exit code 0 if everything is covered, 1 otherwise (contracts/inventory.md)."""
+def current_system() -> str:
+    return "windows" if sys.platform == "win32" else "linux"
+
+
+def run_check(folder: Path, project: Path, out: TextIO, err: TextIO, system: str | None = None) -> int:
+    """``bestand_pruefen``: exit code 0 if everything is covered, 1 otherwise (contracts/inventory.md).
+
+    ``system`` is the one the folder was built for, by default the running one.
+    """
+    system = system or current_system()
     path = project / INVENTORY
     inventory = load(path)
     problems = missing_texts(inventory, path.parent)
@@ -229,7 +258,7 @@ def run_check(folder: Path, project: Path, out: TextIO, err: TextIO) -> int:
         problems.append(f"qt-third-party.txt nennt Qt {text_version}, die Liste {inventory.qt_version}")
     if not folder.is_dir():
         raise ValueError(f"Ordner nicht gefunden: {folder}")
-    result = check_folder(folder, inventory)
+    result = check_folder(folder, inventory, system)
     for pattern in result.unused_patterns:
         print(f"Hinweis: Muster ohne Treffer: {pattern}", file=out)
     for problem in problems:
@@ -242,10 +271,10 @@ def run_check(folder: Path, project: Path, out: TextIO, err: TextIO) -> int:
     if result.qt_mismatch:
         print(result.qt_mismatch, file=err)
     for name in result.missing_platforms:
-        print(f"Qt-Anbindung fehlt im Paket: {name} ({PLATFORM_PLUGINS[name]}).", file=err)
+        print(f"Qt-Anbindung fehlt im Paket: {name} ({PLATFORM_PLUGINS[system][name]}).", file=err)
     if problems or not result.ok:
         _annotate(problems, result)
         return 1
-    print(f"Bestandsliste: {result.files} Bibliotheken geprüft, alle abgedeckt ({len(inventory.entries)} Einträge).",
+    print(f"Bestandsliste: {result.files} Bibliotheken geprüft, alle abgedeckt ({len(inventory.for_system(system).entries)} Einträge).",
           file=out)
     return 0

@@ -131,3 +131,26 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
 - Wieder ein Fehler im Byte-Durchlauf, aber bei einer anderen Variante (`$40057 = $FF`, 11,68 s und in der Wiederholung 5,28 s). `test_mutations.py` brauchte zusammen 606 s, der Durchlauf lag damit nahe an seiner Grenze von 600 s. Die Wiederholung aus Runde 3 genügt also nicht.
 - Unter Linux rechnet eine Auswertung nur rund 2 ms. Vermutlich wartet sie unter Windows auf die Festplatte: Der Test schreibt vor jeder Auswertung in das Abbild, und die Signatursuche blendet es danach als Speicherbereich ein (`mmap`). Belegt ist das nicht.
 - Die Grenze je Auswertung zählt jetzt Rechenzeit statt Uhrzeit, die Wiederholung entfällt. Der Durchlauf darf unter Windows 20 Minuten dauern, der Job 45. Alle 3072 Varianten bleiben.
+
+### T011 – Runde 5 (Commit `be7c6e5`, 22.12.2026)
+
+- `check` und `check_windows` grün; Windows brauchte knapp 19 Minuten. Die Rechenzeit als Grenze genügt, T011 ist damit abgeschlossen.
+- Die übersprungenen Tests sind mit den Protokollen der Runden 3 und 4 durchgesehen (Liste bei Runde 3); seitdem kam kein weiterer übersprungener Test dazu.
+
+### T012–T026 – Windows-Paket (22.12.2026)
+
+- **Mit echten Dateien geprüft**: Die Windows-Wheels von PySide6_Essentials, shiboken6 und PyInstaller sowie die Python-Fassungen von nuget.org (alle x64 und ARM64) wurden unter Linux ausgepackt, zu einer Liste wie von PyInstaller zusammengestellt und mit `prune_binaries` und `bestand_pruefen` geprüft. Ergebnis: 57 Bibliotheken (x64) und 54 (ARM64), alle abgedeckt. PyInstaller selbst lief dabei nicht; welche Python-Module es wirklich einpackt, zeigt erst der Probebau (T031).
+- **ICU**: Qt nutzt unter Windows die `icuuc.dll` des Systems, das Paket enthält keine eigene.
+- **ucrtbase.dll, api-ms-win-*.dll**: werden nicht mitgeliefert (Ergänzung zu R8); sie gehören seit Windows 10 zum System.
+- **OpenSSL für ARM64** heißt `libcrypto-3-arm64.dll` und `libssl-3-arm64.dll`.
+- **Versionen** der eingebundenen Bibliotheken stammen aus `PCbuild/get_externals.bat` von CPython 3.14.11 und wurden, soweit dort als Text enthalten, in den DLLs bestätigt (nicht für libffi, bzip2 und XZ). Wechselt Python auf eine neuere Fassung, sind sie zu prüfen (`packaging/licenses/inventory.json`).
+- **Lücke in den Qt-Lizenzhinweisen**: `qt-third-party.txt` entstand ohne `qtimageformats`; die Hinweise zu LibTIFF und WebP fehlten, obwohl die Plugins mitgeliefert werden, auch in den Linux-Paketen. Die Datei ist neu erzeugt, `qt_hinweise` verlangt jetzt alle vier Module.
+- **Architektur der `.exe`**: wird direkt aus dem Dateikopf gelesen, ohne `pefile`, damit es auch unter Linux prüfbar ist.
+- **Linux-Vergleich (FR-014)**: Probebau mit derselben Dateiliste wie in T001, Bestandsprüfung und Selbsttest beider Pakete bestanden. Inhaltlich geändert sind nur die Lizenzdateien `inventory.json` und `qt-third-party.txt` und die eigenen Programmteile.
+
+### T027–T030 – Workflow und Release-Text (22.12.2026)
+
+- `pruefen_windows` enthält dieselben Schritte wie `check_windows`; ein Test hält beide gleich. Ein Release dauert dadurch mindestens so lange wie die Windows-Tests (zuletzt knapp 19 Minuten).
+- Scheitert Bau oder Starttest, erscheint das Ende des Protokolls oder der Bericht des Selbsttests als öffentliche Anmerkung.
+- Neue Lizenzdatei `python-incorporated.txt` für beide Systeme: Aufstellung der in Python eingebundenen Software (u. a. libmpdec, mimalloc) aus der Python-Dokumentation, dazu HACL*. Die Linux-Pakete enthalten damit gegenüber T001 genau eine Datei mehr, gewollt.
+- Der Release-Text nennt sechs Pakete, Windows zuerst in der Anleitung, je Sprache ein ganzer Block.

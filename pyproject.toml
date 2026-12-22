@@ -76,6 +76,11 @@ module = ["tomllib"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
+# tools/release/pe.py; comes with PyInstaller on Windows only.
+module = ["pefile"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 # tools/mutation.py reads pyproject.toml with it below Python 3.11; mutmut depends on it there.
 module = ["toml"]
 ignore_missing_imports = true

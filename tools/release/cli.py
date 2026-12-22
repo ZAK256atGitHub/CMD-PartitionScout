@@ -1,8 +1,8 @@
 """Command line ``python -m tools.release`` (Spec 038, contracts/release-workflow.md).
 
 ``version_pruefen TAG`` compares a tag with the version in pyproject.toml,
-``notizen VERSION`` prints the release notes, ``bauen`` builds the AppImage and
-the tar.gz of the running architecture, ``pruefsummen FOLDER`` writes SHA256SUMS
+``notizen VERSION`` prints the release notes, ``bauen`` builds the packages of
+the running system and architecture (AppImage and tar.gz, or the Windows ZIP), ``pruefsummen FOLDER`` writes SHA256SUMS
 over the packages of all architectures (Spec 039), ``bestand_pruefen FOLDER``
 checks the inventory of shipped components and ``qt_hinweise QTSOURCES`` writes
 the notices of Qt's third-party components.
@@ -68,7 +68,8 @@ def parser() -> argparse.ArgumentParser:
     check.add_argument("tag", metavar="TAG")
     text = commands.add_parser("notizen", help="Text des Releases ausgeben")
     text.add_argument("version", metavar="VERSION")
-    build = commands.add_parser("bauen", help="AppImage und tar.gz der laufenden Architektur bauen (dist/release/)")
+    build = commands.add_parser("bauen", 
+                                  help="Pakete für das laufende System bauen: AppImage und tar.gz oder ZIP (dist/release/)")
     build.add_argument("--installieren", action="store_true",
                        help="Bau-Umgebung selbst einrichten (pip install --no-deps); ohne nur prüfen")
     build.add_argument("--probe", action="store_true", help="Probebau: Dateiname mit Zusatz -probe")

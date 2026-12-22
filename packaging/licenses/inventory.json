@@ -13,7 +13,10 @@
         "_internal/shiboken6/*.so",
         "_internal/shiboken6/*.so.*"
       ],
-      "shown": false
+      "shown": false,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "Qt (fester Eintrag)",
@@ -25,7 +28,10 @@
         "_internal/PySide6/Qt/lib/libQt6*.so*",
         "_internal/PySide6/Qt/plugins/**/*.so"
       ],
-      "shown": false
+      "shown": false,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "Drittbestandteile von Qt",
@@ -34,7 +40,11 @@
       "source_url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
       "text_file": "qt-third-party.txt",
       "files": [],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux",
+        "windows"
+      ]
     },
     {
       "name": "ICU",
@@ -45,7 +55,10 @@
       "files": [
         "_internal/PySide6/Qt/lib/libicu*.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "Python",
@@ -57,7 +70,23 @@
         "_internal/libpython3*.so*",
         "_internal/python3*/lib-dynload/*.so"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
+    },
+    {
+      "name": "In Python eingebundene Software (u. a. libmpdec, mimalloc, HACL*)",
+      "version": "{python}",
+      "license_name": "verschiedene (siehe Text)",
+      "source_url": "https://docs.python.org/3.14/license.html",
+      "text_file": "python-incorporated.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "linux",
+        "windows"
+      ]
     },
     {
       "name": "PyInstaller (Startprogramm)",
@@ -68,7 +97,10 @@
       "files": [
         "cmd-partitionscout"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "CMD PartitionScout (Skript zum Einbinden ins Menü)",
@@ -79,7 +111,10 @@
       "files": [
         "install-menu-entry.sh"
       ],
-      "shown": false
+      "shown": false,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "OpenSSL",
@@ -91,7 +126,10 @@
         "_internal/libssl.so*",
         "_internal/libcrypto.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libffi",
@@ -102,7 +140,10 @@
       "files": [
         "_internal/libffi.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "bzip2",
@@ -113,7 +154,10 @@
       "files": [
         "_internal/libbz2.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "XZ Utils (liblzma)",
@@ -124,7 +168,10 @@
       "files": [
         "_internal/liblzma.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "Expat",
@@ -135,7 +182,10 @@
       "files": [
         "_internal/libexpat.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "zlib",
@@ -146,7 +196,10 @@
       "files": [
         "_internal/libz.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "Zstandard",
@@ -157,7 +210,10 @@
       "files": [
         "_internal/libzstd.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "PCRE",
@@ -168,7 +224,10 @@
       "files": [
         "_internal/libpcre.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "PCRE2",
@@ -179,7 +238,10 @@
       "files": [
         "_internal/libpcre2-*.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "GLib",
@@ -191,7 +253,10 @@
         "_internal/libglib-2.0.so*",
         "_internal/libgthread-2.0.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libX11",
@@ -203,7 +268,10 @@
         "_internal/libX11.so*",
         "_internal/libX11-xcb.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "XCB-Bibliotheken",
@@ -214,7 +282,10 @@
       "files": [
         "_internal/libxcb*.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libxkbcommon",
@@ -225,7 +296,10 @@
       "files": [
         "_internal/libxkbcommon*.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libICE und libSM",
@@ -237,7 +311,10 @@
         "_internal/libICE.so*",
         "_internal/libSM.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libbsd",
@@ -248,7 +325,10 @@
       "files": [
         "_internal/libbsd.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libmd",
@@ -259,7 +339,10 @@
       "files": [
         "_internal/libmd.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "libuuid (util-linux)",
@@ -270,7 +353,10 @@
       "files": [
         "_internal/libuuid.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "GCC-Laufzeitbibliothek libatomic",
@@ -281,7 +367,10 @@
       "files": [
         "_internal/libatomic.so*"
       ],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
     },
     {
       "name": "AppImage-Laufzeit",
@@ -290,7 +379,187 @@
       "source_url": "https://github.com/AppImage/type2-runtime",
       "text_file": "appimage-runtime.txt",
       "files": [],
-      "shown": true
+      "shown": true,
+      "systems": [
+        "linux"
+      ]
+    },
+    {
+      "name": "Qt for Python (fester Eintrag)",
+      "version": "{qt}",
+      "license_name": "GNU LGPL v3",
+      "source_url": "https://www.qt.io/qt-for-python",
+      "text_file": "",
+      "files": [
+        "_internal/PySide6/*.pyd",
+        "_internal/PySide6/pyside6*.dll",
+        "_internal/shiboken6/*.pyd",
+        "_internal/shiboken6/shiboken6*.dll"
+      ],
+      "shown": false,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "Qt (fester Eintrag)",
+      "version": "{qt}",
+      "license_name": "GNU LGPL v3",
+      "source_url": "https://www.qt.io",
+      "text_file": "",
+      "files": [
+        "_internal/PySide6/Qt6*.dll",
+        "_internal/PySide6/plugins/**/*.dll"
+      ],
+      "shown": false,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "Python",
+      "version": "{python}",
+      "license_name": "PSF-Lizenz 2.0",
+      "source_url": "https://www.python.org",
+      "text_file": "python.txt",
+      "files": [
+        "_internal/python3*.dll",
+        "_internal/*.pyd"
+      ],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "PyInstaller (Startprogramm)",
+      "version": "6.22.3",
+      "license_name": "GNU GPL v2 oder neuer mit Ausnahme für das Startprogramm",
+      "source_url": "https://pyinstaller.org",
+      "text_file": "pyinstaller.txt",
+      "files": [
+        "cmd-partitionscout.exe"
+      ],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "Microsoft Visual C++ Runtime",
+      "version": "14",
+      "license_name": "Microsoft Distributable Code",
+      "source_url": "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
+      "text_file": "windows-vc-runtime.txt",
+      "files": [
+        "_internal/**/vcruntime140*.dll",
+        "_internal/**/msvcp140*.dll"
+      ],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.5.10",
+      "license_name": "Apache License 2.0",
+      "source_url": "https://www.openssl.org",
+      "text_file": "windows-openssl.txt",
+      "files": [
+        "_internal/libssl-3*.dll",
+        "_internal/libcrypto-3*.dll"
+      ],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "libffi",
+      "version": "3.4.4",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://sourceware.org/libffi/",
+      "text_file": "windows-libffi.txt",
+      "files": [
+        "_internal/libffi-8.dll"
+      ],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "bzip2",
+      "version": "1.0.8",
+      "license_name": "bzip2-Lizenz",
+      "source_url": "https://sourceware.org/bzip2/",
+      "text_file": "windows-bzip2.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "XZ Utils (liblzma)",
+      "version": "5.2.5",
+      "license_name": "gemeinfrei",
+      "source_url": "https://tukaani.org/xz/",
+      "text_file": "windows-xz.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "Expat",
+      "version": "2.11.0",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://libexpat.github.io",
+      "text_file": "windows-expat.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "zlib-ng",
+      "version": "2.2.5",
+      "license_name": "zlib-Lizenz",
+      "source_url": "https://github.com/zlib-ng/zlib-ng",
+      "text_file": "windows-zlib-ng.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "Zstandard",
+      "version": "1.6.0",
+      "license_name": "BSD-3-Clause",
+      "source_url": "https://facebook.github.io/zstd/",
+      "text_file": "windows-zstd.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
+    },
+    {
+      "name": "mpdecimal",
+      "version": "4.0.0",
+      "license_name": "BSD-2-Clause",
+      "source_url": "https://www.bytereef.org/mpdecimal/",
+      "text_file": "windows-mpdecimal.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "windows"
+      ]
     }
   ]
 }
