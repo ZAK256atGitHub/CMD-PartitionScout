@@ -4,7 +4,8 @@ PyInstaller collects every library that ``ldd`` names, including the
 dependencies of libraries that are never shipped. ``prune`` keeps only what
 the roots (Python extension modules, libpython, the wanted Qt plugins) need
 directly or through other kept libraries. ``needed`` reads ``DT_NEEDED`` from
-the ELF file itself (64-bit little endian, as on x86_64), so no tool is needed.
+the ELF file itself (64-bit little endian, as on x86_64 and aarch64), so no
+tool is needed.
 """
 
 from __future__ import annotations

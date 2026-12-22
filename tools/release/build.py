@@ -1,11 +1,12 @@
-"""Build the Linux AppImage: ``python -m tools.release bauen`` (Spec 038, research R1, R3, R5, R6).
+"""Build the Linux packages: ``python -m tools.release bauen`` (Spec 038 R1–R6, Spec 039 R3, R4, R6).
 
 Steps: check (or with ``--installieren`` set up) the build environment, fetch
-appimagetool and the AppImage runtime with fixed checksums, run PyInstaller
-with packaging/cmd-partitionscout.spec, put the result into an AppDir with
-desktop entry and icons, make the AppImage and write SHA256SUMS. Results:
-``dist/pyinstaller/cmd-partitionscout/`` (checked by ``bestand_pruefen``) and
-``dist/release/`` (uploaded by the workflow).
+appimagetool and the AppImage runtime of the running architecture with fixed
+checksums, run PyInstaller with packaging/cmd-partitionscout.spec, put the
+result into an AppDir with desktop entry and icons, make the AppImage and the
+tar.gz archive. Results: ``dist/pyinstaller/cmd-partitionscout/`` and
+``dist/release/`` (uploaded by the workflow). SHA256SUMS over the packages of
+all architectures is written by ``pruefsummen`` when the release is published.
 """
 
 from __future__ import annotations
@@ -13,10 +14,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import urllib.request
 from dataclasses import dataclass
 from importlib import metadata
@@ -32,6 +35,8 @@ QT_DISTRIBUTIONS = ("PySide6_Essentials", "shiboken6")
 # The full Qt for Python: much larger, not needed by the application (research R3).
 UNWANTED_DISTRIBUTIONS = ("PySide6_Addons", "PySide6_WebEngine", "PySide6_Pdf")
 CHECKSUM_FILE = "SHA256SUMS"
+MENU_SCRIPT = "install-menu-entry.sh"
+ARCHIVE_README = "README.txt"
 VERSION_LIKE = re.compile(r"^\d+(\.\d+)+$")
 
 
@@ -55,6 +60,30 @@ RUNTIME = Download(
     "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
     "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d",
 )
+APPIMAGETOOL_AARCH64 = Download(
+    "appimagetool-1.9.1-aarch64.AppImage",
+    "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-aarch64.AppImage",
+    "f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158",
+)
+RUNTIME_AARCH64 = Download(
+    "runtime-20251108-aarch64",
+    "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-aarch64",
+    "00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444",
+)
+# appimagetool and runtime per architecture (data-model.md BuildTools); no cross builds.
+TOOLS: dict[str, tuple[Download, Download]] = {
+    "x86_64": (APPIMAGETOOL, RUNTIME),
+    "aarch64": (APPIMAGETOOL_AARCH64, RUNTIME_AARCH64),
+}
+
+
+def tools_for(machine: str) -> tuple[Download, Download]:
+    """appimagetool and runtime for ``machine``; ReleaseError for an unsupported architecture."""
+    try:
+        notes.architecture(machine)
+        return TOOLS[machine]
+    except (ValueError, KeyError) as error:
+        raise ReleaseError(f"Architektur „{machine}“ wird nicht unterstützt (nur {', '.join(TOOLS)}).") from error
 
 
 @dataclass(frozen=True)
@@ -72,6 +101,14 @@ class Paths:
     @property
     def icons(self) -> Path:
         return self.project / "src" / "cmd_partitionscout" / "icons"
+
+    @property
+    def menu_script(self) -> Path:
+        return self.project / "packaging" / "linux" / MENU_SCRIPT
+
+    @property
+    def archive_readme(self) -> Path:
+        return self.project / "packaging" / "linux" / ARCHIVE_README
 
     @property
     def build_requirements(self) -> Path:
@@ -214,6 +251,21 @@ def fetch(download: Download, folder: Path, out: TextIO) -> Path:
 
 # --- AppDir, AppImage, checksums --------------------------------------------------
 
+def write_share(share: Path, desktop: Path, icons: Path) -> None:
+    """``applications/`` with the desktop entry and ``icons/hicolor/`` in all sizes (AppDir and archive)."""
+    applications = share / "applications"
+    applications.mkdir(parents=True)
+    shutil.copy2(desktop, applications / desktop.name)
+    hicolor = share / "icons" / "hicolor"
+    for size in ICON_SIZES:
+        folder = hicolor / f"{size}x{size}" / "apps"
+        folder.mkdir(parents=True)
+        shutil.copy2(icons / f"app-icon-{size}.png", folder / f"{APP_NAME}.png")
+    scalable = hicolor / "scalable" / "apps"
+    scalable.mkdir(parents=True)
+    shutil.copy2(icons / "app-icon.svg", scalable / f"{APP_NAME}.svg")
+
+
 def make_appdir(frozen: Path, appdir: Path, desktop: Path, icons: Path) -> None:
     """AppDir after research R5: AppRun, desktop entry, icons in all sizes, the PyInstaller folder."""
     if appdir.exists():
@@ -222,27 +274,50 @@ def make_appdir(frozen: Path, appdir: Path, desktop: Path, icons: Path) -> None:
     shutil.copytree(frozen, target, symlinks=True)
     (appdir / "AppRun").symlink_to(f"usr/lib/{APP_NAME}/{APP_NAME}")
     shutil.copy2(desktop, appdir / desktop.name)
-    applications = appdir / "usr" / "share" / "applications"
-    applications.mkdir(parents=True)
-    shutil.copy2(desktop, applications / desktop.name)
-    hicolor = appdir / "usr" / "share" / "icons" / "hicolor"
-    for size in ICON_SIZES:
-        folder = hicolor / f"{size}x{size}" / "apps"
-        folder.mkdir(parents=True)
-        shutil.copy2(icons / f"app-icon-{size}.png", folder / f"{APP_NAME}.png")
-    scalable = hicolor / "scalable" / "apps"
-    scalable.mkdir(parents=True)
-    shutil.copy2(icons / "app-icon.svg", scalable / f"{APP_NAME}.svg")
+    write_share(appdir / "usr" / "share", desktop, icons)
     shutil.copy2(icons / "app-icon-256.png", appdir / f"{APP_NAME}.png")
     (appdir / ".DirIcon").symlink_to(f"{APP_NAME}.png")
 
 
-def make_appimage(appdir: Path, target: Path, tool: Path, runtime: Path) -> None:
+def make_appimage(appdir: Path, target: Path, tool: Path, runtime: Path, machine: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     # appimagetool is an AppImage itself; extract-and-run needs no FUSE on the build machine.
-    env = {**os.environ, "ARCH": "x86_64", "APPIMAGE_EXTRACT_AND_RUN": "1"}
+    env = {**os.environ, "ARCH": machine, "APPIMAGE_EXTRACT_AND_RUN": "1"}
     _run([str(tool), "--no-appstream", "--runtime-file", str(runtime), str(appdir), str(target)],
          "appimagetool", env=env)
+
+
+def _owned_by_root(info: tarfile.TarInfo) -> tarfile.TarInfo:
+    """Root as owner without names; no write permission for group and others (umask of the build machine)."""
+    info.uid = info.gid = 0
+    info.uname = info.gname = ""
+    info.mode &= ~0o022
+    return info
+
+
+def make_archive(frozen: Path, target: Path, *, desktop: Path, icons: Path, script: Path, readme: Path) -> Path:
+    """The tar.gz of contracts/archive.md: one top folder named like ``target`` without ``.tar.gz``.
+
+    Modes and symbolic links come from the build; owners are root without names.
+    """
+    top = target.name.removesuffix(".tar.gz")
+    staging = target.parent / f".{top}.staging"
+    if staging.exists():
+        shutil.rmtree(staging)
+    folder = staging / top
+    shutil.copytree(frozen, folder, symlinks=True)
+    shutil.copy2(script, folder / script.name)
+    (folder / script.name).chmod(0o755)
+    shutil.copy2(readme, folder / readme.name)
+    (folder / readme.name).chmod(0o644)
+    write_share(folder / "share", desktop, icons)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with tarfile.open(target, "w:gz", compresslevel=9) as archive:
+            archive.add(folder, arcname=top, filter=_owned_by_root)
+    finally:
+        shutil.rmtree(staging)
+    return target
 
 
 def write_checksums(folder: Path) -> Path:
@@ -256,8 +331,8 @@ def write_checksums(folder: Path) -> Path:
 
 # --- whole build ------------------------------------------------------------------
 
-def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> Path:
-    """The whole build; returns the AppImage."""
+def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> tuple[Path, Path]:
+    """The whole build for the running architecture; returns the AppImage and the archive."""
     paths = Paths(project)
     if install:
         install_environment(paths, out)
@@ -267,8 +342,10 @@ def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> Path:
                                    "anlegen und dort `python -m tools.release bauen --installieren` aufrufen.")
         raise ReleaseError("Bau-Umgebung passt nicht:\n  " + "\n  ".join(problems) + "\n" + hint)
     version = project_version(project)
-    tool = fetch(APPIMAGETOOL, paths.tools, out)
-    runtime = fetch(RUNTIME, paths.tools, out)
+    machine = platform.machine()
+    tool_download, runtime_download = tools_for(machine)
+    tool = fetch(tool_download, paths.tools, out)
+    runtime = fetch(runtime_download, paths.tools, out)
     print("PyInstaller …", file=out, flush=True)
     _run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--log-level", "WARN",
           "--distpath", str(paths.pyinstaller_dist), "--workpath", str(paths.pyinstaller_work), str(paths.spec)],
@@ -276,10 +353,13 @@ def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> Path:
     make_appdir(paths.frozen, paths.appdir, paths.desktop, paths.icons)
     if paths.release.exists():
         shutil.rmtree(paths.release)
-    target = paths.release / notes.appimage_name(version, probe)
+    target = paths.release / notes.appimage_name(version, machine, probe)
     print(f"AppImage {target.name} …", file=out, flush=True)
-    make_appimage(paths.appdir, target, tool, runtime)
-    write_checksums(paths.release)
-    size = target.stat().st_size / 2**20
-    print(f"Fertig: {target} ({size:.0f} MiB)", file=out)
-    return target
+    make_appimage(paths.appdir, target, tool, runtime, machine)
+    archive = paths.release / notes.archive_name(version, machine, probe)
+    print(f"Archiv {archive.name} …", file=out, flush=True)
+    make_archive(paths.frozen, archive, desktop=paths.desktop, icons=paths.icons,
+                 script=paths.menu_script, readme=paths.archive_readme)
+    for path in (target, archive):
+        print(f"Fertig: {path} ({path.stat().st_size / 2**20:.0f} MiB)", file=out)
+    return target, archive

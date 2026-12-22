@@ -36,21 +36,49 @@ A DHD file is a copy of a whole CMD HD, block for block. With several SCSI drive
 
 ## Installation and start
 
-### Linux: AppImage
+### Linux: AppImage or tar.gz
 
-For Linux there is a ready-made package on the [releases page](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest): one file that brings Python and Qt along, nothing to install.
+For Linux there are ready-made packages on the [releases page](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest). They bring Python and Qt along, nothing to install. `uname -m` shows which architecture you need:
+
+| File | Architecture | Format |
+|---|---|---|
+| `CMD-PartitionScout-<version>-x86_64.AppImage` | x86_64 (PCs and notebooks with Intel or AMD) | AppImage |
+| `CMD-PartitionScout-<version>-x86_64.tar.gz` | x86_64 | tar.gz |
+| `CMD-PartitionScout-<version>-aarch64.AppImage` | aarch64 (64-bit ARM, e.g. Raspberry Pi 4/5) | AppImage |
+| `CMD-PartitionScout-<version>-aarch64.tar.gz` | aarch64 | tar.gz |
+
+The tar.gz files and the aarch64 packages come with the first release after 0.1.0; 0.1.0 has only the x86_64 AppImage.
+
+Requirements, plus a graphical session (X11 or Wayland):
+
+- x86_64: glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later)
+- aarch64: glibc 2.39 or newer (Ubuntu 24.04, Debian 13 or Raspberry Pi OS based on it, Fedora 40 and later). Older ARM systems such as Raspberry Pi OS „bookworm“ are not supported, because Qt for Python for ARM needs glibc 2.39. 32-bit systems are not supported either.
+
+Check the download with `sha256sum -c SHA256SUMS --ignore-missing` (the file `SHA256SUMS` is on the releases page, too).
+
+**AppImage** – one file:
 
 ```bash
-chmod +x CMD-PartitionScout-*-x86_64.AppImage
-./CMD-PartitionScout-*-x86_64.AppImage
+chmod +x CMD-PartitionScout-*.AppImage
+./CMD-PartitionScout-*.AppImage
 ```
 
-- Requires Linux x86_64 with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later) and a graphical session (X11 or Wayland).
-- Check the download with `sha256sum -c SHA256SUMS` (the file `SHA256SUMS` is on the releases page, too).
-- Without FUSE (message „Cannot mount AppImage“) it starts with `./CMD-PartitionScout-*-x86_64.AppImage --appimage-extract-and-run`.
+- Without FUSE (message „Cannot mount AppImage“) it starts with `./CMD-PartitionScout-*.AppImage --appimage-extract-and-run`.
 - For a menu entry with icon, use a tool such as [Gear Lever](https://github.com/mijorus/gearlever) or AppImageLauncher.
 - The Qt libraries are separate files in the package (LGPL): `--appimage-extract` unpacks it to `squashfs-root/`, where they can be replaced; `squashfs-root/AppRun` starts the result.
-- „Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ lists every component the package ships, with its license.
+
+**tar.gz** – a normal program folder, no FUSE needed:
+
+```bash
+tar -xzf CMD-PartitionScout-*.tar.gz
+./CMD-PartitionScout-*/cmd-partitionscout
+```
+
+- `./CMD-PartitionScout-*/install-menu-entry.sh` adds the program to the application menu for your own user (below `~/.local/share`, no root needed); `--remove` takes the entry away again. After moving the folder, run the script again in the new place.
+- If the AppImage is already in the menu through Gear Lever or a similar tool, there may be two entries; remove one of them.
+- The Qt libraries are separate files in `_internal/` and can be replaced there (LGPL).
+
+„Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ lists every component the packages ship, with its license.
 
 Packages for Windows and macOS do not exist yet.
 

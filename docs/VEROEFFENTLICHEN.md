@@ -210,13 +210,13 @@ Erwartet: `head_sha` gleich dem neuen `master`-Commit, `status` `completed`, `co
 
 ## Release erstellen: `release_erstellen` (Spec 038)
 
-Ein Release ist ein gesendeter Stand von `master` mit einem Versions-Tag `vX.Y.Z`. Den Tag setzt **nur** dieser Befehl, und nur auf ausdrücklichen Wunsch; Tags von Hand gibt es nicht. Aus dem Tag baut der Workflow „Release“ (`.github/workflows/release.yml`) das AppImage für Linux und legt das Release auf GitHub an. Windows und macOS folgen später.
+Ein Release ist ein gesendeter Stand von `master` mit einem Versions-Tag `vX.Y.Z`. Den Tag setzt **nur** dieser Befehl, und nur auf ausdrücklichen Wunsch; Tags von Hand gibt es nicht. Aus dem Tag baut der Workflow „Release“ (`.github/workflows/release.yml`) vier Linux-Pakete, je ein AppImage und ein tar.gz für x86_64 und aarch64 (Spec 039), und legt das Release auf GitHub an. Windows und macOS folgen später.
 
 ### Ablauf
 
 1. **Version anheben** in `pyproject.toml` (`version = "X.Y.Z"`) auf `develop`, committen.
 2. **Senden** wie gewohnt mit `an_GitHub_senden` und warten, bis der Prüflauf „Checks“ grün ist.
-3. **Probebau (empfohlen):** Actions → „Release“ → „Run workflow“, Feld „tag“ leer lassen. Der Lauf prüft und baut den aktuellen `master` und legt das AppImage nur als Artefakt des Laufs ab (Dateiname mit `-probe`), ohne Tag und ohne Release.
+3. **Probebau (empfohlen):** Actions → „Release“ → „Run workflow“, Feld „tag“ leer lassen. Der Lauf prüft und baut den aktuellen `master` und legt die Pakete nur als Artefakte des Laufs ab (`release-linux-x86_64`, `release-linux-aarch64`, Dateinamen mit `-probe`), ohne Tag und ohne Release. Der Probebau ist der einzige Weg, den aarch64-Bau vor einem Release zu prüfen.
 4. **Release erstellen:**
 
    ```bash
@@ -242,14 +242,16 @@ Exit-Codes: `0` gesendet oder Rückfrage verneint, `2` Voraussetzung fehlt, `3` 
 ### Was der Workflow tut
 
 1. **Prüfen** (Ubuntu 24.04): Tag und Version in `pyproject.toml` passen zusammen (`python -m tools.release version_pruefen`), dann `python -m tools.check` wie beim Prüflauf.
-2. **Bauen** (Ubuntu 22.04, damit das Paket auch auf älteren Distributionen läuft): Python 3.14, Qt-Pakete aus `requirements-lock.txt`, PyInstaller und `appimagetool` in festen Versionen mit Prüfsummen (`python -m tools.release bauen --installieren`). Danach `bestand_pruefen` (jede mitgelieferte Bibliothek muss in `packaging/licenses/inventory.json` stehen, die Anbindungen für X11 und Wayland müssen dabei sein) und ein Starttest des AppImage ohne Bildschirm (`CMD_PS_SELBSTTEST=1`).
-3. **Veröffentlichen** (nur mit Tag): Release erst als Entwurf mit AppImage und `SHA256SUMS`, dann veröffentlicht. Scheitert ein Schritt vorher, entsteht kein Release; ein schon veröffentlichtes Release wird nie überschrieben.
+2. **Bauen**, als Matrix auf zwei Runnern: x86_64 auf Ubuntu 22.04 (glibc 2.35, damit das Paket auch auf älteren Distributionen läuft), aarch64 auf `ubuntu-24.04-arm` (glibc 2.39; Qt for Python gibt es für ARM nur ab glibc 2.39). Je Runner: Python 3.14, Qt-Pakete aus `requirements-lock.txt`, PyInstaller und `appimagetool` in festen Versionen mit Prüfsummen (`python -m tools.release bauen --installieren`) erzeugen AppImage und tar.gz. Das tar.gz wird entpackt; daran laufen `bestand_pruefen` (jede mitgelieferte Bibliothek muss in `packaging/licenses/inventory.json` stehen, die Anbindungen für X11 und Wayland müssen dabei sein) und je ein Starttest des AppImage und des entpackten Programms ohne Bildschirm (`CMD_PS_SELBSTTEST=1`).
+3. **Veröffentlichen** (nur mit Tag, nur wenn beide Runner grün sind): `python3 -m tools.release pruefsummen` schreibt eine `SHA256SUMS` über alle vier Pakete; dann das Release erst als Entwurf mit allen Dateien, danach veröffentlicht. Scheitert ein Schritt vorher, auch nur auf einer Architektur, entsteht kein Release; ein schon veröffentlichtes Release wird nie überschrieben.
 
 Wiederholen ohne neuen Tag: Actions → „Release“ → „Run workflow“ mit dem vorhandenen Tag im Feld „tag“, z. B. wenn GitHub selbst gestört war.
 
 ### Wenn der Lauf rot ist
 
-Den Fehler auf `develop` beheben, die **PATCH-Version erhöhen** (z. B. 0.1.0 → 0.1.1), senden und `release_erstellen` erneut aufrufen. Der rote Tag bleibt stehen; er hat kein Release.
+Den Fehler auf `develop` beheben, die **PATCH-Version erhöhen** (z. B. 0.1.0 → 0.1.1), senden und `release_erstellen` erneut aufrufen. Der rote Tag bleibt stehen; er hat kein Release. Lag es nur an GitHub (z. B. kein arm64-Runner frei), reicht ein neuer Start mit dem vorhandenen Tag (siehe oben).
+
+Meldet `bestand_pruefen` auf einer Architektur eine Bibliothek ohne Eintrag (die Fehler stehen auch als Annotation „Bestandsliste“ am Lauf), den Eintrag samt Lizenztext in `packaging/licenses/` ergänzen; den Text liefert die Copyright-Datei des Ubuntu-Pakets dieser Version (`/usr/share/doc/<paket>/copyright`).
 
 ### Lokal bauen
 
@@ -258,4 +260,4 @@ python -m tools.release bauen --installieren   # in einer eigenen venv, nicht in
 python -m tools.release bestand_pruefen dist/pyinstaller/cmd-partitionscout
 ```
 
-`bauen` ohne `--installieren` prüft die Umgebung nur und nennt Abweichungen. AppImage und `SHA256SUMS` liegen danach in `dist/release/`. Der Lizenztext der Qt-Drittbestandteile (`packaging/licenses/qt-third-party.txt`) wird mit `python -m tools.release qt_hinweise QTQUELLEN` aus den Qt-Quellen erzeugt, wenn sich die Qt-Version ändert.
+`bauen` ohne `--installieren` prüft die Umgebung nur und nennt Abweichungen. Gebaut wird immer für die Architektur des Rechners; AppImage und tar.gz liegen danach in `dist/release/`, eine `SHA256SUMS` schreibt bei Bedarf `python -m tools.release pruefsummen dist/release`. Der Lizenztext der Qt-Drittbestandteile (`packaging/licenses/qt-third-party.txt`) wird mit `python -m tools.release qt_hinweise QTQUELLEN` aus den Qt-Quellen erzeugt, wenn sich die Qt-Version ändert.

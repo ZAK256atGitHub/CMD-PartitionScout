@@ -93,24 +93,47 @@ def test_check_job_uses_the_commands_of_check_yml() -> None:
     assert "if: env.TAG != ''" in job
 
 
-def test_build_job_is_a_matrix_with_one_linux_entry_on_ubuntu_22_04() -> None:
+def _matrix_entries() -> list[dict[str, str]]:
+    include = _jobs()["bauen"].split("include:\n", 1)[1].split("    runs-on: ${{ matrix.runs-on }}", 1)[0]
+    entries: list[dict[str, str]] = []
+    for line in include.splitlines():
+        match = re.match(r"^\s+(- )?([a-z-]+): (\S+)$", line)
+        if match:
+            if match.group(1):
+                entries.append({})
+            entries[-1][match.group(2)] = match.group(3)
+    return entries
+
+
+def test_build_job_is_a_matrix_with_two_linux_architectures() -> None:
+    # Spec 039 FR-003: x86_64 on Ubuntu 22.04 (glibc 2.35), aarch64 on Ubuntu 24.04 arm64 (glibc 2.39).
+    assert _matrix_entries() == [
+        {"system": "linux", "arch": "x86_64", "runs-on": "ubuntu-22.04"},
+        {"system": "linux", "arch": "aarch64", "runs-on": "ubuntu-24.04-arm"},
+    ]
+    from tools.release import notes
+    assert [entry["arch"] for entry in _matrix_entries()] == [arch.machine for arch in notes.ARCHITECTURES]
     job = _jobs()["bauen"]
-    include = job.split("include:\n", 1)[1].split("runs-on: ${{ matrix.runs-on }}", 1)[0]
-    assert include.count("- system:") == 1 and "- system: linux" in include
-    assert "runs-on: ubuntu-22.04" in include
+    assert "fail-fast: false" in job
     check = CHECK_WORKFLOW.read_text(encoding="utf-8")
     python = re.search(r'python-version: "([\d.]+)"', check)
     assert python and f'python-version: "{python.group(1)}"' in job
 
 
-def test_build_job_builds_checks_and_starts_the_appimage() -> None:
+def test_build_job_builds_checks_and_starts_both_packages() -> None:
     job = _jobs()["bauen"]
     assert "python -m tools.release bauen --installieren\n" in job
     assert "python -m tools.release bauen --installieren --probe" in job
-    assert "python -m tools.release bestand_pruefen dist/pyinstaller/cmd-partitionscout" in _run_commands(job)
-    assert 'CMD_PS_SELBSTTEST: "1"' in job and 'APPIMAGE_EXTRACT_AND_RUN: "1"' in job
-    assert "QT_QPA_PLATFORM: offscreen" in job
+    # Spec 039 research R7: the inventory and the start test use the unpacked archive.
+    assert 'tar -xzf dist/release/*.tar.gz -C "$RUNNER_TEMP/archive"' in job
+    assert 'python -m tools.release bestand_pruefen "$ARCHIVE_FOLDER"' in _run_commands(job)
+    assert job.count('CMD_PS_SELBSTTEST: "1"') == 2 and 'APPIMAGE_EXTRACT_AND_RUN: "1"' in job
+    assert job.count("QT_QPA_PLATFORM: offscreen") == 2
     assert "timeout 60 dist/release/*.AppImage" in _run_commands(job)
+    assert 'timeout 60 "$ARCHIVE_FOLDER/cmd-partitionscout"' in _run_commands(job)
+    assert job.index("bestand_pruefen") < job.index("timeout 60")
+    assert "name: release-${{ matrix.system }}-${{ matrix.arch }}" in job
+    assert "pruefsummen" not in job and "SHA256SUMS" not in job
     assert "pip install" not in job, "die Bau-Umgebung richtet bauen --installieren ein"
 
 
@@ -122,3 +145,7 @@ def test_publish_job_skips_probe_builds_and_never_shows_half_a_release() -> None
     assert len(create) == 1 and "--draft" in create[0] and "--verify-tag" in create[0]
     assert "gh release edit \"$TAG\" --draft=false" in job
     assert 'python3 -m tools.release notizen "${TAG#v}"' in job
+    # Spec 039 research R6: one SHA256SUMS over all packages, written after merging the artifacts.
+    assert "pattern: release-*" in job and "merge-multiple: true" in job
+    assert job.index("download-artifact") < job.index("python3 -m tools.release pruefsummen dist/release") \
+        < job.index("gh release create")

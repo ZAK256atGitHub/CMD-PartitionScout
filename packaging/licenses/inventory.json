@@ -71,8 +71,19 @@
       "shown": true
     },
     {
+      "name": "CMD PartitionScout (Skript zum Einbinden ins Menü)",
+      "version": "wie die Anwendung",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://github.com/ZAK256atGitHub/CMD-PartitionScout",
+      "text_file": "",
+      "files": [
+        "install-menu-entry.sh"
+      ],
+      "shown": false
+    },
+    {
       "name": "OpenSSL",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "Apache License 2.0",
       "source_url": "https://www.openssl.org",
       "text_file": "openssl.txt",
@@ -84,7 +95,7 @@
     },
     {
       "name": "libffi",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "MIT-Lizenz",
       "source_url": "https://sourceware.org/libffi/",
       "text_file": "libffi.txt",
@@ -95,7 +106,7 @@
     },
     {
       "name": "bzip2",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "bzip2-Lizenz",
       "source_url": "https://sourceware.org/bzip2/",
       "text_file": "bzip2.txt",
@@ -106,7 +117,7 @@
     },
     {
       "name": "XZ Utils (liblzma)",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "gemeinfrei / 0BSD",
       "source_url": "https://tukaani.org/xz/",
       "text_file": "xz.txt",
@@ -117,7 +128,7 @@
     },
     {
       "name": "Expat",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "MIT-Lizenz",
       "source_url": "https://libexpat.github.io",
       "text_file": "expat.txt",
@@ -128,7 +139,7 @@
     },
     {
       "name": "zlib",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "zlib-Lizenz",
       "source_url": "https://zlib.net",
       "text_file": "zlib.txt",
@@ -139,7 +150,7 @@
     },
     {
       "name": "Zstandard",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "BSD-3-Clause",
       "source_url": "https://facebook.github.io/zstd/",
       "text_file": "zstd.txt",
@@ -161,7 +172,7 @@
     },
     {
       "name": "PCRE2",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "BSD-3-Clause mit Ausnahme",
       "source_url": "https://www.pcre.org",
       "text_file": "pcre2.txt",
@@ -172,7 +183,7 @@
     },
     {
       "name": "GLib",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "GNU LGPL v2.1 oder neuer",
       "source_url": "https://docs.gtk.org/glib/",
       "text_file": "glib.txt",
@@ -184,7 +195,7 @@
     },
     {
       "name": "libX11",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "MIT/X11-Lizenzen",
       "source_url": "https://gitlab.freedesktop.org/xorg/lib/libx11",
       "text_file": "libx11.txt",
@@ -196,7 +207,7 @@
     },
     {
       "name": "XCB-Bibliotheken",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "MIT/X11-Lizenzen",
       "source_url": "https://xcb.freedesktop.org",
       "text_file": "xcb.txt",
@@ -207,7 +218,7 @@
     },
     {
       "name": "libxkbcommon",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "MIT-Lizenz",
       "source_url": "https://xkbcommon.org",
       "text_file": "xkbcommon.txt",
@@ -218,7 +229,7 @@
     },
     {
       "name": "GCC-Laufzeitbibliothek libatomic",
-      "version": "aus Ubuntu 22.04",
+      "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "GNU GPL v3 mit GCC Runtime Library Exception",
       "source_url": "https://gcc.gnu.org",
       "text_file": "libatomic.txt",

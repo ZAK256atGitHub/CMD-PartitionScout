@@ -1,9 +1,11 @@
 """Command line ``python -m tools.release`` (Spec 038, contracts/release-workflow.md).
 
 ``version_pruefen TAG`` compares a tag with the version in pyproject.toml,
-``notizen VERSION`` prints the release notes, ``bauen`` builds the AppImage,
-``bestand_pruefen FOLDER`` checks the inventory of shipped components and
-``qt_hinweise QTSOURCES`` writes the notices of Qt's third-party components.
+``notizen VERSION`` prints the release notes, ``bauen`` builds the AppImage and
+the tar.gz of the running architecture, ``pruefsummen FOLDER`` writes SHA256SUMS
+over the packages of all architectures (Spec 039), ``bestand_pruefen FOLDER``
+checks the inventory of shipped components and ``qt_hinweise QTSOURCES`` writes
+the notices of Qt's third-party components.
 Messages are German. Exit codes: 0 success, 1 check failed, 2 usage error.
 """
 
@@ -45,6 +47,19 @@ def check_tag(tag: str, version: str) -> list[str]:
     return reasons
 
 
+def write_checksums(folder: Path, out: TextIO, err: TextIO) -> int:
+    """``pruefsummen``: SHA256SUMS in ``folder`` over every other file (Spec 039 research R6)."""
+    from tools.release import build
+    files = [path for path in folder.iterdir() if path.is_file() and path.name != build.CHECKSUM_FILE] \
+        if folder.is_dir() else []
+    if not files:
+        print(f"Fehler: In {folder} gibt es keine Dateien für Prüfsummen.", file=err)
+        return EXIT_FAILED
+    target = build.write_checksums(folder)
+    print(f"{target} mit {len(files)} Prüfsummen geschrieben.", file=out)
+    return EXIT_OK
+
+
 def parser() -> argparse.ArgumentParser:
     main = argparse.ArgumentParser(prog="python -m tools.release",
                                    description="Release-Pakete bauen und prüfen (Spec 038).")
@@ -53,10 +68,12 @@ def parser() -> argparse.ArgumentParser:
     check.add_argument("tag", metavar="TAG")
     text = commands.add_parser("notizen", help="Text des Releases ausgeben")
     text.add_argument("version", metavar="VERSION")
-    build = commands.add_parser("bauen", help="AppImage bauen (dist/release/)")
+    build = commands.add_parser("bauen", help="AppImage und tar.gz der laufenden Architektur bauen (dist/release/)")
     build.add_argument("--installieren", action="store_true",
                        help="Bau-Umgebung selbst einrichten (pip install --no-deps); ohne nur prüfen")
     build.add_argument("--probe", action="store_true", help="Probebau: Dateiname mit Zusatz -probe")
+    sums = commands.add_parser("pruefsummen", help="SHA256SUMS über alle Dateien eines Ordners schreiben")
+    sums.add_argument("folder", metavar="ORDNER", type=Path)
     inventory = commands.add_parser("bestand_pruefen", help="Bestandsliste gegen einen PyInstaller-Ordner prüfen")
     inventory.add_argument("folder", metavar="ORDNER", type=Path)
     qt = commands.add_parser("qt_hinweise", help="Hinweise der Qt-Drittbestandteile aus den Qt-Quellen erzeugen")
@@ -79,6 +96,8 @@ def run(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
         from tools.release import build
         build.build(PROJECT_DIR, install=args.installieren, probe=args.probe, out=out)
         return EXIT_OK
+    if args.command == "pruefsummen":
+        return write_checksums(args.folder, out, err)
     if args.command == "bestand_pruefen":
         from tools.release import inventory
         return inventory.run_check(args.folder, PROJECT_DIR, out, err)

@@ -1,8 +1,10 @@
-# Builds the Linux AppImage and publishes it as a GitHub release (Spec 038).
+# Builds the Linux packages (AppImage and tar.gz for x86_64 and aarch64) and
+# publishes them as a GitHub release (Spec 038, Spec 039).
 # Started by a version tag that `python -m tools.publish release_erstellen` pushes,
 # or by hand: with an existing tag like a push of that tag, without a tag as a
 # probe build of master that creates no release. Layout:
-# specs/038-release-linux/contracts/release-workflow.md; tests/test_release_workflow.py
+# specs/038-release-linux/contracts/release-workflow.md and
+# specs/039-release-linux-targz-arm64/contracts/release-workflow.md; tests/test_release_workflow.py
 # keeps it in step with check.yml and the version tag rules (tools/publish/versioning.py).
 name: Release
 
@@ -64,10 +66,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows and macOS come later as further entries (Spec 038 FR-006).
+        # Windows and macOS come later as further entries (Spec 038 FR-006, Spec 039 FR-012).
         include:
+          # ubuntu-22.04 for glibc 2.35: the packages run on that and newer systems (Spec 038 research R2).
           - system: linux
+            arch: x86_64
             runs-on: ubuntu-22.04
+          # Qt for Python's aarch64 wheels are manylinux_2_39, so glibc 2.39 (Spec 039 research R1).
+          - system: linux
+            arch: aarch64
+            runs-on: ubuntu-24.04-arm
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 30
     steps:
@@ -75,7 +83,6 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
 
-      # ubuntu-22.04 for glibc 2.35: the AppImage runs on that and newer systems (research R2).
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -95,7 +102,7 @@ jobs:
             libwayland-client0 libwayland-cursor0 libwayland-egl1
 
       # bauen --installieren sets up the build environment itself (contracts/release-workflow.md).
-      - name: Build the AppImage
+      - name: Build the AppImage and the tar.gz
         run: |
           if [ -n "$TAG" ]; then
             python -m tools.release bauen --installieren
@@ -103,7 +110,14 @@ jobs:
             python -m tools.release bauen --installieren --probe
           fi
 
-      - run: python -m tools.release bestand_pruefen dist/pyinstaller/cmd-partitionscout
+      # The checks below use the archive as published (Spec 039 research R7).
+      - name: Unpack the tar.gz
+        run: |
+          mkdir "$RUNNER_TEMP/archive"
+          tar -xzf dist/release/*.tar.gz -C "$RUNNER_TEMP/archive"
+          echo "ARCHIVE_FOLDER=$(echo "$RUNNER_TEMP"/archive/*)" >> "$GITHUB_ENV"
+
+      - run: python -m tools.release bestand_pruefen "$ARCHIVE_FOLDER"
 
       # The packaged application checks itself and quits (research R8).
       - name: Start test of the AppImage
@@ -113,9 +127,15 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: timeout 60 dist/release/*.AppImage
 
+      - name: Start test of the program from the tar.gz
+        env:
+          CMD_PS_SELBSTTEST: "1"
+          QT_QPA_PLATFORM: offscreen
+        run: timeout 60 "$ARCHIVE_FOLDER/cmd-partitionscout"
+
       - uses: actions/upload-artifact@v7
         with:
-          name: release-${{ matrix.system }}
+          name: release-${{ matrix.system }}-${{ matrix.arch }}
           path: dist/release/
           if-no-files-found: error
 
@@ -140,6 +160,9 @@ jobs:
           pattern: release-*
           path: dist/release
           merge-multiple: true
+
+      # One SHA256SUMS over the packages of all architectures (Spec 039 research R6).
+      - run: python3 -m tools.release pruefsummen dist/release
 
       - name: Write the release notes
         run: python3 -m tools.release notizen "${TAG#v}" > notes.md
