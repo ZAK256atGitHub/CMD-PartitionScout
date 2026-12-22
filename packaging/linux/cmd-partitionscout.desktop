@@ -6,4 +6,4 @@ Comment[en]=Shows the contents of CMD HD images (read only)
 Exec=cmd-partitionscout
 Icon=cmd-partitionscout
 Terminal=false
-Categories=Utility;System;
+Categories=Utility;

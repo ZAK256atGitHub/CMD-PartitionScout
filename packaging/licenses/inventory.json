@@ -149,6 +149,17 @@
       "shown": true
     },
     {
+      "name": "PCRE",
+      "version": "8.39 aus Ubuntu 22.04",
+      "license_name": "BSD-3-Clause",
+      "source_url": "https://www.pcre.org",
+      "text_file": "pcre.txt",
+      "files": [
+        "_internal/libpcre.so*"
+      ],
+      "shown": true
+    },
+    {
       "name": "PCRE2",
       "version": "aus Ubuntu 22.04",
       "license_name": "BSD-3-Clause mit Ausnahme",

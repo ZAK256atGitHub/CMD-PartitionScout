@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
@@ -198,6 +199,23 @@ def check_folder(folder: Path, inventory: Inventory) -> FolderCheck:
     return result
 
 
+def _annotate(problems: list[str], result: FolderCheck) -> None:
+    """On GitHub Actions, repeat the failure as an error annotation.
+
+    Annotations can be read without signing in, the job log cannot.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    lines = [*problems]
+    lines += [f"ohne Eintrag: {relative}" for relative in result.uncovered]
+    if result.qt_mismatch:
+        lines.append(result.qt_mismatch)
+    lines += [f"Qt-Anbindung fehlt: {name}" for name in result.missing_platforms]
+    # Workflow commands need %, CR and LF escaped.
+    text = "\n".join(lines).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::error title=Bestandsliste::{text}", file=sys.stdout)
+
+
 def run_check(folder: Path, project: Path, out: TextIO, err: TextIO) -> int:
     """``bestand_pruefen``: exit code 0 if everything is covered, 1 otherwise (contracts/inventory.md)."""
     path = project / INVENTORY
@@ -223,6 +241,7 @@ def run_check(folder: Path, project: Path, out: TextIO, err: TextIO) -> int:
     for name in result.missing_platforms:
         print(f"Qt-Anbindung fehlt im Paket: {name} ({PLATFORM_PLUGINS[name]}).", file=err)
     if problems or not result.ok:
+        _annotate(problems, result)
         return 1
     print(f"Bestandsliste: {result.files} Bibliotheken geprüft, alle abgedeckt ({len(inventory.entries)} Einträge).",
           file=out)

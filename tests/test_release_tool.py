@@ -217,6 +217,18 @@ def test_run_check_on_the_project_inventory(tmp_path, capsys) -> None:
     assert "libunknown.so.1" in capsys.readouterr().err
 
 
+def test_run_check_annotates_on_github(tmp_path, capsys, monkeypatch) -> None:
+    data = json.loads((PROJECT_DIR / inventory.INVENTORY).read_text(encoding="utf-8"))
+    folder = _package(tmp_path, ("_internal/libunknown.so.1",), qt_version=data["qt_version_of_third_party_text"])
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr) == 1
+    out = capsys.readouterr().out
+    assert "::error title=Bestandsliste::ohne Eintrag: _internal/libunknown.so.1" in out
+    monkeypatch.delenv("GITHUB_ACTIONS")
+    assert inventory.run_check(folder, PROJECT_DIR, sys.stdout, sys.stderr) == 1
+    assert "::error" not in capsys.readouterr().out
+
+
 # --- qt_hinweise (T028) ----------------------------------------------------------
 
 

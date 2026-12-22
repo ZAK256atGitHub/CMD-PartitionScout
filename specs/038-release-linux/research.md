@@ -119,3 +119,10 @@
 - **Bau-Umgebung:** `bauen` prüft nur und bricht bei Abweichungen ab; `--installieren` richtet sie ein (Befund U1 der Analyse). quickstart.md Abschnitt 2 entsprechend angepasst.
 - **Dokumentation:** Der Ablauf eines Release steht in `docs/VEROEFFENTLICHEN.md` (Abschnitt „Release erstellen“); CLAUDE.md erlaubt Tags nur über `release_erstellen`.
 - **Mutationstests (T038):** `tools/publish/` gehört nicht zum Mutationsumfang (nur `partition_table`, `disk_set`, `dev_block`); kein Lauf nötig.
+
+## Nachtrag 22.12.2026 (T040): erster Probebau auf GitHub
+
+- Lauf 51018395836 (`workflow_dispatch` ohne Tag, `master` c5868da): `pruefen` grün; `bauen` baute das AppImage (56 MiB, Python 3.14.11 aus `setup-python` auf Ubuntu 22.04.5), scheiterte dann an `bestand_pruefen`: `_internal/libpcre.so.3` ohne Eintrag. GLib 2.72 aus Ubuntu 22.04 hängt noch an PCRE 8.39 (libpcre3), der lokale Bau auf neuerem System an PCRE2. Hinweise ohne Fehler: `libexpat`, `libpcre2-*`, `libatomic` kamen unter 22.04 nicht ins Paket (die Einträge bleiben für lokale Bauten).
+- Behoben: Eintrag „PCRE“ mit `pcre.txt` (Copyright-Datei von libpcre3 2:8.39-13ubuntu0.22.04.1, BSD-3-Clause).
+- Das Protokoll eines Jobs gibt GitHub nur angemeldet heraus. `bestand_pruefen` schreibt seine Fehler im Workflow deshalb zusätzlich als Annotation (`::error title=Bestandsliste::…`), die sich über die öffentliche API lesen lässt.
+- appimagetool warnte, dass `Categories=Utility;System;` zwei Hauptkategorien enthält (Eintrag erscheint womöglich doppelt im Menü); jetzt `Categories=Utility;`.
