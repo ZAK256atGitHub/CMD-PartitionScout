@@ -28,8 +28,8 @@ def start(env_value: str | None) -> subprocess.CompletedProcess[str]:
     if env_value is not None:
         env[self_test.ENV_VARIABLE] = env_value
     code = "from cmd_partitionscout.app import main; raise SystemExit(main())"
-    return subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60,
-                          check=False)
+    return subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, encoding="utf-8",
+                          errors="replace", timeout=60, check=False)
 
 
 def test_self_test_from_the_sources_passes() -> None:

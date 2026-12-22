@@ -71,7 +71,7 @@ def _complexity_findings(source: str, filename: str) -> list[str]:
 
     result = subprocess.run(
         [sys.executable, "-m", "ruff", "check", "--output-format", "concise", "--stdin-filename", filename, "-"],
-        input=source, capture_output=True, text=True, cwd=REPO, check=False,
+        input=source, capture_output=True, encoding="utf-8", errors="replace", cwd=REPO, check=False,
     )
     return [line for line in result.stdout.splitlines() if "C901" in line]
 

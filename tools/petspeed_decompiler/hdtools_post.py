@@ -10,7 +10,7 @@ Call:
 """
 import re, sys
 from pathlib import Path
-txt = Path(sys.argv[1]).read_text()
+txt = Path(sys.argv[1]).read_text(encoding="utf-8")
 ram = Path(sys.argv[2]).read_bytes()
 ARR = [(0x2BD6, 5, 0, 30, ""), (0x2C71, 3, 0, 7, "$"), (0x2C89, 5, 1, 7, "")]
 def elem(a):

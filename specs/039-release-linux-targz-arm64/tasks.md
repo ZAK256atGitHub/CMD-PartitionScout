@@ -111,9 +111,9 @@ description: "Task list for Spec 039: Linux-Release zusätzlich als tar.gz und f
 
 - [X] T022 `python -m tools.check` und `python -m tools.publish check` ohne Funde (FR-015); Snapshots des Analyse-Logs unverändert (`git status tests/snapshots`)
 - [X] T023 Lokaler Probebau auf x86_64 nach quickstart.md 2–3 in einer frischen venv: AppImage und tar.gz, Bestandsprüfung und Selbsttest am entpackten Archiv (Pfad mit Leerzeichen), Menüeintrag einmal im echten Startmenü anlegen, starten, entfernen; Größen festhalten (SC-006); Ergebnis als Nachtrag in `specs/039-release-linux-targz-arm64/research.md`
-- [ ] T024 Probebau auf GitHub nach quickstart.md 4 – **nur nach ausdrücklichem Wunsch des Entwicklers zum Senden** (`python -m tools.publish an_GitHub_senden`): beide `bauen`-Jobs grün, Laufzeit festhalten (SC-005); meldet `bestand_pruefen` auf aarch64 fehlende Bibliotheken, Einträge mit Lizenztexten aus den Copyright-Dateien der Ubuntu-24.04-Pakete in `packaging/licenses/` ergänzen (R8) und erneut senden; Befunde als Nachtrag in `research.md`
-- [ ] T025 Prüfung von Hand nach quickstart.md 5 (x86_64 auf dem Entwicklungsrechner, arm64 auf einem System mit glibc ≥ 2.39, soweit verfügbar; SC-003); Ergebnis in `research.md` und, falls arm64 nicht prüfbar, als offener Punkt in `docs/OFFENE_PUNKTE.md`
-- [ ] T026 Abweichungen vom Plan als Nachtrag in `research.md`; Status in `spec.md` aktualisieren. Das nächste Release (Version erhöhen, `release_erstellen`, quickstart.md 6) nur auf ausdrücklichen Wunsch des Entwicklers
+- [X] T024 Probebau auf GitHub nach quickstart.md 4 – **nur nach ausdrücklichem Wunsch des Entwicklers zum Senden** (`python -m tools.publish an_GitHub_senden`): beide `bauen`-Jobs grün, Laufzeit festhalten (SC-005); meldet `bestand_pruefen` auf aarch64 fehlende Bibliotheken, Einträge mit Lizenztexten aus den Copyright-Dateien der Ubuntu-24.04-Pakete in `packaging/licenses/` ergänzen (R8) und erneut senden; Befunde als Nachtrag in `research.md`
+- [X] T025 Prüfung von Hand nach quickstart.md 5 (x86_64 auf dem Entwicklungsrechner, arm64 auf einem System mit glibc ≥ 2.39, soweit verfügbar; SC-003); Ergebnis in `research.md` und, falls arm64 nicht prüfbar, als offener Punkt in `docs/OFFENE_PUNKTE.md`
+- [X] T026 Abweichungen vom Plan als Nachtrag in `research.md`; Status in `spec.md` aktualisieren. Das nächste Release (Version erhöhen, `release_erstellen`, quickstart.md 6) nur auf ausdrücklichen Wunsch des Entwicklers
 
 ---
 

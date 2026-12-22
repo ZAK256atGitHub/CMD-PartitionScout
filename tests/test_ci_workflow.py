@@ -19,10 +19,22 @@ def _workflow_lines() -> list[str]:
     return WORKFLOW.read_text(encoding="utf-8").splitlines()
 
 
-def _run_commands() -> list[str]:
-    """The commands of all single-line `run:` steps."""
+def _job_lines(job: str) -> list[str]:
+    """The lines of one job below ``jobs:``."""
+    lines = _workflow_lines()
+    start = lines.index(f"  {job}:", lines.index("jobs:"))
+    result = []
+    for line in lines[start + 1:]:
+        if re.match(r"  \S", line) and not line.startswith("  #"):
+            break
+        result.append(line)
+    return result
+
+
+def _run_commands(job: str = "check") -> list[str]:
+    """The commands of all single-line `run:` steps of a job."""
     commands = []
-    for line in _workflow_lines():
+    for line in _job_lines(job):
         match = re.match(r"\s*(?:- )?run:\s*(.+?)\s*$", line)
         if match:
             commands.append(match.group(1))
@@ -59,7 +71,7 @@ def test_python_version_is_the_one_of_the_lock_file() -> None:
     lock_version = re.search(r"Created with Python (\d+\.\d+)", header)
     assert lock_version, "Kopf von requirements-lock.txt nennt keine Python-Version"
     versions = re.findall(r'python-version:\s*"([^"]+)"', WORKFLOW.read_text(encoding="utf-8"))
-    assert versions == [lock_version.group(1)]
+    assert versions == [lock_version.group(1)] * 2   # Linux and Windows
 
 
 def test_triggers_are_only_push_to_master_and_manual_start() -> None:
@@ -86,4 +98,29 @@ def test_workflow_only_reads_and_uses_no_secrets() -> None:
 
 
 def test_qt_runs_without_a_display() -> None:
-    assert any(line.strip() == "QT_QPA_PLATFORM: offscreen" for line in _workflow_lines())
+    for job in ("check", "check_windows"):
+        assert "      QT_QPA_PLATFORM: offscreen" in _job_lines(job), job
+
+
+# --- Tests on Windows (Spec 040, contracts/release-workflow.md) ------------------
+
+def test_jobs_are_linux_and_windows() -> None:
+    lines = _workflow_lines()
+    jobs = [line.strip().rstrip(":") for line in lines[lines.index("jobs:") + 1:] if re.match(r"  [a-z_]+:$", line)]
+    assert jobs == ["check", "check_windows"]
+    windows = _job_lines("check_windows")
+    assert "    runs-on: windows-2025" in windows
+    assert "          architecture: x64" in windows
+    assert "    timeout-minutes: 30" in windows
+
+
+def test_windows_installs_like_linux_and_runs_only_the_tests() -> None:
+    commands = _run_commands("check_windows")
+    installs = [c for c in _run_commands("check") if "pip install" in c]
+    assert commands == [*installs, "python -m pytest -q -rs"]
+
+
+def test_windows_does_not_hide_missing_encodings() -> None:
+    windows = _job_lines("check_windows")
+    assert "      PYTHONIOENCODING: utf-8" in windows
+    assert not any("PYTHONUTF8" in line for line in windows)

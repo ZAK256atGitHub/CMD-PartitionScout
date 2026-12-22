@@ -20,6 +20,8 @@ from tools.release.cli import ReleaseError
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 pytestmark = pytest.mark.skipif(sys.version_info < (3, 11), reason="tomllib ab Python 3.11")
+# AppImage and tar.gz are only built on Linux: symbolic links, executable bits, sh.
+linux_package = pytest.mark.skipif(sys.platform == "win32", reason="Linux-Pakete entstehen nur unter Linux")
 
 
 # --- version_pruefen and notizen (T009) ----------------------------------------
@@ -108,6 +110,7 @@ def _frozen(tmp_path: Path) -> Path:
     return frozen
 
 
+@linux_package
 def test_appdir_layout(tmp_path) -> None:
     paths = build.Paths(PROJECT_DIR)
     appdir = tmp_path / "appdir"
@@ -165,6 +168,7 @@ def test_tools_for_unknown_architecture() -> None:
         build.tools_for("riscv64")
 
 
+@linux_package
 def test_appimagetool_gets_the_architecture(tmp_path) -> None:
     tool = tmp_path / "fake-appimagetool"
     tool.write_text('#!/bin/sh\nprintf "%s" "$ARCH" > "$(dirname "$0")/arch.txt"\n', encoding="utf-8")
@@ -184,6 +188,7 @@ def _archive(tmp_path: Path, name: str = "CMD-PartitionScout-0.1.0-probe-aarch64
                               script=paths.menu_script, readme=paths.archive_readme)
 
 
+@linux_package
 def test_archive_layout(tmp_path) -> None:
     target = _archive(tmp_path)
     top = "CMD-PartitionScout-0.1.0-probe-aarch64"
@@ -207,6 +212,7 @@ def test_archive_layout(tmp_path) -> None:
     assert not any(path.name.startswith(".") for path in target.parent.iterdir()), "staging folder left behind"
 
 
+@linux_package
 def test_archive_without_extras_is_the_pyinstaller_folder(tmp_path) -> None:
     target = _archive(tmp_path)
     with tarfile.open(target) as archive:
@@ -330,6 +336,7 @@ def test_run_check_on_the_project_inventory(tmp_path, capsys) -> None:
     assert "libunknown.so.1" in capsys.readouterr().err
 
 
+@linux_package
 def test_inventory_covers_the_archive_extras(tmp_path) -> None:
     data = json.loads((PROJECT_DIR / inventory.INVENTORY).read_text(encoding="utf-8"))
     folder = _package(tmp_path, ("_internal/libz.so.1", "README.txt"), qt_version=data["qt_version_of_third_party_text"])

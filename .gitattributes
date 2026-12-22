@@ -1,0 +1,3 @@
+# No line ending conversion: a checkout on Windows has the same bytes as on Linux
+# (snapshots, license texts, checksums; Spec 040 research R4).
+* -text

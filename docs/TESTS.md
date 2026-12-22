@@ -16,7 +16,7 @@ Die Testsuite hat rund 1250 Tests und läuft in gut einer Minute. Sie braucht we
 
 | Art | Dateien | Was geprüft wird |
 |---|---|---|
-| Auswertung | `test_dhd_analysis.py`, `test_dev_block.py`, `test_partition_table.py`, `test_disk_set.py`, `test_disk_set_analysis.py`, `test_partition_layout.py`, `test_project_file.py`, `test_file_lock.py` | Signatursuche, Konfigurationsblock, Partitionstabelle, Verteilung auf die Laufwerke, Öffnen und Sperren, meist mit kleinen, im Test gebauten Daten |
+| Auswertung | `test_dhd_analysis.py`, `test_dev_block.py`, `test_partition_table.py`, `test_disk_set.py`, `test_disk_set_analysis.py`, `test_partition_layout.py`, `test_project_file.py`, `test_file_lock.py`, `test_file_lock_linux.py`, `test_file_lock_windows.py` | Signatursuche, Konfigurationsblock, Partitionstabelle, Verteilung auf die Laufwerke, Öffnen und Sperren, meist mit kleinen, im Test gebauten Daten |
 | Echte Abbilder | `test_real_images.py` | Die Auswertung jedes Testabbilds stimmt mit den Sollwerten überein, die HD-DOS selbst geliefert hat (siehe unten) |
 | Mehrere Laufwerke | `lun_fixtures.py` | Im Test gebaute Sätze aus DHD- und LUN-Dateien, z. B. für fehlende oder gekürzte Dateien. Sie sind gegen das VICE-Abbild `luns_grenze` geprüft |
 | Analyse-Log | `test_analysis_log.py`, `test_analysis_log_view.py`, `log_coverage.py` | Jeder Schritt, jede Entscheidung und jeder Hinweis der Ansichten steht auch im Log |

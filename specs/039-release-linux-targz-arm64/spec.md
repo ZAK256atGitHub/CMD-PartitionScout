@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Implemented lokal (22.12.2026) – Probebau auf GitHub (arm64) und nächstes Release offen
+**Status**: Implemented (22.12.2026) – Probebau auf GitHub grün; arm64 von Hand und das nächste Release offen
 
 **Input**: User description: "Zusätzliches Linux-Release als tar.gz für x86_64 und arm64 (Erweiterung von Spec 038 „release-linux“). Der Release-Workflow (.github/workflows/release.yml, tools/release) baut bisher nur ein AppImage für x86_64 (Spec 038: „Kein tar.gz“, „ARM (aarch64) ist nicht im Umfang“). Neu: zusätzlich je ein tar.gz-Archiv der eigenständig lauffähigen Anwendung (PyInstaller-Ordner mit Python, PySide6/Qt, Lizenzhinweisen, Symbol und .desktop-Datei) für x86_64 und für arm64 (aarch64), beide als Dateien desselben GitHub-Releases. Bau-Matrix um einen arm64-Eintrag erweitern (z. B. GitHub-Runner ubuntu-22.04-arm, glibc 2.35 wie bisher). Zu klären: ob es für arm64 auch ein AppImage geben soll, Dateinamen und Ordnerstruktur im Archiv (oberster Ordner mit Version), Start und Desktop-Integration aus dem Archiv (Startskript/Anleitung im README), Bestandsprüfung (bestand_pruefen) und Starttest (CMD_PS_SELBSTTEST) für beide Architekturen, Prüfsummen, Release-Notizen und README/README.de.md/docs/VEROEFFENTLICHEN.md anpassen, Tests in tests/test_release_workflow.py. Nicht im Umfang: Windows, macOS, Flatpak/Snap/deb/rpm, Code-Signierung. Analyse-Log voraussichtlich nicht betroffen (prüfen). Feature Branch: nicht erstellt, Arbeit auf develop."
 

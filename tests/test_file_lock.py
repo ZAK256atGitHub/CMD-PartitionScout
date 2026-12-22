@@ -1,221 +1,126 @@
-"""Direct tests of the lock backends in ``file_lock.py``.
+"""The lock backends of ``file_lock.py``: decisions of the Windows backend.
 
-The Linux backend works on real files. The Windows backend is checked with a
-stand-in for ``msvcrt``, so its decisions also run on Linux; whether
-``msvcrt.locking`` behaves as assumed can only be shown on Windows.
+The Windows calls are replaced by a stand-in here, so the decisions run on every
+system. The real calls are tested in ``test_file_lock_windows.py``, the Linux
+backend in ``test_file_lock_linux.py``.
 """
 
-import errno
-import fcntl
-import os
+from __future__ import annotations
+
 import sys
-import types
 from pathlib import Path
 
 import pytest
 
 from cmd_partitionscout import file_lock
 from cmd_partitionscout.file_lock import (
+    LOCK_OFFSET,
     LinuxFileLockBackend,
     LockResult,
+    WindowsApiError,
     WindowsFileLockBackend,
 )
 
+HANDLE = 77
 
-def _dhd(tmp_path: Path, name: str = "image.dhd") -> Path:
-    path = tmp_path / name
+
+class _FakeApi:
+    """Records the calls; ``errors`` gives the error code per call name."""
+
+    def __init__(self, **errors: int) -> None:
+        self.errors = errors
+        self.calls: list[tuple[object, ...]] = []
+
+    def _call(self, name: str, *args: object) -> None:
+        self.calls.append((name, *args))
+        if name in self.errors:
+            raise WindowsApiError(self.errors[name])
+
+    def open_read_shared(self, path: str) -> int:
+        self._call("open", path)
+        return HANDLE
+
+    def lock_byte(self, handle: int, offset: int) -> None:
+        self._call("lock", handle, offset)
+
+    def unlock_byte(self, handle: int, offset: int) -> None:
+        self._call("unlock", handle, offset)
+
+    def close(self, handle: int) -> None:
+        self._call("close", handle)
+
+
+@pytest.fixture
+def dhd(tmp_path: Path) -> Path:
+    path = tmp_path / "image.dhd"
     path.write_bytes(b"\x00" * 16)
     return path
 
 
-def _is_free(path: Path) -> bool:
-    with path.open("rb") as check:
-        try:
-            fcntl.flock(check.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return False
-        fcntl.flock(check.fileno(), fcntl.LOCK_UN)
-        return True
+def test_windows_locks_far_behind_the_file_and_releases_once(dhd: Path) -> None:
+    api = _FakeApi()
 
+    result, lock = WindowsFileLockBackend(api).acquire(dhd)
 
-# --- Linux -------------------------------------------------------------------
-
-def test_linux_lock_is_held_until_release(tmp_path: Path) -> None:
-    path = _dhd(tmp_path)
-
-    result, lock = LinuxFileLockBackend().acquire(path)
-
-    assert result == LockResult.SUCCESS
-    assert not _is_free(path)
-    lock.release()
-    assert _is_free(path)
-
-
-def test_linux_release_twice_is_harmless(tmp_path: Path) -> None:
-    path = _dhd(tmp_path)
-    _, lock = LinuxFileLockBackend().acquire(path)
-
+    assert result == LockResult.SUCCESS and lock is not None
+    assert api.calls == [("open", str(dhd)), ("lock", HANDLE, LOCK_OFFSET)]
+    # Never inside an image: a locked range could not be read by the evaluation.
+    assert LOCK_OFFSET == 2 ** 62
     lock.release()
     lock.release()
-
-    assert _is_free(path)
-
-
-def test_linux_missing_file(tmp_path: Path) -> None:
-    assert LinuxFileLockBackend().acquire(tmp_path / "missing.dhd") == (LockResult.NOT_FOUND, None)
+    assert api.calls[2:] == [("unlock", HANDLE, LOCK_OFFSET), ("close", HANDLE)]
 
 
-def test_linux_directory_is_access_denied(tmp_path: Path) -> None:
+ERROR_RESULTS = [
+    (2, LockResult.NOT_FOUND),          # file vanished after the check
+    (3, LockResult.NOT_FOUND),          # folder vanished
+    (32, LockResult.ALREADY_LOCKED),    # open for writing elsewhere
+    (33, LockResult.ALREADY_LOCKED),    # second instance
+    (997, LockResult.ALREADY_LOCKED),
+    (5, LockResult.ACCESS_DENIED),
+    (1, LockResult.ACCESS_DENIED),      # e.g. a file system without locks
+]
+
+
+@pytest.mark.parametrize(("code", "expected"), ERROR_RESULTS)
+def test_windows_open_errors(dhd: Path, code: int, expected: LockResult) -> None:
+    api = _FakeApi(open=code)
+    assert WindowsFileLockBackend(api).acquire(dhd) == (expected, None)
+    assert api.calls == [("open", str(dhd))]
+
+
+@pytest.mark.parametrize(("code", "expected"), ERROR_RESULTS)
+def test_windows_failed_lock_closes_the_handle(dhd: Path, code: int, expected: LockResult) -> None:
+    api = _FakeApi(lock=code)
+    assert WindowsFileLockBackend(api).acquire(dhd) == (expected, None)
+    assert api.calls[-1] == ("close", HANDLE)
+
+
+def test_windows_failed_unlock_still_closes_the_handle(dhd: Path) -> None:
+    api = _FakeApi(unlock=158)
+    _, lock = WindowsFileLockBackend(api).acquire(dhd)
+    assert lock is not None
+    lock.release()
+    assert api.calls[-1] == ("close", HANDLE)
+
+
+def test_windows_missing_file_and_directory(tmp_path: Path) -> None:
+    api = _FakeApi()
     directory = tmp_path / "folder.dhd"
     directory.mkdir()
-
-    assert LinuxFileLockBackend().acquire(directory) == (LockResult.ACCESS_DENIED, None)
-
-
-def test_linux_second_lock_on_the_same_file_is_already_locked(tmp_path: Path) -> None:
-    path = _dhd(tmp_path)
-    backend = LinuxFileLockBackend()
-    _, first = backend.acquire(path)
-    try:
-        assert backend.acquire(path) == (LockResult.ALREADY_LOCKED, None)
-    finally:
-        first.release()
-
-
-@pytest.mark.skipif(os.geteuid() == 0, reason="root may read any file")
-def test_linux_unreadable_file_is_access_denied(tmp_path: Path) -> None:
-    path = _dhd(tmp_path)
-    path.chmod(0o000)
-    try:
-        assert LinuxFileLockBackend().acquire(path) == (LockResult.ACCESS_DENIED, None)
-    finally:
-        path.chmod(0o644)
-
-
-def _flock_raising(exc: BaseException):
-    def flock(fd, operation):
-        if operation & fcntl.LOCK_EX:
-            raise exc
-    return flock
-
-
-@pytest.mark.parametrize(
-    ("exc", "expected"),
-    [
-        # Some file systems report a held lock as EACCES/EAGAIN instead of
-        # BlockingIOError.
-        (PermissionError(errno.EACCES, "locked"), LockResult.ALREADY_LOCKED),
-        (PermissionError(errno.EPERM, "not permitted"), LockResult.ACCESS_DENIED),
-        # e.g. a file system without flock support
-        (OSError(errno.ENOLCK, "no locks"), LockResult.ACCESS_DENIED),
-    ],
-)
-def test_linux_flock_errors(tmp_path: Path, monkeypatch, exc, expected) -> None:
-    path = _dhd(tmp_path)
-    monkeypatch.setattr(fcntl, "flock", _flock_raising(exc))
-
-    assert LinuxFileLockBackend().acquire(path) == (expected, None)
-
-
-@pytest.mark.parametrize(
-    ("exc", "expected"),
-    [
-        # The file vanishes between the existence check and opening it.
-        (FileNotFoundError(errno.ENOENT, "gone"), LockResult.NOT_FOUND),
-        (PermissionError(errno.EACCES, "denied"), LockResult.ACCESS_DENIED),
-        (OSError(errno.EIO, "i/o error"), LockResult.ACCESS_DENIED),
-    ],
-)
-def test_linux_open_errors(tmp_path: Path, monkeypatch, exc, expected) -> None:
-    path = _dhd(tmp_path)
-
-    def failing_open(self, *args, **kwargs):
-        raise exc
-
-    monkeypatch.setattr(Path, "open", failing_open)
-
-    assert LinuxFileLockBackend().acquire(path) == (expected, None)
-
-
-# --- Windows (with a stand-in for msvcrt) ------------------------------------
-
-class _FakeMsvcrt(types.ModuleType):
-    LK_UNLCK = 0
-    LK_NBLCK = 2
-
-    def __init__(self, held: bool = False) -> None:
-        super().__init__("msvcrt")
-        self.held = held
-        self.calls: list[tuple[int, int, int]] = []
-
-    def locking(self, fd: int, mode: int, nbytes: int) -> None:
-        self.calls.append((fd, mode, nbytes))
-        if mode == self.LK_NBLCK:
-            if self.held:
-                raise OSError(errno.EACCES, "locked")
-            self.held = True
-        elif mode == self.LK_UNLCK:
-            self.held = False
-
-
-@pytest.fixture
-def fake_msvcrt(monkeypatch):
-    module = _FakeMsvcrt()
-    monkeypatch.setitem(sys.modules, "msvcrt", module)
-    return module
-
-
-def test_windows_locks_the_first_byte_and_unlocks_it(tmp_path: Path, fake_msvcrt) -> None:
-    path = _dhd(tmp_path)
-
-    result, lock = WindowsFileLockBackend().acquire(path)
-
-    assert result == LockResult.SUCCESS
-    assert fake_msvcrt.held
-    assert [call[1:] for call in fake_msvcrt.calls] == [(_FakeMsvcrt.LK_NBLCK, 1)]
-    lock.release()
-    lock.release()
-    assert not fake_msvcrt.held
-    assert [call[1:] for call in fake_msvcrt.calls] == [
-        (_FakeMsvcrt.LK_NBLCK, 1),
-        (_FakeMsvcrt.LK_UNLCK, 1),
-    ]
-
-
-def test_windows_held_lock_is_already_locked(tmp_path: Path, fake_msvcrt) -> None:
-    path = _dhd(tmp_path)
-    fake_msvcrt.held = True
-
-    assert WindowsFileLockBackend().acquire(path) == (LockResult.ALREADY_LOCKED, None)
-
-
-def test_windows_missing_file_and_directory(tmp_path: Path, fake_msvcrt) -> None:
-    directory = tmp_path / "folder.dhd"
-    directory.mkdir()
-    backend = WindowsFileLockBackend()
+    backend = WindowsFileLockBackend(api)
 
     assert backend.acquire(tmp_path / "missing.dhd") == (LockResult.NOT_FOUND, None)
     assert backend.acquire(directory) == (LockResult.ACCESS_DENIED, None)
-    assert fake_msvcrt.calls == []
+    assert api.calls == []
 
 
-@pytest.mark.parametrize(
-    ("exc", "expected"),
-    [
-        (FileNotFoundError(errno.ENOENT, "gone"), LockResult.NOT_FOUND),
-        (PermissionError(errno.EACCES, "denied"), LockResult.ACCESS_DENIED),
-        (OSError(errno.EIO, "i/o error"), LockResult.ACCESS_DENIED),
-    ],
-)
-def test_windows_open_errors(tmp_path: Path, monkeypatch, fake_msvcrt, exc, expected) -> None:
-    path = _dhd(tmp_path)
+def test_windows_unreachable_path_is_access_denied(dhd: Path, monkeypatch) -> None:
+    def failing(self, *args, **kwargs):
+        raise PermissionError("denied")
 
-    def failing_open(self, *args, **kwargs):
-        raise exc
-
-    monkeypatch.setattr(Path, "open", failing_open)
-
-    assert WindowsFileLockBackend().acquire(path) == (expected, None)
+    monkeypatch.setattr(Path, "exists", failing)
+    assert WindowsFileLockBackend(_FakeApi()).acquire(dhd) == (LockResult.ACCESS_DENIED, None)
 
 
 def test_default_backend_matches_the_platform() -> None:

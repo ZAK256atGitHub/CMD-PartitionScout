@@ -81,7 +81,7 @@ def test_build_message_argument(project, publish_settings, tmp_path) -> None:
 
 def test_help_runs_as_module() -> None:
     result = subprocess.run([sys.executable, "-m", "tools.publish", "--help"], cwd=REPO,
-                            capture_output=True, text=True, check=False)
+                            capture_output=True, encoding="utf-8", errors="replace", check=False)
     assert result.returncode == 0
     assert "check" in result.stdout and "build" in result.stdout
 
@@ -111,7 +111,7 @@ def test_check_lists_all_findings_and_returns_1(git_env, publish_settings, tmp_p
 
 
 def test_check_on_a_dirty_tree_checks_head_and_says_so(project, publish_settings, capsys) -> None:
-    (project / "README.md").write_text(private_address())
+    (project / "README.md").write_text(private_address(), encoding="utf-8")
     assert run("check") == 0
     assert "geprüft wird der Stand von HEAD" in capsys.readouterr().out
 
@@ -154,11 +154,11 @@ def test_wrong_branch(git_env, publish_settings, tmp_path, monkeypatch, capsys) 
 
 def test_dirty_tree_names_the_files(project, publish_settings, tmp_path, capsys) -> None:
     before_target = tmp_path / "t"
-    (project / "README.md").write_text("changed\n")
-    (project / "src" / "app.py").write_text("staged\n")
+    (project / "README.md").write_text("changed\n", encoding="utf-8")
+    (project / "src" / "app.py").write_text("staged\n", encoding="utf-8")
     git(project, "add", "src/app.py")
-    (project / "neu.txt").write_text("new\n")
-    (project / "egal.log").write_text("ignored\n")
+    (project / "neu.txt").write_text("new\n", encoding="utf-8")
+    (project / "egal.log").write_text("ignored\n", encoding="utf-8")
     assert run("build", str(before_target)) == 2
     err = capsys.readouterr().err
     assert "nicht sauber" in err
@@ -224,10 +224,10 @@ def test_unsuitable_target(project, publish_settings, tmp_path, capsys, case) ->
     elif case == "not-empty":
         target = tmp_path / "full"
         target.mkdir()
-        (target / "x").write_text("x")
+        (target / "x").write_text("x", encoding="utf-8")
     else:
         target = tmp_path / "file"
-        target.write_text("x")
+        target.write_text("x", encoding="utf-8")
     expect_usage_error(capsys, "build", str(target), message="Zielordner")
     assert not (project / "out").exists()
 
@@ -265,8 +265,8 @@ def test_author_argument_wins_and_is_stored_only_in_the_target(project, publish_
     assert run("build", str(target), "--author", other) == 0
     assert git(target, "log", "-1", "--format=%an <%ae>").strip() == other
     assert git(target, "config", "--local", "user.name").strip() == "Andere Person"
-    assert "andere" not in (project / ".git" / "config").read_text()
-    assert "andere" not in git_env.read_text()
+    assert "andere" not in (project / ".git" / "config").read_text(encoding="utf-8")
+    assert "andere" not in git_env.read_text(encoding="utf-8")
 
 
 def test_identity_from_settings(project, publish_settings, tmp_path) -> None:

@@ -117,7 +117,7 @@ python -m tools.check              # ruff, mypy and pytest; 0 only if all three 
 
 `requirements-lock.txt` pins the exact versions of all packages; `pyproject.toml` only names the allowed ranges.
 
-After every push to `master`, [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) runs the same two commands on Linux with Python 3.14 (workflow `.github/workflows/check.yml`).
+After every push to `master`, [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) runs the same two commands on Linux with Python 3.14, and the tests on Windows as well (workflow `.github/workflows/check.yml`).
 
 - **Tests and test images:** [docs/TESTS.md](docs/TESTS.md) (German) describes the test suite and every test image: what it contains, what it tests and how it was made with VICE.
 - **Mutation tests:** `python -m tools.mutation` (about 10 minutes), see [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md) (German).

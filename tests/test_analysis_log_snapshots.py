@@ -12,6 +12,7 @@ Folders differ from run to run; they are replaced by ``<ordner>``.
 from __future__ import annotations
 
 import dataclasses
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -47,7 +48,8 @@ def _replace_folder(value: object, folder: str) -> object:
     if isinstance(value, datetime):
         return value.isoformat()
     if isinstance(value, str):
-        return value.replace(folder, FOLDER)
+        # The snapshots hold "/" behind the folder, on Windows too.
+        return value.replace(folder + os.sep, FOLDER + "/").replace(folder, FOLDER)
     if isinstance(value, dict):
         return {key: _replace_folder(item, folder) for key, item in value.items()}
     if isinstance(value, list):

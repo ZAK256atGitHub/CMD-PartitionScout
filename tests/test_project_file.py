@@ -1,17 +1,15 @@
-import fcntl
-import os
 from pathlib import Path
 
-import pytest
 
-from cmd_partitionscout.file_lock import LinuxFileLockBackend, LockResult
+from cmd_partitionscout.file_lock import LockResult
 from cmd_partitionscout.project_file import ProjectFileManager
+from lock_helpers import is_locked, locked_by_other, needs_unreadable_files
 
 
 def test_free_dhd_file_can_be_opened_and_closed(tmp_path: Path) -> None:
     project_file = tmp_path / "free.dhd"
     project_file.write_bytes(b"")
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
 
     result = manager.open(project_file)
 
@@ -22,18 +20,15 @@ def test_free_dhd_file_can_be_opened_and_closed(tmp_path: Path) -> None:
 
     assert manager.current_file is None
 
-    with project_file.open("rb") as check:
-        fcntl.flock(check.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        fcntl.flock(check.fileno(), fcntl.LOCK_UN)
+    assert not is_locked(project_file)
 
 
 def test_already_locked_dhd_file_is_not_opened(tmp_path: Path) -> None:
     project_file = tmp_path / "locked.dhd"
     project_file.write_bytes(b"")
 
-    with project_file.open("rb") as external:
-        fcntl.flock(external.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        manager = ProjectFileManager(LinuxFileLockBackend())
+    with locked_by_other(project_file):
+        manager = ProjectFileManager()
 
         result = manager.open(project_file)
 
@@ -42,7 +37,7 @@ def test_already_locked_dhd_file_is_not_opened(tmp_path: Path) -> None:
 
 
 def test_missing_dhd_file_is_not_opened(tmp_path: Path) -> None:
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
 
     result = manager.open(tmp_path / "missing.dhd")
 
@@ -53,7 +48,7 @@ def test_missing_dhd_file_is_not_opened(tmp_path: Path) -> None:
 def test_open_failure_keeps_no_partial_state(tmp_path: Path) -> None:
     directory_with_dhd_suffix = tmp_path / "directory.dhd"
     directory_with_dhd_suffix.mkdir()
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
 
     result = manager.open(directory_with_dhd_suffix)
 
@@ -66,14 +61,13 @@ def test_replacing_file_releases_previous_file_after_new_lock_succeeds(tmp_path:
     second = tmp_path / "second.dhd"
     first.write_bytes(b"")
     second.write_bytes(b"")
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
 
     assert manager.open(first) == LockResult.SUCCESS
     assert manager.open(second) == LockResult.SUCCESS
     assert manager.current_file == second.resolve()
 
-    with first.open("rb") as check:
-        fcntl.flock(check.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    assert not is_locked(first)
 
     manager.close()
 
@@ -81,13 +75,7 @@ def test_replacing_file_releases_previous_file_after_new_lock_succeeds(tmp_path:
 # --- Spec 012: LUN files ------------------------------------------------------
 
 def _is_free(path: Path) -> bool:
-    with path.open("rb") as probe:
-        try:
-            fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return False
-        fcntl.flock(probe.fileno(), fcntl.LOCK_UN)
-        return True
+    return not is_locked(path)
 
 
 def _lun_set(tmp_path: Path) -> list[Path]:
@@ -101,7 +89,7 @@ def _lun_set(tmp_path: Path) -> list[Path]:
 
 def test_all_lun_files_are_locked_and_released(tmp_path: Path) -> None:
     paths = _lun_set(tmp_path)
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
 
     assert manager.open(paths[0]) == LockResult.SUCCESS
     assert [f.path.name for f in manager.current_files] == ["set.dhd", "set.s01", "set.s02"]
@@ -116,11 +104,10 @@ def test_locked_lun_file_rolls_back_and_keeps_previous_file(tmp_path: Path) -> N
     previous = tmp_path / "previous.dhd"
     previous.write_bytes(bytes(512))
     paths = _lun_set(tmp_path)
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
     assert manager.open(previous) == LockResult.SUCCESS
 
-    with paths[2].open("rb") as external:
-        fcntl.flock(external.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with locked_by_other(paths[2]):
         result = manager.open(paths[0])
 
         assert result == LockResult.ALREADY_LOCKED
@@ -132,13 +119,13 @@ def test_locked_lun_file_rolls_back_and_keeps_previous_file(tmp_path: Path) -> N
     manager.close()
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root may read any file")
+@needs_unreadable_files
 def test_unreadable_lun_file_rolls_back_and_keeps_previous_file(tmp_path: Path) -> None:
     """Spec 012 FR-003: a LUN file that cannot be read stops the opening."""
     previous = tmp_path / "previous.dhd"
     previous.write_bytes(bytes(512))
     paths = _lun_set(tmp_path)
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
     assert manager.open(previous) == LockResult.SUCCESS
     paths[2].chmod(0o000)
     try:
@@ -157,7 +144,7 @@ def test_unreadable_lun_file_rolls_back_and_keeps_previous_file(tmp_path: Path) 
 def test_read_only_lun_file_is_locked(tmp_path: Path) -> None:
     paths = _lun_set(tmp_path)
     paths[1].chmod(0o444)
-    manager = ProjectFileManager(LinuxFileLockBackend())
+    manager = ProjectFileManager()
     try:
         assert manager.open(paths[0]) == LockResult.SUCCESS
         assert len(manager.current_files) == 3

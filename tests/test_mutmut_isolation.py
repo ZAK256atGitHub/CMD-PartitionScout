@@ -43,7 +43,7 @@ def _run_probe(tmp_path: Path, *, mutant: str | None, extra: list[str] = ()) -> 
         env["MUTANT_UNDER_TEST"] = mutant
     done = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *extra, PROBE],
-        cwd=PROJECT_DIR, env=env, capture_output=True, text=True,
+        cwd=PROJECT_DIR, env=env, capture_output=True, encoding="utf-8", errors="replace",
     )
     assert done.returncode == 0, done.stdout + done.stderr
     result = json.loads(out.read_text(encoding="utf-8"))

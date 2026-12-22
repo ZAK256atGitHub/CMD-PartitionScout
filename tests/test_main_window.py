@@ -1,4 +1,3 @@
-import fcntl
 import os
 import subprocess
 import sys
@@ -15,6 +14,7 @@ from cmd_partitionscout.disk_model import VirtualDisk
 from cmd_partitionscout.disk_view import DiskPlaceholderWidget
 from cmd_partitionscout.main_window import MainWindow
 from cmd_partitionscout.partition_layout import BLOCK_GAP
+from lock_helpers import is_locked, locked_by_other, needs_unreadable_files
 
 
 def test_main_window_is_empty_and_has_title_and_initial_size() -> None:
@@ -49,8 +49,9 @@ raise SystemExit(main())
         capture_output=True,
         check=False,
         env=os.environ.copy(),
-        text=True,
-        timeout=5,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
     )
 
     assert result.returncode == 0, result.stderr
@@ -150,8 +151,9 @@ raise SystemExit(main())
         capture_output=True,
         check=False,
         env=os.environ.copy(),
-        text=True,
-        timeout=5,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
     )
 
     assert result.returncode == 0, result.stderr
@@ -182,16 +184,6 @@ def test_opening_free_dhd_file_updates_title(monkeypatch, tmp_path) -> None:
     window.close()
 
 
-def _is_locked_by_other(path) -> bool:
-    with path.open("rb") as probe:
-        try:
-            fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-        fcntl.flock(probe.fileno(), fcntl.LOCK_UN)
-        return False
-
-
 def test_closing_window_releases_open_project_file(monkeypatch, tmp_path) -> None:
     _app = QApplication.instance() or QApplication([])
     project_file = tmp_path / "open-at-exit.dhd"
@@ -204,11 +196,11 @@ def test_closing_window_releases_open_project_file(monkeypatch, tmp_path) -> Non
         lambda *args, **kwargs: (str(project_file), "DHD-Projektdateien (*.dhd)"),
     )
     window.menuBar().actions()[0].menu().actions()[0].trigger()
-    assert _is_locked_by_other(project_file)
+    assert is_locked(project_file)
 
     window.close()
 
-    assert not _is_locked_by_other(project_file)
+    assert not is_locked(project_file)
     assert window.project_file_manager.current_file is None
 
 
@@ -225,12 +217,12 @@ def test_quit_releases_open_project_file(monkeypatch, tmp_path) -> None:
         lambda *args, **kwargs: (str(project_file), "DHD-Projektdateien (*.dhd)"),
     )
     window.menuBar().actions()[0].menu().actions()[0].trigger()
-    assert _is_locked_by_other(project_file)
+    assert is_locked(project_file)
 
     window.quit_action.trigger()
 
     assert not window.isVisible()
-    assert not _is_locked_by_other(project_file)
+    assert not is_locked(project_file)
     assert window.project_file_manager.current_file is None
 
 
@@ -321,15 +313,15 @@ def test_opening_second_file_replaces_first_file(monkeypatch, tmp_path) -> None:
     selected.append(file_a)
     open_action.trigger()
     assert window.windowTitle() == f"CMD PartitionScout - {file_a.resolve()}"
-    assert _is_locked_by_other(file_a)
+    assert is_locked(file_a)
 
     selected.append(file_b)
     open_action.trigger()
 
     assert window.windowTitle() == f"CMD PartitionScout - {file_b.resolve()}"
     assert window.project_file_manager.current_file == file_b.resolve()
-    assert not _is_locked_by_other(file_a)
-    assert _is_locked_by_other(file_b)
+    assert not is_locked(file_a)
+    assert is_locked(file_b)
     assert window.disk_view.disk_count == 1
     assert window.disk_view.disks[0].size_bytes == 2
 
@@ -358,19 +350,15 @@ def test_failed_replacement_keeps_first_file_open_and_locked(monkeypatch, tmp_pa
     selected.append(file_a)
     open_action.trigger()
 
-    external = file_b.open("rb")
-    fcntl.flock(external.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    try:
+    with locked_by_other(file_b):
         selected.append(file_b)
         open_action.trigger()
 
         assert len(warnings) == 1
         assert window.windowTitle() == f"CMD PartitionScout - {file_a.resolve()}"
         assert window.project_file_manager.current_file == file_a.resolve()
-        assert _is_locked_by_other(file_a)
+        assert is_locked(file_a)
         assert window.disk_view.disks[0].size_bytes == 1
-    finally:
-        external.close()
 
     window.menuBar().actions()[0].menu().actions()[1].trigger()
     window.close()
@@ -398,10 +386,6 @@ def test_already_locked_dhd_file_shows_error_without_changing_title(monkeypatch,
     project_file = tmp_path / "locked.dhd"
     project_file.write_bytes(b"")
     window = MainWindow()
-    external = project_file.open("rb")
-
-    fcntl.flock(external.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-
     monkeypatch.setattr(
         QFileDialog,
         "getOpenFileName",
@@ -415,13 +399,13 @@ def test_already_locked_dhd_file_shows_error_without_changing_title(monkeypatch,
     )
 
     window.show()
-    window.menuBar().actions()[0].menu().actions()[0].trigger()
+    with locked_by_other(project_file):
+        window.menuBar().actions()[0].menu().actions()[0].trigger()
 
     assert window.windowTitle() == "CMD PartitionScout"
     assert len(warnings) == 1
     assert window.project_file_manager.current_file is None
 
-    external.close()
     window.close()
 
 
@@ -1331,18 +1315,17 @@ def test_locked_lun_file_is_named_and_nothing_opens(monkeypatch, tmp_path) -> No
     window = MainWindow()
     window.show()
 
-    with lun_file.open("rb") as external:
-        fcntl.flock(external.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with locked_by_other(lun_file):
         _open_file_via_menu(window, monkeypatch, dhd)
 
     assert messages == ["Die Datei lock.s03 wird bereits von einem anderen Prozess gesperrt."]
     assert window.disk_view.disk_count == 0
     assert window.windowTitle() == "CMD PartitionScout"
-    assert not _is_locked_by_other(dhd)
+    assert not is_locked(dhd)
     window.close()
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root may read any file")
+@needs_unreadable_files
 def test_unreadable_lun_file_is_named_and_nothing_opens(monkeypatch, tmp_path) -> None:
     """Spec 012 FR-003: an unreadable LUN file is named and nothing stays locked."""
     dhd = build_dhd(tmp_path / "unreadable.dhd", 200, [system()])
@@ -1361,7 +1344,7 @@ def test_unreadable_lun_file_is_named_and_nothing_opens(monkeypatch, tmp_path) -
     assert messages == ["Die Datei unreadable.s03 kann nicht geöffnet werden."]
     assert window.disk_view.disk_count == 0
     assert window.windowTitle() == "CMD PartitionScout"
-    assert not _is_locked_by_other(dhd)
+    assert not is_locked(dhd)
     window.close()
 
 

@@ -93,13 +93,13 @@ Von den prüfbaren und nicht abgelösten Punkten (✅, ◐, ❌) sind 95 % volls
 | SC-005 | Fenster bleibt nach Klick sichtbar | ◐ | für Schließen geprüft; Beenden schließt seit Spec 018 das Fenster |
 | SC-006 | Titel, Größe, Schließen bleiben erhalten | ✅ | Tests aus Spec 001 laufen weiter |
 
-## 003 – Projektdatei öffnen und schließen (`mw`, `pf`, `tests/test_file_lock.py`)
+## 003 – Projektdatei öffnen und schließen (`mw`, `pf`, `tests/test_file_lock*.py`)
 
 | ID | Anforderung (kurz) | Status | Test / Anmerkung |
 |---|---|---|---|
 | FR-001 | Öffnen zeigt Dateiauswahl | ✅ | `test_open_dialog_offers_only_dhd_filter` |
 | FR-002 | nur `.dhd` auswählbar | ✅ | `test_open_dialog_offers_only_dhd_filter`, `pf::test_last_attempt_with_wrong_extension` |
-| FR-003 | Datei wird gesperrt | ✅ | `pf::test_free_dhd_file_can_be_opened_and_closed`, `test_file_lock.py::test_linux_lock_is_held_until_release` |
+| FR-003 | Datei wird gesperrt | ✅ | `pf::test_free_dhd_file_can_be_opened_and_closed`, `test_file_lock_linux.py::test_linux_lock_is_held_until_release`, `test_file_lock_windows.py::test_other_process_may_read_but_not_write_or_delete` |
 | FR-004 | Sperre hält, solange geöffnet | ✅ | `test_opening_free_dhd_file_updates_title`, `test_failed_replacement_keeps_first_file_open_and_locked` |
 | FR-005 | Titel zeigt vollständigen Pfad | ✅ | `test_opening_free_dhd_file_updates_title` |
 | FR-006 | höchstens eine Projektdatei | ✅ | `test_opening_second_file_replaces_first_file` |

@@ -40,7 +40,7 @@ def test_help_option_shows_the_help(capsys, argv) -> None:
 def test_module_can_be_started_with_python_m() -> None:
     """FR-002: call via ``python -m tools.vice_testdata``."""
     done = subprocess.run([sys.executable, "-m", "tools.vice_testdata", "--help"], cwd=REPO,
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, encoding="utf-8", errors="replace", timeout=60)
     assert done.returncode == 0, done.stderr
     assert "build" in done.stdout and "scrub" in done.stdout
 

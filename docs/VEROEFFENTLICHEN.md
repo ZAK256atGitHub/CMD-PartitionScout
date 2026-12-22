@@ -184,7 +184,7 @@ Die Anmeldung bei GitHub fragt `git` selbst ab (Token, Passwortspeicher oder SSH
 
 ### Nach dem Senden: Prüflauf auf GitHub (Spec 035)
 
-Jeder Push auf `master` startet auf GitHub den Workflow „Checks“ (`.github/workflows/check.yml`): frische Installation mit `requirements-lock.txt` und `python -m tools.check` unter Linux mit Python 3.14. Das Ergebnis steht auf der Seite „Actions“ des Repos; ohne Anmeldung lässt es sich auch abfragen:
+Jeder Push auf `master` startet auf GitHub den Workflow „Checks“ (`.github/workflows/check.yml`): frische Installation mit `requirements-lock.txt` und `python -m tools.check` unter Linux mit Python 3.14, dazu im Job `check_windows` nur die Tests unter Windows (Spec 040). Das Ergebnis steht auf der Seite „Actions“ des Repos; ohne Anmeldung lässt es sich auch abfragen:
 
 ```bash
 curl -s "https://api.github.com/repos/ZAK256atGitHub/CMD-PartitionScout/actions/runs?branch=master&per_page=1"

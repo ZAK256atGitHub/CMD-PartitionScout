@@ -386,7 +386,7 @@ def test_check_prerequisites_lists_every_missing_item(tmp_path: Path) -> None:
     assert all(problem.hint for problem in problems)
 
     for program in ("x64sc", "Xvfb"):
-        (tmp_path / program).write_text("#!/bin/sh\n")
+        (tmp_path / program).write_text("#!/bin/sh\n", encoding="utf-8")
         (tmp_path / program).chmod(0o755)
     for rom in ("C64/kernal-901227-03.bin", "C64/basic-901226-01.bin", "C64/chargen-901225-01.bin",
                 "DRIVES/bootromCMDHD-v2-80.bin", "DRIVES/dos1541ii-251968-03.bin"):

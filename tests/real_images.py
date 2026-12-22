@@ -9,7 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import lzma
+import sys
 from pathlib import Path
+from typing import BinaryIO
 
 REAL_DIR = Path(__file__).resolve().parent.parent / "test_data" / "real"
 MANIFEST = REAL_DIR / "manifest.json"
@@ -89,6 +91,7 @@ def _unpack_file(source: Path, target: Path, sha256: str, size: int, chunk_size:
     written = 0
     zero = bytes(_CHUNK)
     with source.open("rb") as reader, target.open("wb") as writer:
+        _allow_holes(writer)
         while not decompressor.eof:
             packed = reader.read(chunk_size) if decompressor.needs_input else b""
             if decompressor.needs_input and not packed:
@@ -102,6 +105,25 @@ def _unpack_file(source: Path, target: Path, sha256: str, size: int, chunk_size:
         f"{source.name}: SHA-256 {digest.hexdigest()} passt nicht zum Manifest ({sha256})"
     )
     assert written == size, f"{source.name}: Größe {written} statt {size}"
+
+
+def _allow_holes(handle: BinaryIO) -> None:
+    """Mark the file as sparse on Windows (NTFS); Linux leaves holes by itself.
+
+    Only saves space and time, so a file system that refuses it is no error.
+    """
+    if sys.platform == "win32":
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+
+        fsctl_set_sparse = 0x000900C4
+        device_io_control = ctypes.WinDLL("kernel32").DeviceIoControl
+        device_io_control.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                                      wintypes.LPVOID, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
+        returned = wintypes.DWORD()
+        device_io_control(msvcrt.get_osfhandle(handle.fileno()), fsctl_set_sparse, None, 0, None, 0,
+                          ctypes.byref(returned), None)
 
 
 def _write_sparse(handle, data: bytes, zero: bytes) -> None:
@@ -132,6 +154,7 @@ def copy_sparse(source: Path, target: Path) -> Path:
     zero = bytes(_CHUNK)
     size = 0
     with source.open("rb") as reader, target.open("wb") as writer:
+        _allow_holes(writer)
         while data := reader.read(_XZ_CHUNK):
             size += len(data)
             _write_sparse(writer, data, zero)

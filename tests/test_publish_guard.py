@@ -106,7 +106,7 @@ def test_hook_content_uses_forward_slashes_for_windows_paths() -> None:
 # --- real git push through the hook (T014) -------------------------------------
 
 def push(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "push", *args], cwd=repo, capture_output=True, text=True, check=False)
+    return subprocess.run(["git", "push", *args], cwd=repo, capture_output=True, encoding="utf-8", errors="replace", check=False)
 
 
 @pytest.fixture

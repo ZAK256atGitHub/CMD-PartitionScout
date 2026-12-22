@@ -81,7 +81,8 @@ def test_no_secrets_and_only_actions_from_github() -> None:
 
 
 def test_check_job_uses_the_commands_of_check_yml() -> None:
-    check = CHECK_WORKFLOW.read_text(encoding="utf-8")
+    # Only the Linux job; the Windows job gets its counterpart with Spec 040 T027.
+    check = CHECK_WORKFLOW.read_text(encoding="utf-8").split("\n  check_windows:\n", 1)[0]
     job = _jobs()["pruefen"]
     for command in _run_commands(check):
         if not command.startswith("|"):

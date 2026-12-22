@@ -325,7 +325,7 @@ def write_checksums(folder: Path) -> Path:
     lines = [f"{sha256_of(path)}  {path.name}\n" for path in sorted(folder.iterdir())
              if path.is_file() and path.name != CHECKSUM_FILE]
     target = folder / CHECKSUM_FILE
-    target.write_text("".join(lines), encoding="utf-8")
+    target.write_text("".join(lines), encoding="utf-8", newline="\n")   # sha256sum -c needs LF
     return target
 
 

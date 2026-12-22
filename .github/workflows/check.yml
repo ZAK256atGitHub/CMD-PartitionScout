@@ -1,5 +1,5 @@
 # Runs all checks of the project (ruff, mypy, pytest) on every push to master
-# and on manual start (Spec 035). Layout: specs/035-ci-pruefungen/contracts/workflow.md;
+# and on manual start (Spec 035), and the tests also on Windows (Spec 040). Layout: specs/035-ci-pruefungen/contracts/workflow.md;
 # tests/test_ci_workflow.py keeps the commands in step with the README.
 name: Checks
 
@@ -42,3 +42,27 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]" -c requirements-lock.txt
       - run: python -m tools.check
+
+  # Only the tests: ruff and mypy stay on Linux, where mypy knows fcntl (Spec 040 research R4).
+  check_windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      # Only the output is UTF-8. Python's UTF-8 mode stays off, so that a missing
+      # encoding when reading or writing files shows up here.
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          architecture: x64
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]" -c requirements-lock.txt
+      # -rs lists every skipped test with its reason (Spec 040 SC-005).
+      - run: python -m pytest -q -rs

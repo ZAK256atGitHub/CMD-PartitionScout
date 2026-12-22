@@ -47,7 +47,7 @@ def sample_repo(tmp_path: Path) -> Path:
 
 def test_read_source_lists_every_file_of_head_with_mode_blob_and_content(git_env, tmp_path) -> None:
     repo = sample_repo(tmp_path)
-    (repo / "ignored.txt").write_text("ignored\n")
+    (repo / "ignored.txt").write_text("ignored\n", encoding="utf-8")
     (repo / "untracked-but-ignored").mkdir()
     files = {f.path: f for f in source.read_source(repo)}
     assert "ignored.txt" not in files
@@ -76,12 +76,12 @@ def test_branch_head_and_dirty_paths(git_env, tmp_path) -> None:
     assert source.current_branch(repo) == "master"
     assert source.head_commit(repo) == git(repo, "rev-parse", "HEAD").strip()
     assert source.dirty_paths(repo) == []
-    (repo / "x.log").write_text("ignored\n")
+    (repo / "x.log").write_text("ignored\n", encoding="utf-8")
     assert source.dirty_paths(repo) == []
-    (repo / "a.txt").write_text("changed\n")
-    (repo / "b.txt").write_text("staged\n")
+    (repo / "a.txt").write_text("changed\n", encoding="utf-8")
+    (repo / "b.txt").write_text("staged\n", encoding="utf-8")
     git(repo, "add", "b.txt")
-    (repo / "new file.txt").write_text("new\n")
+    (repo / "new file.txt").write_text("new\n", encoding="utf-8")
     assert sorted(source.dirty_paths(repo)) == ["a.txt", "b.txt", "new file.txt"]
     git(repo, "checkout", "--quiet", "--detach")
     assert source.current_branch(repo) is None
@@ -89,7 +89,7 @@ def test_branch_head_and_dirty_paths(git_env, tmp_path) -> None:
 
 def test_reading_leaves_the_project_unchanged(git_env, tmp_path) -> None:
     repo = sample_repo(tmp_path)
-    (repo / "README.md").write_text("changed\n")
+    (repo / "README.md").write_text("changed\n", encoding="utf-8")
     before = snapshot_repo(repo)
     time.sleep(0.01)
     source.read_source(repo)
@@ -144,7 +144,8 @@ def test_build_repo_keeps_paths_modes_and_blobs(git_env, tmp_path) -> None:
     if not NO_SYMLINKS:
         assert ("link-to-readme", "120000", git(repo, "rev-parse", "HEAD:link-to-readme").strip()) in entries
         assert os.readlink(target / "link-to-readme") == "README.md"
-    assert (target / "tools/run.sh").stat().st_mode & stat.S_IXUSR
+    if os.name != "nt":   # Windows has no executable bit; the mode in git is checked above
+        assert (target / "tools/run.sh").stat().st_mode & stat.S_IXUSR
     assert (target / "docs/mit leerzeichen und ümlaut.md").read_bytes() == "Grüße\n".encode()
 
 
@@ -163,8 +164,8 @@ def test_build_repo_sets_config_only_in_the_target(git_env, tmp_path) -> None:
     assert git(target, "config", "--local", "user.name").strip() == TEST_NAME
     assert git(target, "config", "--local", "user.email").strip() == TEST_EMAIL
     assert git(target, "config", "--local", "core.autocrlf").strip() == "false"
-    assert TEST_EMAIL not in (repo / ".git" / "config").read_text()
-    assert TEST_EMAIL not in git_env.read_text()
+    assert TEST_EMAIL not in (repo / ".git" / "config").read_text(encoding="utf-8")
+    assert TEST_EMAIL not in git_env.read_text(encoding="utf-8")
 
 
 def test_build_repo_leaves_a_clean_worktree_and_the_project_unchanged(git_env, tmp_path) -> None:
@@ -250,10 +251,10 @@ def test_check_target_rejects_unsuitable_folders(git_env, tmp_path, case) -> Non
     elif case == "not-empty":
         target = tmp_path / "full"
         target.mkdir()
-        (target / "x").write_text("x")
+        (target / "x").write_text("x", encoding="utf-8")
     else:
         target = tmp_path / "file"
-        target.write_text("x")
+        target.write_text("x", encoding="utf-8")
     with pytest.raises(UsageError, match="Zielordner"):
         build.check_target(target, repo)
 
