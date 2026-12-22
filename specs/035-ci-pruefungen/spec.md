@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "CI-Workflow auf GitHub Actions, der bei Push auf master und manuell (workflow_dispatch) `python -m tools.check` unter Linux mit Python 3.14 ausführt; Installation mit `pip install -e ".[dev]" -c requirements-lock.txt`; Qt ohne Bildschirm (QT_QPA_PLATFORM=offscreen); Windows/macOS und weitere Python-Versionen ausdrücklich außerhalb des Umfangs (Entscheidung des Entwicklers vom 21.12.2026). Kein Feature-Branch (Feature Branch: nicht erstellt), Arbeit auf develop. Analyse-Log ist nicht betroffen. Ordnername specs/035-ci-pruefungen."
 

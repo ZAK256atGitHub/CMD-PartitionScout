@@ -73,8 +73,8 @@ Keine; die Lock-Datei und `tools/check.py` bleiben unverändert (plan.md Summary
 
 - [X] T009 `python -m tools.check` grün (ruff, mypy, pytest)
 - [X] T010 `python -m tools.publish check` ohne Funde nach dem Commit (prüft HEAD, nicht den Arbeitsbaum; FR-011, research R7)
-- [ ] T011 Status in `specs/035-ci-pruefungen/spec.md` auf „Implemented“ setzen, sobald der erste Lauf auf GitHub grün ist; bis dahin „Draft“ belassen
-- [ ] T012 Nach Freigabe: Commit auf `develop`; Senden macht der Entwickler (`an_GitHub_senden`); danach Lauf per API prüfen (quickstart.md „Auf GitHub“ 2–4) und bei Rot nachbessern
+- [X] T011 Status in `specs/035-ci-pruefungen/spec.md` auf „Implemented“ setzen, sobald der erste Lauf auf GitHub grün ist; bis dahin „Draft“ belassen
+- [X] T012 Nach Freigabe: Commit auf `develop`; Senden macht der Entwickler (`an_GitHub_senden`); danach Lauf per API prüfen (quickstart.md „Auf GitHub“ 2–4) und bei Rot nachbessern
 
 ---
 

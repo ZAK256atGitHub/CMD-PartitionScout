@@ -39,8 +39,8 @@ cmd-partitionscout = "cmd_partitionscout.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-# Spec 032: license texts shown in the "Über" dialog.
-cmd_partitionscout = ["licenses/*.txt"]
+# Spec 032: license texts shown in the "Über" dialog; Spec 036: app icon.
+cmd_partitionscout = ["licenses/*.txt", "icons/*.svg", "icons/*.png"]
 
 [tool.ruff]
 target-version = "py310"
@@ -67,7 +67,7 @@ max-complexity = 15
 # The app runs from Python 3.10 on; the test data generator and the publishing
 # tool (Spec 033) need 3.11 (tomllib).
 python_version = "3.10"
-files = ["src/cmd_partitionscout", "tools/vice_testdata", "tools/publish", "tools/check.py", "tools/mutation.py"]
+files = ["src/cmd_partitionscout", "tools/vice_testdata", "tools/publish", "tools/check.py", "tools/mutation.py", "tools/app_icon.py", "tools/banner.py", "tools/banner_font.py"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]

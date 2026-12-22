@@ -1,3 +1,5 @@
+![CMD PartitionScout – Brings light into the dark.](docs/images/banner-en.png)
+
 # CMD PartitionScout
 
 **English** | [Deutsch](README.de.md)
@@ -82,3 +84,5 @@ Please report bugs and wishes as an issue. Pull requests are not accepted. If po
 ## License
 
 MIT license, see [LICENSE](LICENSE). Excepted are the remains of HD-DOS in the test images, whose rights belong to CMD (see LICENSE).
+
+The app icon (`src/cmd_partitionscout/icons/`), the banners and the social preview (`docs/images/banner-*.png`, `docs/images/social-preview.png`) were designed with Claude, an AI by Anthropic, and are MIT licensed like the rest of the project.

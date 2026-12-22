@@ -137,3 +137,39 @@ def test_dialog_is_not_larger_than_the_screen() -> None:
     available = dialog.screen().availableGeometry()
     assert dialog.width() <= available.width()
     assert dialog.height() <= available.height()
+
+
+# --- Spec 036: app icon in the "Über" tab ----------------------------------
+
+
+def test_about_tab_shows_the_app_icon_left_of_the_name() -> None:
+    dialog = _dialog()
+    dialog.show()
+    QApplication.processEvents()
+    pixmap = dialog.icon_label.pixmap()
+    assert dialog.icon_label.isVisible()
+    assert not pixmap.isNull()
+    assert pixmap.deviceIndependentSize().toSize().width() == 64
+    assert pixmap.deviceIndependentSize().toSize().height() == 64
+    icon_box = dialog.icon_label.geometry()
+    name_box = dialog.name_label.geometry()
+    assert icon_box.right() < name_box.left()
+    assert icon_box.top() < name_box.center().y() < icon_box.bottom()
+    dialog.close()
+
+
+def test_icon_is_hidden_without_icon_files(monkeypatch, tmp_path) -> None:
+    from cmd_partitionscout import app_icon
+
+    monkeypatch.setattr(app_icon, "icon_dir", lambda: tmp_path)
+    dialog = _dialog()
+    dialog.show()
+    QApplication.processEvents()
+    assert not dialog.icon_label.isVisible()
+    dialog.close()
+
+
+def test_copied_text_is_unchanged_by_the_icon() -> None:
+    dialog = _dialog()
+    dialog.copy_details()
+    assert QGuiApplication.clipboard().text() == copy_text(dialog.info)

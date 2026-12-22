@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>CMD PartitionScout</title>
+  <!-- App icon (Spec 036), used from 32 px: a flashlight lights the partitions of a disc.
+       Drawn as code by Claude (AI by Anthropic); only Colodore colours.
+       16-24 px use the pixel versions app-icon-<n>.svg next to it.
+       The PNG files are generated: python -m tools.app_icon -->
+<defs><pattern id="dither" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#EDF171"/><rect x="8" y="8" width="8" height="8" fill="#EDF171"/></pattern></defs>
+<path d="M142.8 69.3 L253.3 114.7 A196 196 0 0 0 114.7 253.3 L69.3 142.8 Z" fill="url(#dither)"/>
+<path d="M124.5 87.7 L200.1 137.8 A196 196 0 0 0 137.8 200.1 L87.7 124.5 Z" fill="#EDF171"/>
+<circle cx="304" cy="304" r="196" fill="#7B7B7B"/>
+<circle cx="304" cy="304" r="184" fill="#2E2C9B"/>
+<path d="M207.4 278.1 A100 100 0 0 1 222.1 246.6 L258.1 271.9 A56 56 0 0 0 249.9 289.5 Z" fill="#EDF171"/>
+<path d="M222.1 246.6 A100 100 0 0 1 246.6 222.1 L271.9 258.1 A56 56 0 0 0 258.1 271.9 Z" fill="#EDF171"/>
+<path d="M246.6 222.1 A100 100 0 0 1 278.1 207.4 L289.5 249.9 A56 56 0 0 0 271.9 258.1 Z" fill="#EDF171"/>
+<path d="M166.8 267.2 A142 142 0 0 1 187.7 222.6 L222.1 246.6 A100 100 0 0 0 207.4 278.1 Z" fill="#EDF171"/>
+<path d="M187.7 222.6 A142 142 0 0 1 222.6 187.7 L246.6 222.1 A100 100 0 0 0 222.1 246.6 Z" fill="#553800"/>
+<path d="M222.6 187.7 A142 142 0 0 1 267.2 166.8 L278.1 207.4 A100 100 0 0 0 246.6 222.1 Z" fill="#EDF171"/>
+<path d="M126.3 256.4 A184 184 0 0 1 153.3 198.5 L187.7 222.6 A142 142 0 0 0 166.8 267.2 Z" fill="#EDF171"/>
+<path d="M153.3 198.5 A184 184 0 0 1 198.5 153.3 L222.6 187.7 A142 142 0 0 0 187.7 222.6 Z" fill="#EDF171"/>
+<path d="M198.5 153.3 A184 184 0 0 1 256.4 126.3 L267.2 166.8 A142 142 0 0 0 222.6 187.7 Z" fill="#553800"/>
+<circle cx="304" cy="304" r="100" fill="none" stroke="#4A4A4A" stroke-width="5"/>
+<circle cx="304" cy="304" r="142" fill="none" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="358.1" y1="318.5" x2="481.7" y2="351.6" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="349.9" y1="336.1" x2="454.7" y2="409.5" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="336.1" y1="349.9" x2="409.5" y2="454.7" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="318.5" y1="358.1" x2="351.6" y2="481.7" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="299.1" y1="359.8" x2="288.0" y2="487.3" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="280.3" y1="354.8" x2="226.2" y2="470.8" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="264.4" y1="343.6" x2="173.9" y2="434.1" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="253.2" y1="327.7" x2="137.2" y2="381.8" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="248.2" y1="308.9" x2="120.7" y2="320.0" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="249.9" y1="289.5" x2="126.3" y2="256.4" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="258.1" y1="271.9" x2="153.3" y2="198.5" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="271.9" y1="258.1" x2="198.5" y2="153.3" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="289.5" y1="249.9" x2="256.4" y2="126.3" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="308.9" y1="248.2" x2="320.0" y2="120.7" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="327.7" y1="253.2" x2="381.8" y2="137.2" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="343.6" y1="264.4" x2="434.1" y2="173.9" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="354.8" y1="280.3" x2="470.8" y2="226.2" stroke="#4A4A4A" stroke-width="5"/>
+<line x1="359.8" y1="299.1" x2="487.3" y2="288.0" stroke="#4A4A4A" stroke-width="5"/>
+<circle cx="304" cy="304" r="56" fill="#B2B2B2"/>
+<circle cx="304" cy="304" r="20" fill="#2E2C9B"/>
+<g transform="rotate(45)">
+<rect x="-40" y="-36" width="152" height="72" rx="14" fill="#7B7B7B"/>
+<rect x="10" y="-12" width="52" height="24" rx="8" fill="#4A4A4A"/>
+<path d="M104 -38 L150 -54 L150 54 L104 38 Z" fill="#B2B2B2"/>
+<ellipse cx="150" cy="0" rx="12" ry="50" fill="#FFFFFF"/>
+</g>
+</svg>

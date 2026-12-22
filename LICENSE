@@ -37,3 +37,9 @@ nicht für den folgenden Inhalt, dessen Rechte bei Dritten liegen:
 Das Programm VICE wird vom Testdaten-Generator nur als eigenes Programm
 gestartet und ist nicht Teil dieses Projekts. ROMs und die HD-System-Disk
 gehören nicht zum Projekt und werden nicht mitgeliefert.
+
+Das App-Symbol (src/cmd_partitionscout/icons/, SVG-Dateien und daraus
+erzeugte PNG) sowie die Banner und das Vorschaubild (docs/images/banner-*.png,
+docs/images/social-preview.png) wurden mit Claude, einer KI von Anthropic,
+gestaltet. Sie gehören zu den eigenen Inhalten des Projekts und stehen wie
+diese unter der MIT-Lizenz.

@@ -8,7 +8,7 @@ nothing in the main window.
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
 from PySide6.QtWidgets import (
     QDialog,
@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from cmd_partitionscout import app_icon
 from cmd_partitionscout.about_info import (
     APPLICATION_NAME,
     copy_text,
@@ -42,6 +43,7 @@ LICENSE_SENTENCE = (
     "Veröffentlicht unter der MIT-Lizenz. Lizenzen der mitgelieferten Software: Reiter „Lizenzen“."
 )
 START_SIZE = (760, 520)
+ICON_SIZE = 64  # Spec 036: app icon left of the name
 
 
 class AboutDialog(QDialog):
@@ -73,6 +75,12 @@ class AboutDialog(QDialog):
         font.setPointSizeF(font.pointSizeF() * 1.6)
         font.setBold(True)
         self.name_label.setFont(font)
+        self.icon_label = QLabel()
+        icon = app_icon.app_icon()
+        if icon.isNull():
+            self.icon_label.hide()
+        else:
+            self.icon_label.setPixmap(icon.pixmap(QSize(ICON_SIZE, ICON_SIZE), self.devicePixelRatioF()))
         self.version_label = QLabel(f"Version {self.info.application_version}")
         self.description_label = QLabel(DESCRIPTION)
         self.description_label.setWordWrap(True)
@@ -83,12 +91,19 @@ class AboutDialog(QDialog):
         self.copy_button = QPushButton("Kopieren")
         self.copy_button.clicked.connect(self.copy_details)
 
+        name_row = QHBoxLayout()
+        name_row.addWidget(self.icon_label)
+        name_row.addSpacing(12)
+        name_row.addWidget(self.name_label)
+        name_row.addStretch(1)
+
         copy_row = QHBoxLayout()
         copy_row.addWidget(self.copy_button)
         copy_row.addStretch(1)
 
         layout = QVBoxLayout(tab)
-        for label in (self.name_label, self.version_label, self.description_label,
+        layout.addLayout(name_row)
+        for label in (self.version_label, self.description_label,
                       self.copyright_label, self.license_label):
             layout.addWidget(label)
         layout.addSpacing(12)
