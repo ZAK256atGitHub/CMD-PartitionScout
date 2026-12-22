@@ -133,6 +133,20 @@ def mask(kind: str, value: str, term_index: int = 0) -> str:
 
 # --- generic allow list (research R5, R6) -----------------------------------
 
+# License texts of third-party software shipped in the release packages (Spec 038):
+# the names and addresses of their authors belong to the copyright notices and are
+# public. A login name can match an author's first name by chance, so e-mail and
+# user-name findings are allowed there; home paths, keys and search terms are not.
+THIRD_PARTY_LICENSE_TEXTS = "packaging/licenses/"
+
+
+THIRD_PARTY_LICENSE_KINDS = (EMAIL, USER_NAME)
+
+
+def is_third_party_license_text(path: str) -> bool:
+    return path.startswith(THIRD_PARTY_LICENSE_TEXTS) and path.endswith(".txt")
+
+
 # Empty since 20.12.2026: the only entry (the VICE author's address in
 # docs/VICE_HAENGER_CMD_HD.md) was removed together with the address.
 ALLOW: tuple[AllowEntry, ...] = ()

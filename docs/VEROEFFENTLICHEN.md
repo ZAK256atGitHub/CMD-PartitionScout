@@ -11,6 +11,7 @@ Das Werkzeug `python -m tools.publish` hat diese Befehle:
 | `check` | prüft den Stand von `HEAD` auf private Daten, legt nichts an |
 | `build ZIELORDNER` | erstes Veröffentlichen: neues Repo mit einem Commit, **pusht nie** (Spec 033) |
 | `an_GitHub_senden NACHRICHT` | spätere Stände: `develop` als einen Commit auf `master`, sendet nur `master` (Spec 034) |
+| `release_erstellen` | setzt den Versions-Tag auf den gesendeten `master` und sendet nur ihn; GitHub baut daraus das Release (Spec 038) |
 | `schutz_einrichten` | richtet den Pre-Push-Schutz im Klon ein (Spec 034) |
 
 Voraussetzungen sind Python 3.11 oder neuer (wegen `tomllib`) und `git` im Suchpfad. Weitere Pakete braucht das Werkzeug nicht.
@@ -80,7 +81,7 @@ Das neue Repo enthält:
 - einen Commit ohne Vorgänger auf `master`, Nachricht „Initial public release“ (änderbar mit `--message`)
 - alle eingecheckten Dateien außer der Ausnahmeliste in `tools/publish/rules.py` (`EXCLUSIONS`, heute nur `.claude/skills/projekt-sicherung/`)
 - Autor und Committer gleich der Identität, Zeit in **UTC** (`+0000`), damit die Zeitzone nichts über den Wohnort verrät
-- keine Tags, kein Remote
+- keine Tags (die setzt später nur `release_erstellen`, Spec 038), kein Remote
 
 Nach dem Commit vergleicht das Werkzeug Pfade, Modi und Blob-Hashes mit dem Ausgangscommit. Gleiche Hashes heißen byte-gleiche Dateien. Bei einem Fehler oder Strg+C räumt es den Zielordner wieder weg.
 
@@ -174,7 +175,7 @@ Dann:
 - **Prüfung** wie bei `check` auf dem Stand von `develop` (ohne die Ausnahmeliste). Bei einem Fund wird nichts angelegt.
 - **Ein Commit auf `master`:** Dateistand von `develop` ohne Ausnahmen, nur die übergebene Nachricht, Autor und Committer gleich der Identität, Zeit in UTC. Gebaut ohne Checkout; der Arbeitsbaum bleibt unberührt.
 - **Rückfrage** „Senden? [j/N]“ mit Zusammenfassung (neue, geänderte, gelöschte Dateien). Nur `j` oder `ja` sendet; sonst wird der Commit zurückgenommen. `--yes` überspringt die Frage.
-- **Senden** nur von `master`, ohne Force, ohne Tags. Scheitert es (kein Netz, Anmeldung, GitHub hat einen neueren `master`), wird der Commit zurückgenommen.
+- **Senden** nur von `master`, ohne Force, ohne Tags (die setzt nur `release_erstellen`). Scheitert es (kein Netz, Anmeldung, GitHub hat einen neueren `master`), wird der Commit zurückgenommen.
 - **Rück-Merge:** `master` wird in `develop` übernommen, damit der nächste Aufruf ohne Konflikt läuft.
 
 Exit-Codes: `0` gesendet, nichts Neues oder Rückfrage verneint, `1` Funde, `2` Voraussetzung fehlt, `3` Senden gescheitert (Commit zurückgenommen), `4` gesendet, aber Rück-Merge gescheitert (`git merge master` von Hand), `130` abgebrochen.
@@ -200,8 +201,61 @@ Erwartet: `head_sha` gleich dem neuen `master`-Commit, `status` `completed`, `co
 `schutz_einrichten` (oder der erste Aufruf von `an_GitHub_senden`) legt `.git/hooks/pre-push` an. Er gilt für **jeden** Push aus dem Klon, auch für ein von Hand eingegebenes `git push`:
 
 - durch geht nur ein Fast-Forward von `master` auf `master`, nach einer Prüfung auf private Daten des gesendeten Commits;
-- abgelehnt werden andere Branches (auch `develop`), Tags, `--all`, Löschen und Force-Push;
+- durch geht außerdem ein **neuer** Versions-Tag der Form `vX.Y.Z` (Spec 038), wenn er auf einen Commit zeigt, der schon auf `master` von GitHub liegt; auch dieser Commit wird auf private Daten geprüft. Gedacht ist das für `release_erstellen`;
+- abgelehnt werden andere Branches (auch `develop`), andere Tags, das Ändern oder Löschen eines vorhandenen Tags, `--all`, Löschen und Force-Push;
 - kann der Schutz nicht laufen (z. B. `.venv` gelöscht), wird der Push abgelehnt;
 - er verwendet das Werkzeug aus dem **Arbeitsbaum** des Klons. Ist ein Stand ohne Spec 034 ausgecheckt (z. B. `master` vor dem ersten Senden), lehnt er deshalb jeden Push ab. Gesendet wird immer von `develop` aus.
 
 **Nie `git push --no-verify` benutzen**: Das schaltet den Schutz ab, und Git kann das nicht verhindern.
+
+## Release erstellen: `release_erstellen` (Spec 038)
+
+Ein Release ist ein gesendeter Stand von `master` mit einem Versions-Tag `vX.Y.Z`. Den Tag setzt **nur** dieser Befehl, und nur auf ausdrücklichen Wunsch; Tags von Hand gibt es nicht. Aus dem Tag baut der Workflow „Release“ (`.github/workflows/release.yml`) das AppImage für Linux und legt das Release auf GitHub an. Windows und macOS folgen später.
+
+### Ablauf
+
+1. **Version anheben** in `pyproject.toml` (`version = "X.Y.Z"`) auf `develop`, committen.
+2. **Senden** wie gewohnt mit `an_GitHub_senden` und warten, bis der Prüflauf „Checks“ grün ist.
+3. **Probebau (empfohlen):** Actions → „Release“ → „Run workflow“, Feld „tag“ leer lassen. Der Lauf prüft und baut den aktuellen `master` und legt das AppImage nur als Artefakt des Laufs ab (Dateiname mit `-probe`), ohne Tag und ohne Release.
+4. **Release erstellen:**
+
+   ```bash
+   .venv/bin/python -m tools.publish release_erstellen [--yes]
+   ```
+
+5. **Lauf verfolgen:** Die Ausgabe nennt die Seite „Actions“ und die künftige Adresse des Releases.
+
+### Was der Befehl prüft und tut
+
+Er bricht beim ersten Problem ab, ohne etwas anzulegen:
+
+1. `origin` zeigt auf das öffentliche Repo; `master` von GitHub wird geholt (ohne Tags).
+2. Der lokale `master` ist gleich dem `master` auf GitHub, also gesendet.
+3. Die Version steht gültig in `pyproject.toml` **auf `master`** (nicht im Arbeitsbaum).
+4. Den Tag `v<Version>` gibt es weder lokal noch auf GitHub. Ein Tag wird nie geändert; für einen neuen Stand gibt es eine neue Version.
+5. Eine gültige No-Reply-Identität steht in der Einstellungsdatei (wie bei `build`). Sie wird als Urheber des Tags eingetragen, damit die Adresse aus der eigenen Git-Konfiguration nicht im öffentlichen Tag steht.
+
+Dann zeigt er Version, Tag, Commit und Urheber und fragt „Release vX.Y.Z erstellen? [j/N]“ (`--yes` überspringt die Frage). Nur bei `j` oder `ja` legt er einen kommentierten Tag an und sendet **nur diesen Tag**; der Pre-Push-Schutz prüft ihn wie oben beschrieben. Scheitert das Senden oder wird mit Strg+C abgebrochen, entfernt er den lokalen Tag wieder.
+
+Exit-Codes: `0` gesendet oder Rückfrage verneint, `2` Voraussetzung fehlt, `3` Senden gescheitert (lokaler Tag entfernt), `130` abgebrochen.
+
+### Was der Workflow tut
+
+1. **Prüfen** (Ubuntu 24.04): Tag und Version in `pyproject.toml` passen zusammen (`python -m tools.release version_pruefen`), dann `python -m tools.check` wie beim Prüflauf.
+2. **Bauen** (Ubuntu 22.04, damit das Paket auch auf älteren Distributionen läuft): Python 3.14, Qt-Pakete aus `requirements-lock.txt`, PyInstaller und `appimagetool` in festen Versionen mit Prüfsummen (`python -m tools.release bauen --installieren`). Danach `bestand_pruefen` (jede mitgelieferte Bibliothek muss in `packaging/licenses/inventory.json` stehen, die Anbindungen für X11 und Wayland müssen dabei sein) und ein Starttest des AppImage ohne Bildschirm (`CMD_PS_SELBSTTEST=1`).
+3. **Veröffentlichen** (nur mit Tag): Release erst als Entwurf mit AppImage und `SHA256SUMS`, dann veröffentlicht. Scheitert ein Schritt vorher, entsteht kein Release; ein schon veröffentlichtes Release wird nie überschrieben.
+
+Wiederholen ohne neuen Tag: Actions → „Release“ → „Run workflow“ mit dem vorhandenen Tag im Feld „tag“, z. B. wenn GitHub selbst gestört war.
+
+### Wenn der Lauf rot ist
+
+Den Fehler auf `develop` beheben, die **PATCH-Version erhöhen** (z. B. 0.1.0 → 0.1.1), senden und `release_erstellen` erneut aufrufen. Der rote Tag bleibt stehen; er hat kein Release.
+
+### Lokal bauen
+
+```bash
+python -m tools.release bauen --installieren   # in einer eigenen venv, nicht in .venv
+python -m tools.release bestand_pruefen dist/pyinstaller/cmd-partitionscout
+```
+
+`bauen` ohne `--installieren` prüft die Umgebung nur und nennt Abweichungen. AppImage und `SHA256SUMS` liegen danach in `dist/release/`. Der Lizenztext der Qt-Drittbestandteile (`packaging/licenses/qt-third-party.txt`) wird mit `python -m tools.release qt_hinweise QTQUELLEN` aus den Qt-Quellen erzeugt, wenn sich die Qt-Version ändert.

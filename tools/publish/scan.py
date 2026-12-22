@@ -170,6 +170,9 @@ def scan(files: Sequence[SourceFile], users: Sequence[str], terms: Sequence[str]
     used: set[AllowEntry] = set()
     allowed = 0
     for finding in raw:
+        if finding.kind in rules.THIRD_PARTY_LICENSE_KINDS and rules.is_third_party_license_text(finding.path):
+            allowed += 1
+            continue
         entry = None
         if finding.kind != rules.NOT_CHECKABLE:
             entry = next((e for e in allow if e.applies_to(finding.value, finding.path)), None)

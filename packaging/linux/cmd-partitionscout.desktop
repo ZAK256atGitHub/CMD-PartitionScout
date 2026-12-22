@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CMD PartitionScout
+Comment=Zeigt den Inhalt von CMD-HD-Abbildern (nur lesen)
+Comment[en]=Shows the contents of CMD HD images (read only)
+Exec=cmd-partitionscout
+Icon=cmd-partitionscout
+Terminal=false
+Categories=Utility;System;

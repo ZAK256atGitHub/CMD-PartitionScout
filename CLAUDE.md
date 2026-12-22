@@ -3,7 +3,8 @@
 ## Git
 
 - Arbeitsweise seit dem 21.12.2026 (Spec 034, `docs/VEROEFFENTLICHEN.md`): Gearbeitet wird im **Klon des öffentlichen Repos** auf dem lokalen Branch `develop`, ohne Feature-Branches (Spec-Feld „Feature Branch: nicht erstellt“). Nur `master` ist öffentlich.
-- **`develop` wird nie gepusht.** Nach GitHub gelangt ein Stand ausschließlich mit `python -m tools.publish an_GitHub_senden "Nachricht"` (englisch) und nur auf ausdrücklichen Wunsch des Entwicklers. Kein `git push` von Hand, nie `--no-verify`, nie Force-Push, keine Pull Requests, keine Tags.
+- **`develop` wird nie gepusht.** Nach GitHub gelangt ein Stand ausschließlich mit `python -m tools.publish an_GitHub_senden "Nachricht"` (englisch) und nur auf ausdrücklichen Wunsch des Entwicklers. Kein `git push` von Hand, nie `--no-verify`, nie Force-Push, keine Pull Requests.
+- **Tags** (Spec 038) nur mit `python -m tools.publish release_erstellen` und nur auf ausdrücklichen Wunsch des Entwicklers; keine Tags von Hand, vorhandene Tags nie ändern oder löschen. Der Befehl setzt den Versions-Tag `vX.Y.Z` aus `pyproject.toml` auf den gesendeten `master`; der Workflow `release.yml` baut daraus das Release (Ablauf in `docs/VEROEFFENTLICHEN.md`).
 - Commits nur auf `develop` und nur auf ausdrücklichen Wunsch; `master` verändert nur `an_GitHub_senden`.
 - Das bisherige Repo mit der vollen Historie (Ordner `~/Projekte/CMD-PartitionScout-Archiv`, bis 21.12.2026 `CMD PartitionScout`, ohne `origin`) ist Archiv: dort nicht mehr arbeiten, **niemals pushen** und kein Remote eintragen.
 

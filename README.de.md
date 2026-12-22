@@ -34,7 +34,27 @@ Eine DHD-Datei ist eine blockgenaue Kopie einer ganzen CMD HD. Bei mehreren SCSI
 
 ## Installation und Start
 
-Fertige Pakete gibt es noch nicht. Bis es Releases für Linux, Windows und macOS gibt, läuft die Anwendung aus dem Quelltext. Sie braucht Python 3.10 oder neuer und installiert PySide6 (Qt 6).
+### Linux: AppImage
+
+Für Linux gibt es ein fertiges Paket auf der [Release-Seite](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest): eine Datei, die Python und Qt mitbringt, ohne Installation.
+
+```bash
+chmod +x CMD-PartitionScout-*-x86_64.AppImage
+./CMD-PartitionScout-*-x86_64.AppImage
+```
+
+- Voraussetzung: Linux x86_64 mit glibc 2.35 oder neuer (Ubuntu 22.04, Debian 12, Fedora 36 und neuer) und eine grafische Sitzung (X11 oder Wayland).
+- Den Download mit `sha256sum -c SHA256SUMS` prüfen (die Datei `SHA256SUMS` liegt ebenfalls auf der Release-Seite).
+- Ohne FUSE (Meldung „Cannot mount AppImage“) startet es mit `./CMD-PartitionScout-*-x86_64.AppImage --appimage-extract-and-run`.
+- Für einen Menüeintrag mit Symbol eignet sich ein Werkzeug wie [Gear Lever](https://github.com/mijorus/gearlever) oder AppImageLauncher.
+- Die Qt-Bibliotheken liegen im Paket als einzelne Dateien (LGPL): `--appimage-extract` entpackt es nach `squashfs-root/`, dort lassen sie sich austauschen; `squashfs-root/AppRun` startet das Ergebnis.
+- „Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ nennt jeden mitgelieferten Bestandteil mit seiner Lizenz.
+
+Pakete für Windows und macOS gibt es noch nicht.
+
+### Aus dem Quelltext
+
+Auf jedem System läuft die Anwendung auch aus dem Quelltext. Sie braucht Python 3.10 oder neuer und installiert PySide6 (Qt 6).
 
 ```bash
 git clone https://github.com/ZAK256atGitHub/CMD-PartitionScout.git

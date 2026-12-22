@@ -1,0 +1,229 @@
+{
+  "qt_version_of_third_party_text": "6.12.1",
+  "components": [
+    {
+      "name": "Qt for Python (fester Eintrag)",
+      "version": "{qt}",
+      "license_name": "GNU LGPL v3",
+      "source_url": "https://www.qt.io/qt-for-python",
+      "text_file": "",
+      "files": [
+        "_internal/PySide6/*.so",
+        "_internal/PySide6/*.so.*",
+        "_internal/shiboken6/*.so",
+        "_internal/shiboken6/*.so.*"
+      ],
+      "shown": false
+    },
+    {
+      "name": "Qt (fester Eintrag)",
+      "version": "{qt}",
+      "license_name": "GNU LGPL v3",
+      "source_url": "https://www.qt.io",
+      "text_file": "",
+      "files": [
+        "_internal/PySide6/Qt/lib/libQt6*.so*",
+        "_internal/PySide6/Qt/plugins/**/*.so"
+      ],
+      "shown": false
+    },
+    {
+      "name": "Drittbestandteile von Qt",
+      "version": "{qt}",
+      "license_name": "verschiedene (siehe Text)",
+      "source_url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+      "text_file": "qt-third-party.txt",
+      "files": [],
+      "shown": true
+    },
+    {
+      "name": "ICU",
+      "version": "73",
+      "license_name": "Unicode License V3",
+      "source_url": "https://icu.unicode.org",
+      "text_file": "icu.txt",
+      "files": [
+        "_internal/PySide6/Qt/lib/libicu*.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "Python",
+      "version": "{python}",
+      "license_name": "PSF-Lizenz 2.0",
+      "source_url": "https://www.python.org",
+      "text_file": "python.txt",
+      "files": [
+        "_internal/libpython3*.so*",
+        "_internal/python3*/lib-dynload/*.so"
+      ],
+      "shown": true
+    },
+    {
+      "name": "PyInstaller (Startprogramm)",
+      "version": "6.22.3",
+      "license_name": "GNU GPL v2 oder neuer mit Ausnahme für das Startprogramm",
+      "source_url": "https://pyinstaller.org",
+      "text_file": "pyinstaller.txt",
+      "files": [
+        "cmd-partitionscout"
+      ],
+      "shown": true
+    },
+    {
+      "name": "OpenSSL",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "Apache License 2.0",
+      "source_url": "https://www.openssl.org",
+      "text_file": "openssl.txt",
+      "files": [
+        "_internal/libssl.so*",
+        "_internal/libcrypto.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "libffi",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://sourceware.org/libffi/",
+      "text_file": "libffi.txt",
+      "files": [
+        "_internal/libffi.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "bzip2",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "bzip2-Lizenz",
+      "source_url": "https://sourceware.org/bzip2/",
+      "text_file": "bzip2.txt",
+      "files": [
+        "_internal/libbz2.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "XZ Utils (liblzma)",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "gemeinfrei / 0BSD",
+      "source_url": "https://tukaani.org/xz/",
+      "text_file": "xz.txt",
+      "files": [
+        "_internal/liblzma.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "Expat",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://libexpat.github.io",
+      "text_file": "expat.txt",
+      "files": [
+        "_internal/libexpat.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "zlib",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "zlib-Lizenz",
+      "source_url": "https://zlib.net",
+      "text_file": "zlib.txt",
+      "files": [
+        "_internal/libz.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "Zstandard",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "BSD-3-Clause",
+      "source_url": "https://facebook.github.io/zstd/",
+      "text_file": "zstd.txt",
+      "files": [
+        "_internal/libzstd.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "PCRE2",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "BSD-3-Clause mit Ausnahme",
+      "source_url": "https://www.pcre.org",
+      "text_file": "pcre2.txt",
+      "files": [
+        "_internal/libpcre2-*.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "GLib",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "GNU LGPL v2.1 oder neuer",
+      "source_url": "https://docs.gtk.org/glib/",
+      "text_file": "glib.txt",
+      "files": [
+        "_internal/libglib-2.0.so*",
+        "_internal/libgthread-2.0.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "libX11",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "MIT/X11-Lizenzen",
+      "source_url": "https://gitlab.freedesktop.org/xorg/lib/libx11",
+      "text_file": "libx11.txt",
+      "files": [
+        "_internal/libX11.so*",
+        "_internal/libX11-xcb.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "XCB-Bibliotheken",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "MIT/X11-Lizenzen",
+      "source_url": "https://xcb.freedesktop.org",
+      "text_file": "xcb.txt",
+      "files": [
+        "_internal/libxcb*.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "libxkbcommon",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://xkbcommon.org",
+      "text_file": "xkbcommon.txt",
+      "files": [
+        "_internal/libxkbcommon*.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "GCC-Laufzeitbibliothek libatomic",
+      "version": "aus Ubuntu 22.04",
+      "license_name": "GNU GPL v3 mit GCC Runtime Library Exception",
+      "source_url": "https://gcc.gnu.org",
+      "text_file": "libatomic.txt",
+      "files": [
+        "_internal/libatomic.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "AppImage-Laufzeit",
+      "version": "20251108",
+      "license_name": "MIT-Lizenz (enthält libfuse unter LGPL v2.1 u. a.)",
+      "source_url": "https://github.com/AppImage/type2-runtime",
+      "text_file": "appimage-runtime.txt",
+      "files": [],
+      "shown": true
+    }
+  ]
+}

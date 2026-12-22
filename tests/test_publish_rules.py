@@ -240,3 +240,37 @@ def test_checked_in_project_has_no_findings_without_packed_images() -> None:
     kept, _, _ = rules.apply_exclusions(source.read_source(REPO))
     report = scan.scan([f for f in kept if not f.path.endswith(".xz")], users, (), rules.ALLOW)
     assert report.findings == (), "\n".join(f"{f.path} {f.where} {f.kind}" for f in report.findings)
+
+
+# --- third-party license texts of the release packages (Spec 038) -------------
+
+def test_addresses_in_third_party_license_texts_are_allowed() -> None:
+    text = f"Copyright 2020 Jemand <{private_address()}>\n".encode()
+    report = scan.scan([sf("packaging/licenses/zlib.txt", text)], [FAKE_USER], [], ())
+    assert report.findings == () and report.allowed == 1
+
+
+@pytest.mark.parametrize("path", ["packaging/licenses/inventory.json", "packaging/other.txt", "README.md",
+                                  "src/cmd_partitionscout/licenses/MIT.txt"])
+def test_addresses_elsewhere_are_still_findings(path) -> None:
+    report = scan.scan([sf(path, f"Kontakt: {private_address()}\n".encode())], [FAKE_USER], [], ())
+    assert kinds(report) == [rules.EMAIL]
+
+
+def test_user_names_in_third_party_license_texts_are_allowed() -> None:
+    # An author's first name can equal the local login name.
+    text = f"Copyright (C) 2001 {FAKE_USER.capitalize()} Jansen\n".encode()
+    report = scan.scan([sf("packaging/licenses/xz.txt", text)], [FAKE_USER], [], ())
+    assert report.findings == () and report.allowed == 1
+
+
+def test_user_names_elsewhere_are_still_findings() -> None:
+    text = f"Copyright (C) 2001 {FAKE_USER.capitalize()} Jansen\n".encode()
+    report = scan.scan([sf("packaging/licenses/inventory.json", text)], [FAKE_USER], [], ())
+    assert kinds(report) == [rules.USER_NAME]
+
+
+def test_other_kinds_in_license_texts_are_still_findings() -> None:
+    text = f"build in {home_path()} with {github_token()}\n".encode()
+    report = scan.scan([sf("packaging/licenses/x.txt", text)], [FAKE_USER], [], ())
+    assert sorted(kinds(report)) == sorted([rules.HOME_PATH, rules.KEY])

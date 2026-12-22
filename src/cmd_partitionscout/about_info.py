@@ -3,11 +3,15 @@
 Version and technical details for bug reports (data-model.md SystemInfo)
 and the license notices of the shipped software (data-model.md
 LicenseNotice). The license texts are package data under ``licenses/``.
+In the release package (Spec 038) the notices of the components the package
+brings along follow, from ``bundle_licenses/inventory.json``.
 """
 
 from __future__ import annotations
 
+import json
 import platform
+import sys
 from dataclasses import dataclass
 from importlib import metadata, resources
 
@@ -16,6 +20,10 @@ DISTRIBUTION_NAME = "cmd-partitionscout"
 # Public repository, also in pyproject.toml ([project.urls]) and both READMEs.
 REPOSITORY_URL = "https://github.com/ZAK256atGitHub/CMD-PartitionScout"
 UNKNOWN = "unbekannt"
+LICENSE_FOLDER = "licenses"
+# Written into the release package by packaging/cmd-partitionscout.spec (Spec 038).
+BUNDLE_FOLDER = "bundle_licenses"
+BUNDLE_INVENTORY = "inventory.json"
 
 
 def application_version() -> str:
@@ -88,6 +96,7 @@ class LicenseNotice:
     license_name: str
     source_url: str
     text_file: str
+    text_folder: str = LICENSE_FOLDER
 
 
 def _pyside_version() -> str:
@@ -99,8 +108,30 @@ def _pyside_version() -> str:
     return pyside if pyside == shiboken else f"{pyside} / Shiboken {shiboken}"
 
 
+def _bundle_notices(qt_version: str) -> list[LicenseNotice]:
+    """Shown entries of the inventory in the release package, empty from the sources (Spec 038, R9)."""
+    if not getattr(sys, "frozen", False):
+        return []
+    inventory = resources.files("cmd_partitionscout") / BUNDLE_FOLDER / BUNDLE_INVENTORY
+    if not inventory.is_file():
+        return []
+    data = json.loads(inventory.read_text(encoding="utf-8"))
+    values = {"{python}": platform.python_version(), "{qt}": qt_version}
+    notices = []
+    for entry in data["components"]:
+        if not entry["shown"]:
+            continue
+        version = entry["version"]
+        for placeholder, value in values.items():
+            version = version.replace(placeholder, value)
+        notices.append(LicenseNotice(entry["name"], version or "–", entry["license_name"], entry["source_url"],
+                                     entry["text_file"], BUNDLE_FOLDER))
+    return notices
+
+
 def license_notices() -> list[LicenseNotice]:
-    """License notices in display order: application, Qt for Python, Qt, GPL v3 (research R3)."""
+    """License notices in display order: application, Qt for Python, Qt, GPL v3 (research R3),
+    then in the release package the components it brings along (Spec 038)."""
     qt_version, _ = _qt_versions()
     return [
         LicenseNotice(APPLICATION_NAME, application_version(), "MIT-Lizenz",
@@ -110,9 +141,11 @@ def license_notices() -> list[LicenseNotice]:
         LicenseNotice("Qt", qt_version, "GNU LGPL v3", "https://www.qt.io", "LGPL-3.0.txt"),
         LicenseNotice("GNU General Public License (Grundlage der LGPL v3)", "3", "GNU GPL v3",
                       "https://www.gnu.org/licenses/gpl-3.0.html", "GPL-3.0.txt"),
+        *_bundle_notices(qt_version),
     ]
 
 
 def license_text(notice: LicenseNotice) -> str:
-    """Full license text from the package data under ``licenses/`` (research R2)."""
-    return (resources.files("cmd_partitionscout") / "licenses" / notice.text_file).read_text(encoding="utf-8")
+    """Full license text from the package data under ``licenses/`` or ``bundle_licenses/`` (research R2)."""
+    folder = resources.files("cmd_partitionscout") / notice.text_folder
+    return (folder / notice.text_file).read_text(encoding="utf-8")

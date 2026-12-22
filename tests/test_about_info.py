@@ -1,7 +1,9 @@
 """Contents of the "Über" dialog without Qt widgets (Spec 032, data-model.md)."""
 
 import hashlib
+import json
 import platform
+import sys
 from importlib import metadata
 from pathlib import Path
 
@@ -126,3 +128,57 @@ def test_gnu_license_texts_are_unchanged() -> None:
     for file_name, expected in (("LGPL-3.0.txt", LGPL_SHA256), ("GPL-3.0.txt", GPL_SHA256)):
         text = about_info.license_text(by_file[file_name])
         assert hashlib.sha256(text.encode("utf-8")).hexdigest() == expected
+
+
+# --- Spec 038: notices of the components the release package brings along ----
+
+
+FIXED_NAMES = ["CMD PartitionScout", "Qt for Python (PySide6, Shiboken)", "Qt",
+               "GNU General Public License (Grundlage der LGPL v3)"]
+
+
+def _bundle(tmp_path: Path) -> Path:
+    """A package folder like the one PyInstaller writes, with the fixed texts and an inventory."""
+    package = tmp_path / "cmd_partitionscout"
+    fixed_texts = Path(about_info.__file__).parent / "licenses"
+    (package / "licenses").mkdir(parents=True)
+    for path in fixed_texts.glob("*.txt"):
+        (package / "licenses" / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    bundle = package / about_info.BUNDLE_FOLDER
+    bundle.mkdir()
+    (bundle / "inventory.json").write_text(json.dumps({"qt_version_of_third_party_text": "6", "components": [
+        {"name": "Python", "version": "{python}", "license_name": "PSF", "source_url": "https://www.python.org",
+         "text_file": "python.txt", "files": [], "shown": True},
+        {"name": "Qt (fest)", "version": "{qt}", "license_name": "LGPL", "source_url": "https://www.qt.io",
+         "text_file": "", "files": [], "shown": False},
+        {"name": "zlib", "version": "", "license_name": "zlib", "source_url": "https://zlib.net",
+         "text_file": "zlib.txt", "files": [], "shown": True},
+    ]}), encoding="utf-8")
+    (bundle / "python.txt").write_text("PSF text\n", encoding="utf-8")
+    (bundle / "zlib.txt").write_text("zlib text\n", encoding="utf-8")
+    return package
+
+
+def test_from_the_sources_the_list_is_unchanged(monkeypatch) -> None:
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    assert [notice.name for notice in about_info.license_notices()] == FIXED_NAMES
+
+
+def test_in_the_package_the_shown_inventory_entries_follow(monkeypatch, tmp_path) -> None:
+    package = _bundle(tmp_path)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(about_info.resources, "files", lambda name: package)
+    notices = about_info.license_notices()
+    assert [notice.name for notice in notices] == [*FIXED_NAMES, "Python", "zlib"]
+    python, zlib = notices[-2:]
+    assert python.version == platform.python_version() and zlib.version == "–"
+    assert about_info.license_text(python) == "PSF text\n"
+    assert about_info.license_text(notices[0]).startswith("MIT")   # fixed entries still from licenses/
+
+
+def test_in_the_package_without_inventory_only_the_fixed_entries(monkeypatch, tmp_path) -> None:
+    package = _bundle(tmp_path)
+    (package / about_info.BUNDLE_FOLDER / "inventory.json").unlink()
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(about_info.resources, "files", lambda name: package)
+    assert [notice.name for notice in about_info.license_notices()] == FIXED_NAMES

@@ -118,7 +118,7 @@ def guarded(send_clone):
 @pytest.mark.parametrize(("args", "reason"), [
     (("origin", "develop"), "nur master"),
     (("origin", "--all"), "nur master"),
-    (("origin", "--tags"), "nur master"),
+    (("origin", "--tags"), "nur Versions-Tags"),   # v1 is no version tag (Spec 038)
     (("origin", ":master"), "Löschen"),
 ])
 def test_manual_pushes_other_than_master_are_refused(guarded, args, reason) -> None:
@@ -173,3 +173,84 @@ def test_hook_that_cannot_run_refuses_the_push(send_clone) -> None:
     commit_on(repo, {"ok.txt": b"sauber\n"}, "Add ok")
     assert push(repo, "origin", "master").returncode != 0
     assert git(send_clone.bare, "rev-parse", "master").strip() != git(repo, "rev-parse", "master").strip()
+
+
+# --- version tags (Spec 038, T007; data-model.md PushUpdate) -----------------
+
+TAG_REF = "refs/tags/v0.1.0"
+
+
+def sent_and_unsent(repo: Path) -> tuple[str, str]:
+    """(commit on origin/master, commit only on develop)."""
+    _, develop = shas(repo)
+    return git(repo, "rev-parse", "refs/remotes/origin/master").strip(), develop
+
+
+def test_new_version_tag_on_master_of_github_is_allowed(send_clone) -> None:
+    sent, _ = sent_and_unsent(send_clone.repo)
+    assert guard.check_updates(send_clone.repo, [update(TAG_REF, sent, TAG_REF, ZERO)]) == []
+
+
+def test_annotated_tag_is_traced_back_to_its_commit(send_clone) -> None:
+    repo = send_clone.repo
+    sent, _ = sent_and_unsent(repo)
+    git(repo, "tag", "-a", "-m", "release", "v0.1.0", sent)
+    tag_object = git(repo, "rev-parse", "v0.1.0").strip()
+    assert tag_object != sent
+    assert guard.check_updates(repo, [update(TAG_REF, tag_object, TAG_REF, ZERO)]) == []
+
+
+@pytest.mark.parametrize(("case", "reason"), [
+    ("name", "nur Versions-Tags"),
+    ("short", "nur Versions-Tags"),
+    ("suffix", "nur Versions-Tags"),
+    ("other-target", "nur Versions-Tags"),
+    ("change", "nie geändert"),
+    ("delete", "Löschen"),
+    ("unsent", "nicht auf master von GitHub"),
+])
+def test_other_tag_pushes_are_refused(send_clone, case, reason) -> None:
+    sent, unsent = sent_and_unsent(send_clone.repo)
+    line = {
+        "name": update("refs/tags/test-tag", sent, "refs/tags/test-tag", ZERO),
+        "short": update("refs/tags/v1.2", sent, "refs/tags/v1.2", ZERO),
+        "suffix": update("refs/tags/v1.2.3-rc1", sent, "refs/tags/v1.2.3-rc1", ZERO),
+        "other-target": update(TAG_REF, sent, "refs/tags/v0.2.0", ZERO),
+        "change": update(TAG_REF, sent, TAG_REF, unsent),
+        "delete": update("(delete)", ZERO, TAG_REF, sent),
+        "unsent": update(TAG_REF, unsent, TAG_REF, ZERO),
+    }[case]
+    reasons = guard.check_updates(send_clone.repo, [line])
+    assert len(reasons) == 1 and reason in reasons[0], reasons
+
+
+def test_manual_push_of_a_version_tag_on_master_gets_through(guarded) -> None:
+    repo = guarded.repo
+    git(repo, "tag", "-a", "-m", "release", "v0.1.0", "master")
+    result = push(repo, "origin", "v0.1.0")
+    assert result.returncode == 0, result.stderr
+    assert "Tag v0.1.0" in result.stderr and "0 Funde" in result.stderr
+    assert "refs/tags/v0.1.0" in remote_refs(guarded.bare)
+
+
+@pytest.mark.parametrize("case", ["name", "unsent", "delete", "force"])
+def test_manual_tag_pushes_are_refused(guarded, case) -> None:
+    repo = guarded.repo
+    git(repo, "tag", "v0.1.0", "master")
+    assert push(repo, "origin", "v0.1.0").returncode == 0
+    commit_on(repo, {"x.txt": b"x\n"}, "wip")                            # develop only
+    args = {
+        "name": ("origin", "test-tag"),
+        "unsent": ("origin", "v9.9.9"),
+        "delete": ("origin", ":refs/tags/v0.1.0"),
+        "force": ("--force", "origin", "v0.1.0"),
+    }[case]
+    git(repo, "tag", "test-tag", "master")
+    git(repo, "tag", "v9.9.9", "develop")
+    if case == "force":
+        git(repo, "tag", "--force", "v0.1.0", "develop")
+    before = git(guarded.bare, "for-each-ref", "--format=%(refname) %(objectname)")
+    result = push(repo, *args)
+    assert result.returncode != 0
+    assert "Push abgelehnt" in result.stderr, result.stderr
+    assert git(guarded.bare, "for-each-ref", "--format=%(refname) %(objectname)") == before

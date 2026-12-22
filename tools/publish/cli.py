@@ -5,9 +5,11 @@ the preconditions, scans and then writes the new repository; it never pushes.
 ``an_GitHub_senden MESSAGE`` (Spec 034) puts the state of ``develop`` as one
 commit on ``master`` and pushes ``master`` only; ``schutz_einrichten``
 installs the pre-push guard and the hidden ``pre_push_pruefen`` is what the
-guard calls. Exit codes: 0 success, 1 findings, 2 preconditions or usage
-errors, 3 sending failed (commit taken back), 4 sent but the merge back into
-develop failed, 130 Ctrl+C.
+guard calls. ``release_erstellen`` (Spec 038) tags the sent ``master`` with
+``v<version>`` and pushes only that tag; the release workflow builds from it.
+Exit codes: 0 success, 1 findings, 2 preconditions or usage errors, 3 sending
+failed (commit or tag taken back), 4 sent but the merge back into develop
+failed, 130 Ctrl+C.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TextIO
 
-from tools.publish import build, guard, rules, scan, send, source
+from tools.publish import build, guard, release, rules, scan, send, source
 from tools.publish.errors import GitError, UsageError
 from tools.publish.settings import (
     Identity,
@@ -54,7 +56,7 @@ def parser() -> argparse.ArgumentParser:
                     "von develop als einen Commit auf master an GitHub (an_GitHub_senden).",
     )
     commands = main.add_subparsers(dest="command", required=True,
-                                   metavar="{check,build,an_GitHub_senden,schutz_einrichten}")
+                                   metavar="{check,build,an_GitHub_senden,release_erstellen,schutz_einrichten}")
     check = commands.add_parser("check", help="nur prüfen, nichts anlegen")
     check.add_argument("--config", help="Einstellungsdatei (Vorgabe: $CMD_PS_PUBLISH_CONFIG oder "
                                         "~/.config/cmd-partitionscout/publish.toml)")
@@ -73,6 +75,10 @@ def parser() -> argparse.ArgumentParser:
     sender.add_argument("--no-search-terms", action="store_true",
                         help="ausdrücklich ohne persönliche Suchbegriffe senden")
     sender.add_argument("--yes", action="store_true", help="ohne Rückfrage senden")
+    releaser = commands.add_parser("release_erstellen",
+                                   help="Versions-Tag auf den gesendeten master setzen und senden (Release)")
+    releaser.add_argument("--config", help="Einstellungsdatei, wie bei check (No-Reply-Identität für den Tag)")
+    releaser.add_argument("--yes", action="store_true", help="ohne Rückfrage")
     commands.add_parser("schutz_einrichten", help="Pre-Push-Schutz im Klon einrichten")
     # Called by the hook only; without help it does not appear in the overview.
     hook = commands.add_parser("pre_push_pruefen")
@@ -209,9 +215,9 @@ def run_build(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     return EXIT_OK
 
 
-def _confirmed() -> bool:
+def _confirmed(prompt: str = "Senden? [j/N] ") -> bool:
     try:
-        reply = input("Senden? [j/N] ")
+        reply = input(prompt)
     except EOFError:
         print()
         return False
@@ -292,6 +298,38 @@ def run_send(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     return EXIT_OK
 
 
+def run_release(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    """release_erstellen (Spec 038, contracts/release-command.md)."""
+    repo = source.project_root(Path.cwd())
+    settings = _settings(args.config)
+    _guard(repo, out)
+    plan = release.check_release_preconditions(repo, settings, REPOSITORY_URL)
+    print(f"Release erstellen für {REPOSITORY_URL}:", file=out)
+    print(f"  Version:   {plan.version}", file=out)
+    print(f"  Tag:       {plan.tag} (kommentiert)", file=out)
+    print(f"  Commit:    {plan.commit[:7]} {plan.subject}", file=out)
+    print(f"  Tagger:    {plan.identity}", file=out)
+    if not args.yes and not _confirmed(f"Release {plan.tag} erstellen? [j/N] "):
+        print("Kein Release erstellt; kein Tag angelegt.", file=out)
+        return EXIT_OK
+    release.create_tag(repo, plan)
+    try:
+        sent = release.push_tag(repo, plan.tag)
+    except KeyboardInterrupt:
+        release.delete_tag(repo, plan.tag)
+        print(f"Abgebrochen; der lokale Tag {plan.tag} wurde entfernt. Ob er auf GitHub angekommen ist, zeigt: "
+              f"git ls-remote --tags origin {plan.tag}", file=err)
+        return EXIT_INTERRUPTED
+    if not sent:
+        release.delete_tag(repo, plan.tag)
+        print(f"Senden fehlgeschlagen (Meldung von git oben); der lokale Tag {plan.tag} wurde entfernt.", file=err)
+        return EXIT_SEND_FAILED
+    print(f"Tag {plan.tag} gesendet. GitHub baut jetzt das Release:", file=out)
+    print(f"  {REPOSITORY_URL}/actions", file=out)
+    print(f"Fertig ist es unter {REPOSITORY_URL}/releases/tag/{plan.tag}", file=out)
+    return EXIT_OK
+
+
 def run_guard(out: TextIO) -> int:
     repo = source.project_root(Path.cwd())
     if guard.install(repo):
@@ -321,7 +359,11 @@ def run_pre_push(stdin: TextIO, err: TextIO) -> int:
             _print_findings(report, err)
             print(f"Push abgelehnt: {len(report.findings)} Fund(e) bei der Prüfung auf private Daten.", file=err)
             return EXIT_FINDINGS
-        print(f"Pre-Push-Schutz: master {update.local_sha[:7]} geprüft, 0 Funde.", file=err)
+        if guard.is_tag_update(update):
+            commit = source.rev_parse(repo, update.local_sha) or update.local_sha
+            print(f"Pre-Push-Schutz: Tag {guard.tag_name(update)} ({commit[:7]}) geprüft, 0 Funde.", file=err)
+        else:
+            print(f"Pre-Push-Schutz: master {update.local_sha[:7]} geprüft, 0 Funde.", file=err)
     return EXIT_OK
 
 
@@ -333,6 +375,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return run_check(args, out, err)
         if args.command == "an_GitHub_senden":
             return run_send(args, out, err)
+        if args.command == "release_erstellen":
+            return run_release(args, out, err)
         if args.command == "schutz_einrichten":
             return run_guard(out)
         if args.command == "pre_push_pruefen":
