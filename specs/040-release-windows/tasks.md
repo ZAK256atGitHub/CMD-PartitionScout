@@ -104,7 +104,7 @@ description: "Task list for Spec 040: Windows-Release als portables ZIP für x64
 - [X] T028 [P] [US4] `tests/test_release_tool.py`: `release_notes` nennt sechs Dateien, Mindestversionen, Start, fehlende Signatur mit Warnung und `certutil`, deutsch und englisch (FR-015)
 - [X] T029 [US4] `.github/workflows/release.yml` nach `contracts/release-workflow.md`: Job `pruefen_windows`, Matrix mit vier Einträgen, Windows-Schritte mit `shell: bash`; Linux-Schritte nur unter Linux, sonst unverändert
 - [X] T030 [US4] `tools/release/notes.py`: `release_notes` für sechs Pakete nach R12; danach `python -m tools.check` und `python -m tools.publish check`
-- [ ] T031 [US4] Probebau auf GitHub nach quickstart.md 3 – **Senden nur auf Wunsch**: Bibliotheken ohne Eintrag in `packaging/licenses/` ergänzen und wiederholen, bis alle vier `bauen`-Jobs grün sind; Größen (SC-006), Laufzeit (SC-007), längster Pfad und Fundorte der DLLs als Nachtrag in `specs/040-release-windows/research.md`
+- [X] T031 [US4] Probebau auf GitHub nach quickstart.md 3 – **Senden nur auf Wunsch**: Bibliotheken ohne Eintrag in `packaging/licenses/` ergänzen und wiederholen, bis alle vier `bauen`-Jobs grün sind; Größen (SC-006), Laufzeit (SC-007), längster Pfad und Fundorte der DLLs als Nachtrag in `specs/040-release-windows/research.md`
 
 **Checkpoint**: Beide Windows-Pakete starten auf ihrer Architektur.
 
@@ -116,16 +116,16 @@ description: "Task list for Spec 040: Windows-Release als portables ZIP für x64
 
 **Independent Test**: Handtest nur nach der README durchführen, ohne weiteres Wissen.
 
-- [ ] T032 [US2] `README.md` und `README.de.md` gemeinsam: Abschnitt „Windows“ nach R12 mit Systemtyp, Mindestversion, Entpacken vor dem Start, Warnung, `certutil`, Hinweis zu Virenscannern (Edge Cases) und zu Abbildern, die ein anderes Programm geöffnet hat (R3)
+- [X] T032 [US2] `README.md` und `README.de.md` gemeinsam: Abschnitt „Windows“ nach R12 mit Systemtyp, Mindestversion, Entpacken vor dem Start, Warnung, `certutil`, Hinweis zu Virenscannern (Edge Cases) und zu Abbildern, die ein anderes Programm geöffnet hat (R3)
 - [ ] T033 [US2] Handtest auf Windows x64 nach quickstart.md 4 durch den Entwickler, geführt nur von der README aus T032 (SC-002, SC-003); ARM64, falls ein Gerät da ist. Wortlaut der Warnung und Verhalten mit angehängtem VICE-Abbild als Nachtrag in `specs/040-release-windows/research.md`; Fehler beheben
-- [ ] T034 [US2] `README.md`, `README.de.md`, `packaging/windows/README.txt` und `tools/release/notes.py` mit dem Befund aus T033 abgleichen (Wortlaut der Warnung, Verhalten bei VICE); überall derselbe Wortlaut
+- [X] T034 [US2] `README.md`, `README.de.md`, `packaging/windows/README.txt` und `tools/release/notes.py` mit dem Befund aus T033 abgleichen (Wortlaut der Warnung, Verhalten bei VICE); überall derselbe Wortlaut
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T035 [P] `docs/VEROEFFENTLICHEN.md`: sechs Pakete, Windows-Tests als Bedingung, neuer Lauf bei fehlendem Runner, Vorgehen bei Bibliotheken ohne Eintrag
-- [ ] T036 [P] `docs/OFFENE_PUNKTE.md`: Windows erledigt, macOS offen, Hinweis zu Qt 6.13 und Windows 10 (R2), Handtest ARM64 offen, falls nicht erfolgt
+- [X] T035 [P] `docs/VEROEFFENTLICHEN.md`: sechs Pakete, Windows-Tests als Bedingung, neuer Lauf bei fehlendem Runner, Vorgehen bei Bibliotheken ohne Eintrag
+- [X] T036 [P] `docs/OFFENE_PUNKTE.md`: Windows erledigt, macOS offen, Hinweis zu Qt 6.13 und Windows 10 (R2), Handtest ARM64 offen, falls nicht erfolgt
 - [ ] T037 `python -m tools.check`, `python -m tools.publish check`, Snapshots unverändert (FR-018); Abweichungen vom Plan als Nachtrag in `specs/040-release-windows/research.md`, Status in `specs/040-release-windows/spec.md`. Release nach quickstart.md 5 nur auf Wunsch (SC-001)
 
 ---

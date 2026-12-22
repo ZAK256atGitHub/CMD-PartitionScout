@@ -154,3 +154,24 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
 - Scheitert Bau oder Starttest, erscheint das Ende des Protokolls oder der Bericht des Selbsttests als öffentliche Anmerkung.
 - Neue Lizenzdatei `python-incorporated.txt` für beide Systeme: Aufstellung der in Python eingebundenen Software (u. a. libmpdec, mimalloc) aus der Python-Dokumentation, dazu HACL*. Die Linux-Pakete enthalten damit gegenüber T001 genau eine Datei mehr, gewollt.
 - Der Release-Text nennt sechs Pakete, Windows zuerst in der Anleitung, je Sprache ein ganzer Block.
+
+### T031 – Probebau (Commit `6fcb880`, 22.12.2026)
+
+- Beim ersten Versuch grün: beide Prüf-Jobs und alle vier Bau-Jobs mit Bestandsprüfung und Starttest auf der jeweiligen Architektur; `veroeffentlichen` übersprungen. Keine Bibliothek ohne Eintrag.
+- Größe der Artefakte: Windows x64 29,5 MB, ARM64 27,1 MB (SC-006: höchstens 200 MB); Linux x86_64 120,9 MB und aarch64 118,3 MB, jeweils AppImage und tar.gz zusammen.
+- Dauer: 29 Minuten (SC-007: höchstens 60), davon 27 Minuten Windows-Tests; ein Bau-Job braucht unter 2 Minuten.
+- Pfade: `bauen` bricht bei mehr als 160 Zeichen ab, die Grenze ist also eingehalten. Der längste Pfad und die Fundorte der DLLs stehen nur im Paket und werden beim Handtest (T033) nachgetragen.
+
+### T033 – Handtest auf Windows 11 x64 (Paket aus Commit `6fcb880`, 22.12.2026)
+
+- **Start**: Es kam keine Warnung. Der README-Text bleibt trotzdem, weil sie von Download-Weg und Einstellungen abhängt. Kein Konsolenfenster; Symbol im Explorer, im Fenster und in der Taskleiste. Die Prüfsumme wurde nicht geprüft.
+- **Abbild geöffnet**: alle Reiter gefüllt, keine Fehler im Analyse-Log (`alle_typen.dhd`).
+- **Sperre**: Zweite Instanz und in VICE angehängtes Abbild ergeben beide „Die ausgewählte DHD-Datei wird bereits von einem anderen Prozess gesperrt.“
+- **Lizenzen**: nur Windows-Bestandteile.
+- **Legende**: Bei schmalem Fenster fehlen „Print Queue“, „Foreign“ und „Unbekannt“. Entscheidung des Entwicklers: bleibt so.
+- **Darstellung, behoben**:
+  - Dunkelmodus: Text im Infofeld des Datenträgers weiß auf Hellgrau, auch unter Linux nachstellbar. Unter einem Stylesheet gilt für die Labels die Textfarbe des Systems, nicht die helle Palette der Zeilen; der bisherige Test sah nur die Palette. Jetzt feste Textfarbe, der Test prüft das gezeichnete Bild.
+  - Dunkelmodus: Links, Fehler, Hinweise und gedämpfte Einträge in Analyse und DevBlock zu dunkel. Neues Modul `item_delegate.py` zeichnet dort hellere Varianten.
+  - Stil `windows11`: Er braucht je Zelle etwa 10 Pixel mehr, als Qt für die Spaltenbreite meldet („Einfa...“). `item_delegate.py` gibt 16 Pixel dazu, nur in diesem Stil. Die Spalte „Nr.“ der Analyse richtet sich nach Einrückung und längster Nummer.
+- **Dunkler Grafikbereich**: Er bleibt vorerst hell (Spec 020, FR-017). Entscheidung des Entwicklers: erst das Release, danach eigenes Feature.
+- Offen: Handtest ARM64; längster Pfad und Fundorte der DLLs wurden nicht erfasst; die korrigierte Darstellung ist auf echtem Windows noch zu bestätigen.

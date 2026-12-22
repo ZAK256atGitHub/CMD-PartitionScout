@@ -224,6 +224,10 @@ class DiskInformationFrame(QFrame):
         border = " border: 2px solid palette(highlight);" if marked else ""
         self.setStyleSheet(
             f"QFrame#diskInformation {{ background-color: {INFORMATION_BACKGROUND};{border} }}"
+            # Below a style sheet the labels take the text colour of the system
+            # theme, not of the row palette: white on light grey in a dark
+            # theme. By name, so that tooltips keep their own colour.
+            f" QLabel#diskText {{ color: {ROW_TEXT_COLOR}; }}"
         )
 
     def mousePressEvent(self, event) -> None:
@@ -283,8 +287,11 @@ class DiskRowWidget(QWidget):
         information_layout.addLayout(title_layout)
         information_layout.addWidget(address_label)
         information_layout.addWidget(name_label)
+        size_label = QLabel(size_text)
         if size_text:
-            information_layout.addWidget(QLabel(size_text))
+            information_layout.addWidget(size_label)
+        for label in (title, address_label, name_label, size_label):
+            label.setObjectName("diskText")
         # Notes (Spec 012 FR-013): short text in the row, details as tooltip.
         for note in disk.notes:
             # Spec 015: neutral notes without "⚠" in grey.

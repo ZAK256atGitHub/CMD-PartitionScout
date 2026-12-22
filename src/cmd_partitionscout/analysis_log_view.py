@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QDateTime, QLocale, QPoint, QRect, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QCursor, QFontMetrics, QGuiApplication, QKeySequence, QShortcut
+from PySide6.QtGui import QBrush, QCursor, QFontMetrics, QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QFileDialog,
@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QStyle,
-    QStyledItemDelegate,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -38,6 +37,13 @@ from cmd_partitionscout.analysis_log import (
     log_to_markdown,
     log_to_text,
 )
+from cmd_partitionscout.item_delegate import (
+    ERROR_COLOR,
+    HINT_COLOR,
+    LINK_COLOR,
+    ItemDelegate,
+    extra_cell_width,
+)
 
 EMPTY_MESSAGE = "Noch keine Datei geöffnet"
 SHOW_TOOLTIP = "Doppelklick: anzeigen"
@@ -45,15 +51,12 @@ JUMP_HINT = (
     "Einträge mit „→“ in der Spalte „Anzeigen in“ lassen sich per Doppelklick, mit "
     "„Anzeigen“ oder über das Kontextmenü in der genannten Ansicht zeigen."
 )
-LINK_COLOR = QColor("#1a5fb4")
 TARGET_LABELS = {
     TARGET_SLOT: "→ DevBlock",
     TARGET_FIELD: "→ DevBlock",
     TARGET_PARTITION: "→ Partitionen",
     TARGET_DISK: "→ Grafik",
 }
-ERROR_COLOR = QColor("#b00000")
-HINT_COLOR = QColor("#c05800")
 TARGET_ROLE = Qt.ItemDataRole.UserRole
 
 
@@ -66,7 +69,7 @@ def _counts(hints: int, errors: int) -> str:
     return ", ".join(parts)
 
 
-class _WrappingDelegate(QStyledItemDelegate):
+class _WrappingDelegate(ItemDelegate):
     """Row height of the text column follows its width (word wrap)."""
 
     TEXT_COLUMN = 2
@@ -101,6 +104,7 @@ class AnalysisLogView(QWidget):
     target_activated = Signal(object)
 
     COLUMNS = ("Nr.", "Stufe", "Schritt", "Anzeigen in", "Werte")
+    NUMBER_COLUMN_WIDTH = 70
     TEXT_COLUMN = 2
     TARGET_COLUMN = 3
     VALUES_COLUMN = 4
@@ -136,7 +140,7 @@ class AnalysisLogView(QWidget):
         header = self.tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self.tree.setColumnWidth(0, 70)
+        self.tree.setColumnWidth(0, self.NUMBER_COLUMN_WIDTH)
         self.tree.setColumnWidth(1, 90)
         self.tree.setColumnWidth(self.TARGET_COLUMN, 110)
         self.tree.setColumnWidth(self.VALUES_COLUMN, 260)
@@ -210,8 +214,20 @@ class AnalysisLogView(QWidget):
                 item.addChild(self._item(entry.number, entry.severity, entry.text, entry.values,
                                          entry.target, entry.explanations))
             item.setExpanded(step.expanded_initially)
+        self._fit_number_column(log)
         self._set_buttons_enabled(True)
         self._update_show_button()
+
+    def _fit_number_column(self, log: AnalysisLog) -> None:
+        """Room for the longest entry number, also of collapsed steps; the
+        indentation depends on the style (Windows 11: 30 pixels)."""
+        metrics = QFontMetrics(self.tree.font())
+        widest = max(
+            (metrics.horizontalAdvance(entry.number) for step in log.steps for entry in step.entries),
+            default=0,
+        )
+        width = 2 * self.tree.indentation() + widest + 10 + extra_cell_width()
+        self.tree.setColumnWidth(0, max(self.NUMBER_COLUMN_WIDTH, width))
 
     def _item(self, number: str, severity: str, text: str, values: str,
               target: LogTarget | None, explanations: tuple[str, ...]) -> QTreeWidgetItem:

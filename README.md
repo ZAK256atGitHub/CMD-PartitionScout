@@ -22,7 +22,7 @@ The user interface is in German.
 
 - Read only for now: no creating, deleting or editing of partitions, no editing of the image.
 - The contents of partitions (directories, files) are not shown yet.
-- Developed and tested on Linux. Windows and macOS are planned.
+- Runs on Linux and Windows; developed on Linux, the automatic tests run on both. macOS is planned.
 
 ## Background
 
@@ -35,6 +35,31 @@ A DHD file is a copy of a whole CMD HD, block for block. With several SCSI drive
 - [C64-Wiki: Disk-Image](https://www.c64-wiki.de/wiki/Disk-Image) (German)
 
 ## Installation and start
+
+### Windows: ZIP
+
+For Windows there are ready-made ZIP files on the [releases page](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest), starting with the first release after 0.1.0. They bring Python and Qt along, nothing to install. „Settings“ → „System“ → „About“ → „System type“ shows which one you need:
+
+| File | System type | Requires |
+|---|---|---|
+| `CMD-PartitionScout-<version>-windows-x64.zip` | x64-based processor (most PCs with Intel or AMD) | Windows 10 version 1809 or later, Windows 11 |
+| `CMD-PartitionScout-<version>-windows-arm64.zip` | ARM-based processor | Windows 11 |
+
+1. Download the ZIP file and extract all of it (right-click → „Extract All“). The program does not start from inside the ZIP file.
+2. Run `cmd-partitionscout.exe` in the extracted folder.
+
+**Warning on the first start:** Windows may show „Windows protected your PC“. The program is not digitally signed, so Windows does not know the publisher. Choose „More info“ → „Run anyway“ to start it.
+
+**Check the download:** This command in the download folder shows the checksum of the file. It must match the one in the file `SHA256SUMS` on the releases page:
+
+```bat
+certutil -hashfile CMD-PartitionScout-<version>-windows-x64.zip SHA256
+```
+
+- If a virus scanner reports the program: unsigned programs packed with Python are sometimes reported by mistake. Compare the checksum, and do not switch the protection off. The source code is in this repository, and you can also run the program [from it](#from-the-source-code).
+- If CMD PartitionScout reports that an image is already locked by another process, another program (e.g. VICE) has it open for writing. Close the image there first.
+- To remove the program, delete the folder.
+- The Qt libraries are separate DLL files in `_internal\PySide6` and can be replaced there (LGPL).
 
 ### Linux: AppImage or tar.gz
 
@@ -80,7 +105,7 @@ tar -xzf CMD-PartitionScout-*.tar.gz
 
 „Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ lists every component the packages ship, with its license.
 
-Packages for Windows and macOS do not exist yet.
+There are no packages for macOS yet.
 
 ### From the source code
 

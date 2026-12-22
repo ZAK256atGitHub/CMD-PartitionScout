@@ -305,7 +305,7 @@ def test_rows_are_white_adjacent_and_separated_by_a_line() -> None:
 
 def test_rows_stay_light_with_a_dark_system_palette() -> None:
     from PySide6.QtGui import QColor, QPalette
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QLabel
 
     from cmd_partitionscout.disk_view import DiskView
 
@@ -321,6 +321,22 @@ def test_rows_stay_light_with_a_dark_system_palette() -> None:
         palette = view.rows_container.palette()
         assert palette.color(QPalette.ColorRole.Window) == QColor("#ffffff")
         assert palette.color(QPalette.ColorRole.WindowText) == QColor("#000000")
+        # Spec 040 (T033): the text of the information panel is dark as drawn,
+        # not only in the palette of the container.
+        view.resize(800, 200)
+        view.show()
+        _app.processEvents()
+        information = view.rows_layout.itemAt(0).widget().information
+        labels = [label for label in information.findChildren(QLabel) if label.text()]
+        assert len(labels) == 4
+        # Grab the panel: a grab of a label alone has the dark window behind it.
+        image = information.grab().toImage()
+        for label in labels:
+            area = label.geometry()
+            values = [image.pixelColor(x, y).lightness()
+                      for x in range(area.left(), min(area.right(), image.width()))
+                      for y in range(area.top(), area.bottom())]
+            assert max(values) > 200 and min(values) < 80, label.text()
         view.close()
     finally:
         QApplication.setPalette(original)

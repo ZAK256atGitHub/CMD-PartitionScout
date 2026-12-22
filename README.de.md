@@ -20,7 +20,7 @@ CMD PartitionScout ist eine Desktop-Anwendung, die zeigt, was in einem Abbild ei
 
 - Bisher nur lesend: kein Anlegen, Löschen oder Bearbeiten von Partitionen, keine Änderung am Abbild.
 - Der Inhalt von Partitionen (Verzeichnisse, Dateien) wird noch nicht angezeigt.
-- Entwickelt und getestet unter Linux. Windows und macOS sind geplant.
+- Läuft unter Linux und Windows; entwickelt unter Linux, die automatischen Tests laufen auf beiden. macOS ist geplant.
 
 ## Hintergrund
 
@@ -33,6 +33,31 @@ Eine DHD-Datei ist eine blockgenaue Kopie einer ganzen CMD HD. Bei mehreren SCSI
 - [C64-Wiki: Disk-Image](https://www.c64-wiki.de/wiki/Disk-Image)
 
 ## Installation und Start
+
+### Windows: ZIP
+
+Für Windows gibt es fertige ZIP-Dateien auf der [Release-Seite](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest), ab dem ersten Release nach 0.1.0. Sie bringen Python und Qt mit, ohne Installation. Welche Datei passt, zeigt „Einstellungen“ → „System“ → „Info“ → „Systemtyp“:
+
+| Datei | Systemtyp | Voraussetzung |
+|---|---|---|
+| `CMD-PartitionScout-<Version>-windows-x64.zip` | x64-basierter Prozessor (die meisten PCs mit Intel oder AMD) | Windows 10 Version 1809 oder neuer, Windows 11 |
+| `CMD-PartitionScout-<Version>-windows-arm64.zip` | ARM-basierter Prozessor | Windows 11 |
+
+1. Die ZIP-Datei herunterladen und ganz entpacken (Rechtsklick → „Alle extrahieren“). Aus der ZIP-Datei heraus startet das Programm nicht.
+2. Im entpackten Ordner `cmd-partitionscout.exe` starten.
+
+**Warnung beim ersten Start:** Windows zeigt womöglich „Der Computer wurde durch Windows geschützt“. Das Programm ist nicht digital signiert, deshalb kennt Windows den Herausgeber nicht. Mit „Weitere Informationen“ → „Trotzdem ausführen“ startet es.
+
+**Download prüfen:** Dieser Befehl zeigt im Download-Ordner die Prüfsumme der Datei. Sie muss mit der in der Datei `SHA256SUMS` auf der Release-Seite übereinstimmen:
+
+```bat
+certutil -hashfile CMD-PartitionScout-<Version>-windows-x64.zip SHA256
+```
+
+- Meldet ein Virenscanner das Programm: Unsignierte, mit Python gepackte Programme werden manchmal irrtümlich gemeldet. Die Prüfsumme vergleichen und den Schutz nicht abschalten. Der Quelltext liegt in diesem Repo, und das Programm lässt sich auch [daraus starten](#aus-dem-quelltext).
+- Meldet CMD PartitionScout, dass ein Abbild bereits von einem anderen Prozess gesperrt wird, hat ein anderes Programm (z. B. VICE) es zum Schreiben geöffnet. Das Abbild dort zuerst schließen.
+- Zum Entfernen den Ordner löschen.
+- Die Qt-Bibliotheken liegen als einzelne DLL-Dateien in `_internal\PySide6` und lassen sich dort austauschen (LGPL).
 
 ### Linux: AppImage oder tar.gz
 
@@ -78,7 +103,7 @@ tar -xzf CMD-PartitionScout-*.tar.gz
 
 „Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ nennt jeden mitgelieferten Bestandteil mit seiner Lizenz.
 
-Pakete für Windows und macOS gibt es noch nicht.
+Pakete für macOS gibt es noch nicht.
 
 ### Aus dem Quelltext
 

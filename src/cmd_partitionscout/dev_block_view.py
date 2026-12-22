@@ -41,11 +41,10 @@ from cmd_partitionscout.dev_block import (
 )
 from cmd_partitionscout.disk_layout import format_size
 from cmd_partitionscout.disk_set import BLOCK_SIZE, DiskLayout
+from cmd_partitionscout.item_delegate import ERROR_COLOR, MUTED_COLOR, ItemDelegate
 
 
 MISSING_MESSAGE = "Kein CMD-HD-Konfigurationsblock gefunden"
-ERROR_COLOR = QColor("#b00000")
-MUTED_COLOR = QColor("#808080")
 HIGHLIGHT_COLOR = QColor("#ffd54f")
 OFFSETS_ROLE = Qt.ItemDataRole.UserRole
 SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -120,6 +119,7 @@ class DevBlockView(QWidget):
         self.field_tree.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.field_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
         self.field_tree.setAlternatingRowColors(True)
+        self.field_tree.setItemDelegate(ItemDelegate(self.field_tree))
 
         self.drive_table = QTableWidget(0, len(self.TABLE_COLUMNS))
         self.drive_table.setHorizontalHeaderLabels(self.TABLE_COLUMNS)
@@ -134,6 +134,7 @@ class DevBlockView(QWidget):
         self.drive_table.horizontalHeader().setSectionsMovable(False)
         self.drive_table.horizontalHeader().setSectionsClickable(False)
         self.drive_table.setAlternatingRowColors(True)
+        self.drive_table.setItemDelegate(ItemDelegate(self.drive_table))
 
         self.hex_view = QPlainTextEdit()
         self.hex_view.setReadOnly(True)

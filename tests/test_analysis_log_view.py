@@ -101,6 +101,20 @@ def test_expand_and_collapse_all(tmp_path: Path) -> None:
     assert not any(view.tree.topLevelItem(i).isExpanded() for i in range(3))
 
 
+def test_number_column_fits_the_longest_entry_number(tmp_path: Path) -> None:
+    app()
+    view = AnalysisLogView()
+    view.set_log(sample_log(tmp_path))
+    assert view.tree.columnWidth(0) >= 70
+
+    view.tree.setIndentation(30)   # Windows 11 style
+    entries = (LogEntry("10.123", INFO, "Text."),)
+    view.set_log(AnalysisLog("a.dhd", tmp_path / "a.dhd", OPENED_AT, True,
+                             (LogStep(10, "Titel", "Ergebnis.", entries=entries),)))
+    needed = view.tree.fontMetrics().horizontalAdvance("10.123")
+    assert view.tree.columnWidth(0) >= 60 + needed + 10
+
+
 # --- US2 -------------------------------------------------------------------
 
 def test_severity_text_colors_counts_and_initial_expansion(tmp_path: Path) -> None:
