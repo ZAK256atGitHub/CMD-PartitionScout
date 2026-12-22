@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -126,6 +127,32 @@ def pristine_image(_shared_real_images: dict[str, Path]):
         return path
 
     return factory
+
+
+# --- Spec 040: no test waits for a dialog that nobody closes ----------------
+
+_BLOCKING_DIALOGS = {
+    "QMessageBox": ("about", "aboutQt", "critical", "information", "question", "warning"),
+    "QFileDialog": ("getOpenFileName", "getOpenFileNames", "getSaveFileName", "getExistingDirectory"),
+}
+
+
+@pytest.fixture(autouse=True)
+def _no_unexpected_dialogs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A dialog the test did not replace fails at once instead of blocking the run."""
+    widgets = sys.modules.get("PySide6.QtWidgets")
+    if widgets is None:
+        return
+
+    def refuse(name: str):
+        def dialog(*args: object, **kwargs: object) -> None:
+            texts = [arg for arg in args if isinstance(arg, str)]
+            raise AssertionError(f"unerwarteter Dialog {name}: {texts}")
+        return dialog
+
+    for class_name, methods in _BLOCKING_DIALOGS.items():
+        for method in methods:
+            monkeypatch.setattr(getattr(widgets, class_name), method, refuse(f"{class_name}.{method}"))
 
 
 # --- Spec 030: separate temp folders under mutmut (research R3) -------------

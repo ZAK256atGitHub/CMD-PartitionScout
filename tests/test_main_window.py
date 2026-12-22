@@ -615,17 +615,19 @@ def test_window_can_shrink_while_disk_is_open() -> None:
     window = MainWindow()
     window.resize(1000, 700)
     window.show()
+    app.processEvents()
+    empty = window.minimumSizeHint().width()
     window.disk_view.set_disks([
         VirtualDisk(disk_number=0, path="/tmp/large.dhd", size_bytes=10**12),
     ])
     app.processEvents()
 
     # The minimum width depends on the font: about 490 px with Noto Sans, 511 px
-    # with the fallback font of the GitHub runner (Spec 035). An open disk must
-    # not raise it far above that.
+    # with the fallback font of the Linux runner, more on Windows (Spec 035, 040).
+    # An open disk must not raise it.
     minimum = window.minimumSizeHint().width()
-    assert minimum < 600
-    for width in (1200, 600, 800, max(500, minimum)):
+    assert minimum <= empty + 10
+    for width in (minimum + 700, minimum + 100, minimum + 300, minimum):
         window.resize(width, 700)
         app.processEvents()
 

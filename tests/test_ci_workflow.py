@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tools import ci_annotation
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 WORKFLOW = PROJECT_DIR / ".github" / "workflows" / "check.yml"
 
@@ -117,7 +119,29 @@ def test_jobs_are_linux_and_windows() -> None:
 def test_windows_installs_like_linux_and_runs_only_the_tests() -> None:
     commands = _run_commands("check_windows")
     installs = [c for c in _run_commands("check") if "pip install" in c]
-    assert commands == [*installs, "python -m pytest -q -rs"]
+    assert commands[:len(installs)] == installs
+    text = "\n".join(_job_lines("check_windows"))
+    assert "python -m pytest -q -rs" in text and "tools.check" not in text
+
+
+def test_windows_names_a_hanging_test_and_shows_the_log() -> None:
+    text = "\n".join(_job_lines("check_windows"))
+    assert "faulthandler_timeout=180" in text and "faulthandler_exit_on_timeout=true" in text
+    assert "for file in tests/test_*.py; do" in text and 'exit "$status"' in text
+    assert "        if: failure()\n        run: python -m tools.ci_annotation pytest.log" in text
+
+
+def test_annotations_are_escaped_and_hold_the_end_of_the_log() -> None:
+    lines = ci_annotation.error_commands("50% fertig\r\nFAILED a\n", "pytest.log")
+    assert lines == ["::error title=pytest.log 1/1::50%25 fertig%0AFAILED a"]
+    lines = ci_annotation.error_commands("x" * 1_000_000 + "ENDE", "pytest.log")
+    assert len(lines) == ci_annotation.MAX_PARTS and lines[-1].endswith("xENDE")
+    assert all(len(line) <= ci_annotation.PART_CHARS + 100 for line in lines)
+
+
+def test_progress_lines_are_left_out_of_the_annotation() -> None:
+    text = "== a\n....s.F.. [ 10%]\nFAILED a\n"
+    assert ci_annotation.error_commands(text, "x") == ["::error title=x 1/1::== a%0AFAILED a"]
 
 
 def test_windows_does_not_hide_missing_encodings() -> None:

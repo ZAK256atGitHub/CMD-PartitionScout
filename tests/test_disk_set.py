@@ -69,6 +69,15 @@ def describe(segments):
 
 # --- find_lun_files ----------------------------------------------------------
 
+def _ignores_case(folder: Path) -> bool:
+    """Windows finds ``disk.S02`` under ``disk.s02``, and so does VICE there."""
+    (folder / "case.probe").write_bytes(b"")
+    try:
+        return (folder / "CASE.probe").exists()
+    finally:
+        (folder / "case.probe").unlink()
+
+
 def test_find_lun_files_follows_vice_naming(tmp_path: Path) -> None:
     dhd = build_dhd(tmp_path / "disk.dhd", 64)
     write_lun(dhd, 0, 1, 1024)
@@ -77,8 +86,9 @@ def test_find_lun_files_follows_vice_naming(tmp_path: Path) -> None:
     write_lun(dhd, 0, 0, 512)            # .s00 is never used
     write_lun(dhd, 7, 0, 512)            # ID 7 is the host adapter
     write_lun(dhd, 0, 8, 512)            # LUN 8 does not exist
-    write_lun(dhd, 0, 2, 512, letter="S")  # wrong case for a lower-case .dhd
-    (tmp_path / "DISK.s03").write_bytes(bytes(512))  # different stem
+    if not _ignores_case(tmp_path):
+        write_lun(dhd, 0, 2, 512, letter="S")  # wrong case for a lower-case .dhd
+        (tmp_path / "DISK.s03").write_bytes(bytes(512))  # different stem
 
     files = find_lun_files(dhd)
 
@@ -94,7 +104,8 @@ def test_find_lun_files_follows_vice_naming(tmp_path: Path) -> None:
 def test_upper_case_dhd_extension_uses_upper_case_s(tmp_path: Path) -> None:
     dhd = build_dhd(tmp_path / "disk.DHD", 64)
     write_lun(dhd, 0, 1, 512, letter="S")
-    write_lun(dhd, 0, 2, 512, letter="s")
+    if not _ignores_case(tmp_path):
+        write_lun(dhd, 0, 2, 512, letter="s")
 
     assert [f.path.name for f in find_lun_files(dhd)] == ["disk.DHD", "disk.S01"]
 

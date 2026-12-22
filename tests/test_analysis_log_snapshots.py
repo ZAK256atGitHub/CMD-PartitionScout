@@ -12,7 +12,6 @@ Folders differ from run to run; they are replaced by ``<ordner>``.
 from __future__ import annotations
 
 import dataclasses
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -48,8 +47,11 @@ def _replace_folder(value: object, folder: str) -> object:
     if isinstance(value, datetime):
         return value.isoformat()
     if isinstance(value, str):
-        # The snapshots hold "/" behind the folder, on Windows too.
-        return value.replace(folder + os.sep, FOLDER + "/").replace(folder, FOLDER)
+        # The snapshots hold "/" behind the folder, on Windows too; Markdown doubles the backslashes.
+        escaped = folder.replace("\\", "\\\\")
+        for text, separator in ((escaped, "\\\\"), (folder, "\\")):
+            value = value.replace(text + separator, FOLDER + "/").replace(text, FOLDER)
+        return value
     if isinstance(value, dict):
         return {key: _replace_folder(item, folder) for key, item in value.items()}
     if isinstance(value, list):
@@ -103,6 +105,12 @@ def _opened_log(dhd: Path, backend: FakeBackend | None = None) -> AnalysisLog:
     assert manager.open(dhd) == LockResult.SUCCESS
     analysis = analyse_disk_set(manager.current_file, manager.current_files)
     return analysis.open_log(manager.last_attempt, OPENED_AT)
+
+
+def test_folder_is_replaced_in_windows_paths_too() -> None:
+    folder = "C:\\Temp\\x"
+    texts = [folder + "\\a.dhd", "C:\\\\Temp\\\\x\\\\a.dhd", folder]
+    assert _replace_folder(texts, folder) == ["<ordner>/a.dhd", "<ordner>/a.dhd", "<ordner>"]
 
 
 def test_compact_form_covers_every_field_of_the_log() -> None:

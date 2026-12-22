@@ -65,4 +65,21 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]" -c requirements-lock.txt
       # -rs lists every skipped test with its reason (Spec 040 SC-005).
-      - run: python -m pytest -q -rs
+      # One run per file: a test that hangs is stopped after 3 minutes and named with
+      # its stack, and the other files still give their results. Exit code 5 means
+      # that a file has no test for Windows.
+      - name: Run the tests
+        shell: bash
+        run: |
+          status=0
+          for file in tests/test_*.py; do
+            echo "== $file"
+            code=0
+            python -m pytest -q -rs --tb=short -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true "$file" || code=$?
+            if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then status=1; echo "== failed ($code): $file"; fi
+          done > >(tee pytest.log) 2>&1
+          exit "$status"
+      # The log itself can only be read after signing in; an annotation is public.
+      - name: Show the end of the test log as annotation
+        if: failure()
+        run: python -m tools.ci_annotation pytest.log

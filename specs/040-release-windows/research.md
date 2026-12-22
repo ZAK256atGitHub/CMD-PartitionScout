@@ -104,3 +104,10 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
 - Leserecht im Windows-Test: `icacls … /deny *S-1-1-0:(RD)` (Gruppe „Jeder“ über ihre feste Kennung, damit der Test nicht von der Systemsprache abhängt).
 - Suchlauf unter Linux mit nachgestellten Windows-Regeln (gesperrte Datei weder zum Schreiben zu öffnen noch zu löschen oder umzubenennen): kein Test der Anwendung verstößt dagegen. Ein Lauf mit `-X warn_default_encoding` fand danach nur noch eine fehlende Encoding-Angabe, im reinen Linux-Test `test_install_menu_entry.py`.
 - Entpackte echte Abbilder werden unter Windows als Dateien mit Lücken markiert (`tests/real_images.py`), sonst belegt allein `viele_luns` 1,6 GB je Kopie. Ob das greift, zeigt der erste Lauf.
+
+### T011 – Runde 1 (Commit `6673fc2`, 22.12.2026)
+
+- `check` grün. `check_windows` nach 30 Minuten abgebrochen: 576 Tests in einer Minute, dann hing ein Test zwischen `test_mutations.py` und dem Anfang von `test_partition_bar.py`.
+- **Alle zehn Tests der echten Windows-Sperre bestanden** (R3 bestätigt).
+- Gescheitert, alles Annahmen der Tests: verdoppelte Rückstriche im Markdown-Export (20 Log-Vergleiche), Windows unterscheidet bei Dateinamen nicht zwischen Groß- und Kleinschreibung (2 Tests zu LUN-Dateien), feste Obergrenze der Fensterbreite trotz anderer Schrift (1 Test).
+- Für Runde 2: Testdateien laufen einzeln mit Zeitgrenze, nicht ersetzte Dialoge scheitern sofort, das Protokoll erscheint bei Fehlern als öffentliche Anmerkung.
