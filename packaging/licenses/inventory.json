@@ -228,6 +228,51 @@
       "shown": true
     },
     {
+      "name": "libICE und libSM",
+      "version": "aus Ubuntu 24.04 (nur aarch64)",
+      "license_name": "MIT/X11-Lizenz",
+      "source_url": "https://gitlab.freedesktop.org/xorg/lib/libice",
+      "text_file": "ice-sm.txt",
+      "files": [
+        "_internal/libICE.so*",
+        "_internal/libSM.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "libbsd",
+      "version": "0.12.1 aus Ubuntu 24.04 (nur aarch64)",
+      "license_name": "BSD-3-Clause und weitere freie Lizenzen",
+      "source_url": "https://libbsd.freedesktop.org",
+      "text_file": "libbsd.txt",
+      "files": [
+        "_internal/libbsd.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "libmd",
+      "version": "1.1.0 aus Ubuntu 24.04 (nur aarch64)",
+      "license_name": "BSD-3-Clause und weitere freie Lizenzen",
+      "source_url": "https://www.hadrons.org/software/libmd/",
+      "text_file": "libmd.txt",
+      "files": [
+        "_internal/libmd.so*"
+      ],
+      "shown": true
+    },
+    {
+      "name": "libuuid (util-linux)",
+      "version": "2.39.3 aus Ubuntu 24.04 (nur aarch64)",
+      "license_name": "BSD-3-Clause",
+      "source_url": "https://github.com/util-linux/util-linux",
+      "text_file": "libuuid.txt",
+      "files": [
+        "_internal/libuuid.so*"
+      ],
+      "shown": true
+    },
+    {
       "name": "GCC-Laufzeitbibliothek libatomic",
       "version": "aus Ubuntu 22.04 (x86_64) bzw. 24.04 (aarch64)",
       "license_name": "GNU GPL v3 mit GCC Runtime Library Exception",

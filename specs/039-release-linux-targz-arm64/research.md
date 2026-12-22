@@ -110,3 +110,8 @@ Grundlage ist der Stand von Spec 038 (`specs/038-release-linux/research.md`, Rel
 - Release-Text, README und `README.txt` nennen `sha256sum -c SHA256SUMS --ignore-missing`: Anwender laden meist nur ein Paket herunter, ohne die Option meldet `sha256sum` die drei anderen als fehlend.
 - README (beide Sprachen) weist darauf hin, dass tar.gz und aarch64 erst mit dem ersten Release nach 0.1.0 erscheinen; die Seite „latest“ zeigt bis dahin nur das x86_64-AppImage.
 - Eintrag des Skripts in der Bestandsliste mit der Version „wie die Anwendung“ (die Liste erlaubt nur die Platzhalter `{python}` und `{qt}`).
+
+### Nachtrag 22.12.2026 (T024): erster Probebau auf GitHub
+
+- Lauf 51057329681 (`workflow_dispatch` ohne Tag, `master` ba0fdb1): `pruefen` grün; `bauen (linux, x86_64, ubuntu-22.04)` grün (Bau, Bestandsprüfung am entpackten Archiv, beide Starttests), rund 1,5 Minuten; `bauen (linux, aarch64, ubuntu-24.04-arm)` baute AppImage und tar.gz und scheiterte dann wie erwartet an `bestand_pruefen`: `libICE.so.6`, `libSM.so.6`, `libbsd.so.0`, `libmd.so.0` und `libuuid.so.1` ohne Eintrag (Annotation „Bestandsliste“). Qt for Python für aarch64 bindet für X11 die Sitzungsverwaltung (libSM/libICE, dazu libuuid) ein; libbsd und libmd hängen unter 24.04 an den X11-Hilfsbibliotheken.
+- Behoben: Einträge „libICE und libSM“ (`ice-sm.txt`), „libbsd“, „libmd“ und „libuuid (util-linux)“ mit den Copyright-Dateien genau der Paketversionen aus Ubuntu 24.04 (Launchpad: libice 2:1.0.10-1build3, libsm 2:1.2.3-1build3, libbsd 0.12.1-1build1.1, libmd 1.1.0-2build1.1, util-linux 2.39.3-9ubuntu6.7; Texte von changelogs.ubuntu.com).
