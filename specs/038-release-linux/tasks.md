@@ -132,8 +132,8 @@ description: "Task list for Spec 038: Release für Linux"
 
 - [X] T038 `python -m tools.check` grün; `python -m tools.publish check` ohne Funde (FR-020); `python -m tools.mutation` für die geänderten Module in `tools/publish/` laufen lassen, falls sie zum Mutationsumfang gehören (Spec 030)
 - [X] T039 Spec-Status in `specs/038-release-linux/spec.md` auf „Implemented (lokal)“ setzen; Abweichungen vom Plan in `research.md` nachtragen
-- [ ] T040 Nur auf ausdrücklichen Wunsch des Entwicklers: committen auf `develop`, mit `python -m tools.publish an_GitHub_senden "Add Linux release workflow"` senden, Probebau auf GitHub nach quickstart.md 3 (Workflow ohne Tag starten, AppImage aus den Artefakten in Ubuntu 22.04 prüfen)
-- [ ] T041 Nur auf ausdrücklichen Wunsch des Entwicklers: `python -m tools.publish release_erstellen` für `v0.1.0`; Lauf und Release nach quickstart.md 4–5 abnehmen (SC-001 bis SC-003); Ablehnungen nach quickstart.md 6 (SC-005); danach Spec-Status „Implemented“ und Vermerk in `docs/OFFENE_PUNKTE.md`
+- [X] T040 Nur auf ausdrücklichen Wunsch des Entwicklers: committen auf `develop`, mit `python -m tools.publish an_GitHub_senden "Add Linux release workflow"` senden, Probebau auf GitHub nach quickstart.md 3 (Workflow ohne Tag starten, AppImage aus den Artefakten in Ubuntu 22.04 prüfen)
+- [X] T041 Nur auf ausdrücklichen Wunsch des Entwicklers: `python -m tools.publish release_erstellen` für `v0.1.0`; Lauf und Release nach quickstart.md 4–5 abnehmen (SC-001 bis SC-003); Ablehnungen nach quickstart.md 6 (SC-005); danach Spec-Status „Implemented“ und Vermerk in `docs/OFFENE_PUNKTE.md`
 
 ---
 

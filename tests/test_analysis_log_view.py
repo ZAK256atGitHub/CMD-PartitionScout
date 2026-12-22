@@ -222,6 +222,10 @@ def test_entries_with_target_are_recognisable(tmp_path: Path) -> None:
     view._on_item_entered(without_target, 2)
     assert view.tree.viewport().cursor().shape() == Qt.CursorShape.ArrowCursor
 
+    view._on_item_entered(with_target, 2)
+    view.tree.viewportEntered.emit()
+    assert view.tree.viewport().cursor().shape() == Qt.CursorShape.ArrowCursor
+
 
 def test_target_labels_name_the_view() -> None:
     app()

@@ -167,7 +167,7 @@ class AnalysisLogView(QWidget):
         self.tree.itemDoubleClicked.connect(self._on_item_double_clicked)
         self.tree.itemSelectionChanged.connect(self._update_show_button)
         self.tree.itemEntered.connect(self._on_item_entered)
-        self.tree.viewportEntered.connect(self.tree.viewport().unsetCursor)
+        self.tree.viewportEntered.connect(self._on_viewport_entered)
         self.tree.customContextMenuRequested.connect(self._on_context_menu)
         self.copy_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Copy), self.tree)
         self.copy_shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
@@ -253,6 +253,12 @@ class AnalysisLogView(QWidget):
             viewport.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         else:
             viewport.unsetCursor()
+
+    def _on_viewport_entered(self) -> None:
+        # A Python slot: connecting the signal straight to the viewport's
+        # unsetCursor makes PySide warn "Cannot add dynamic method", because
+        # the viewport is a plain QWidget without a Python wrapper.
+        self.tree.viewport().unsetCursor()
 
     def _set_buttons_enabled(self, enabled: bool) -> None:
         for button in (self.expand_button, self.collapse_button, self.copy_button, self.save_button):

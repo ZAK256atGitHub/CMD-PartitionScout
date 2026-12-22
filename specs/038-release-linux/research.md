@@ -126,3 +126,10 @@
 - Behoben: Eintrag „PCRE“ mit `pcre.txt` (Copyright-Datei von libpcre3 2:8.39-13ubuntu0.22.04.1, BSD-3-Clause).
 - Das Protokoll eines Jobs gibt GitHub nur angemeldet heraus. `bestand_pruefen` schreibt seine Fehler im Workflow deshalb zusätzlich als Annotation (`::error title=Bestandsliste::…`), die sich über die öffentliche API lesen lässt.
 - appimagetool warnte, dass `Categories=Utility;System;` zwei Hauptkategorien enthält (Eintrag erscheint womöglich doppelt im Menü); jetzt `Categories=Utility;`.
+- Zweiter Probebau, Lauf 51021767175 (`master` 3a4eb5f): alle Schritte grün, auch `bestand_pruefen` und der Starttest des AppImage auf Ubuntu 22.04; `veroeffentlichen` übersprungen, kein Tag, kein Release. Artefakt `release-linux` 55 MiB, Lauf insgesamt rund 4 Minuten (SC-001: ≤ 30 min).
+
+## Nachtrag 22.12.2026 (T041): Release v0.1.0
+
+- Der Entwickler hat das AppImage des zweiten Probebaus auf dem eigenen System gestartet: läuft.
+- `python -m tools.publish release_erstellen --yes`: Tag `v0.1.0` (kommentiert, No-Reply-Identität) auf `master` 3a4eb5f; der Pre-Push-Schutz prüfte den Tag mit 0 Funden.
+- Der Workflow veröffentlichte das Release rund 6 Minuten nach dem Tag mit `CMD-PartitionScout-0.1.0-x86_64.AppImage` (56 MiB) und `SHA256SUMS`. Nachgeprüft ohne Anmeldung: `sha256sum -c` OK, Selbsttest des heruntergeladenen AppImage bestanden (Version 0.1.0, 23 Lizenzhinweise).
