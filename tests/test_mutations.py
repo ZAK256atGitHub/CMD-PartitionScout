@@ -118,49 +118,44 @@ def test_sweep_values_are_three_distinct_changes() -> None:
 from test_analysis_log import analyse  # noqa: E402  (the evaluation of the app, analyse_disk_set)
 
 # Research R2: one evaluation takes about 1 ms on Linux. The limits only have to
-# notice endless loops; reading fresh images is much slower on Windows (Spec 040).
+# notice endless loops. MAX_SECONDS is computing time: on the Windows runner single
+# evaluations wait for the disk for many seconds (Spec 040). SWEEP_SECONDS is real
+# time and also ends an evaluation that waits forever.
 MAX_SECONDS = 5.0 if sys.platform == "win32" else 0.5
-SWEEP_SECONDS = 600 if sys.platform == "win32" else 60
+SWEEP_SECONDS = 1200 if sys.platform == "win32" else 60
 SCENARIOS = sorted({m.scenario for m in mutations.CATALOG})
 
 
 def _timed_analyse(path: Path):
-    """Evaluate within the time limit.
-
-    A busy computer can hold up a single run (seen on the Windows runner, Spec 040),
-    so a slow evaluation only fails if it is slow again.
-    """
     import time
 
-    times: list[float] = []
-    while True:
-        started = time.perf_counter()
-        log, sources = analyse(path)
-        times.append(time.perf_counter() - started)
-        if times[-1] <= MAX_SECONDS:
-            return log, sources
-        assert len(times) < 2, "Auswertung dauerte zweimal zu lange: " + ", ".join(f"{t:.2f} s" for t in times)
+    started, cpu_started = time.perf_counter(), time.process_time()
+    log, sources = analyse(path)
+    cpu, elapsed = time.process_time() - cpu_started, time.perf_counter() - started
+    assert cpu <= MAX_SECONDS, f"Auswertung rechnete {cpu:.2f} s (Dauer {elapsed:.2f} s)"
+    return log, sources
 
 
-@pytest.mark.parametrize(("durations", "fails"), [((9.0, 0.0), False), ((9.0, 9.0), True)])
-def test_only_repeated_slowness_fails(monkeypatch, tmp_path: Path, durations: tuple[float, ...], fails: bool) -> None:
+@pytest.mark.parametrize("computing", [False, True])
+def test_time_limit_counts_computing_not_waiting(monkeypatch, tmp_path: Path, computing: bool) -> None:
     import time
-
-    clock = [0.0]
-    pending = list(durations)
 
     def slow_analyse(path: Path) -> tuple[str, str]:
-        clock[0] += pending.pop(0)
+        if computing:
+            end = time.process_time() + 0.2
+            while time.process_time() < end:
+                pass
+        else:
+            time.sleep(0.2)
         return "log", "sources"
 
-    monkeypatch.setattr(time, "perf_counter", lambda: clock[0])
+    monkeypatch.setitem(globals(), "MAX_SECONDS", 0.1)
     monkeypatch.setitem(globals(), "analyse", slow_analyse)
-    if fails:
-        with pytest.raises(AssertionError, match="zweimal"):
+    if computing:
+        with pytest.raises(AssertionError, match="rechnete"):
             _timed_analyse(tmp_path)
     else:
         assert _timed_analyse(tmp_path) == ("log", "sources")
-    assert not pending
 
 
 def _pristine(pristine_image, mutation: Mutation, tmp_path: Path) -> Path:

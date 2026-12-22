@@ -113,7 +113,7 @@ def test_jobs_are_linux_and_windows() -> None:
     windows = _job_lines("check_windows")
     assert "    runs-on: windows-2025" in windows
     assert "          architecture: x64" in windows
-    assert "    timeout-minutes: 30" in windows
+    assert "    timeout-minutes: 45" in windows
 
 
 def test_windows_installs_like_linux_and_runs_only_the_tests() -> None:

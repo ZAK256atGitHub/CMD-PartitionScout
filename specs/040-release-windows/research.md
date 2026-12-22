@@ -124,3 +124,10 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
 - `check` grün. Im Protokoll stehen 49 von 50 Testdateien, auch die in Runde 2 nicht lesbaren; die letzte (`test_vice_testdata_units.py`) fehlt, ihr Ergebnis ist offen. Vermutlich endete der Schritt, bevor `tee` alles geschrieben hatte; er wartet jetzt darauf und nennt am Ende die Zahl der Dateien. Alle Korrekturen aus Runde 2 greifen, die zehn Tests der echten Sperre bestehen wieder.
 - Ein Fehler: Im Byte-Durchlauf brauchte eine von 3072 Varianten (`$3053B = $00`) einmal 6,73 s statt höchstens 5 s; im Mittel sind es dort rund 0,12 s. Unter Linux ist dieselbe Variante nicht langsamer als das Original, also vermutlich eine Verzögerung des Runners. Eine zu langsame Auswertung wird jetzt einmal wiederholt und scheitert erst, wenn sie wieder zu lange dauert.
 - Übersprungene Tests (SC-005), alle mit Grund: `flock` (1 Datei), Menü-Skript für Linux (16), Linux-Pakete (5), Leserecht per `chmod` (2, unter Windows durch den `icacls`-Test ersetzt), nur mit `CMD_PS_SLOW=1` (2, auch unter Linux), Hilfstest nur im Unterprozess (1, auch unter Linux).
+
+### T011 – Runde 4 (Commit `722ff2b`, 22.12.2026)
+
+- Protokoll vollständig: 50 Testdateien, 49 davon ohne Fehler, auch die in Runde 3 fehlende `test_vice_testdata_units.py` (270 Tests).
+- Wieder ein Fehler im Byte-Durchlauf, aber bei einer anderen Variante (`$40057 = $FF`, 11,68 s und in der Wiederholung 5,28 s). `test_mutations.py` brauchte zusammen 606 s, der Durchlauf lag damit nahe an seiner Grenze von 600 s. Die Wiederholung aus Runde 3 genügt also nicht.
+- Unter Linux rechnet eine Auswertung nur rund 2 ms. Vermutlich wartet sie unter Windows auf die Festplatte: Der Test schreibt vor jeder Auswertung in das Abbild, und die Signatursuche blendet es danach als Speicherbereich ein (`mmap`). Belegt ist das nicht.
+- Die Grenze je Auswertung zählt jetzt Rechenzeit statt Uhrzeit, die Wiederholung entfällt. Der Durchlauf darf unter Windows 20 Minuten dauern, der Job 45. Alle 3072 Varianten bleiben.

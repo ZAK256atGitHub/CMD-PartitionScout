@@ -5,7 +5,7 @@ Grundlage: Verträge von Spec 035, 038 und 039. Auslöser, Rechte und `veroeffen
 ## `check.yml`
 
 - Job `check` unverändert (Linux, `python -m tools.check`).
-- Neuer Job `check_windows`: `windows-2025`, Python 3.14 x64, `timeout-minutes: 30`, `QT_QPA_PLATFORM: offscreen`, `PYTHONIOENCODING: utf-8`; dieselbe Installation mit Lock-Datei, dann `python -m pytest -q` je Testdatei mit Zeitgrenze je Test (180 s), damit ein hängender Test die übrigen Ergebnisse nicht verdeckt. Scheitert der Schritt, erscheint das Ende des Protokolls als Anmerkung (`tools/ci_annotation.py`), die auch ohne Anmeldung lesbar ist.
+- Neuer Job `check_windows`: `windows-2025`, Python 3.14 x64, `timeout-minutes: 45`, `QT_QPA_PLATFORM: offscreen`, `PYTHONIOENCODING: utf-8`; dieselbe Installation mit Lock-Datei, dann `python -m pytest -q` je Testdatei mit Zeitgrenze je Test (180 s), damit ein hängender Test die übrigen Ergebnisse nicht verdeckt. Scheitert der Schritt, erscheint das Ende des Protokolls als Anmerkung (`tools/ci_annotation.py`), die auch ohne Anmeldung lesbar ist.
 
 ## `release.yml`
 

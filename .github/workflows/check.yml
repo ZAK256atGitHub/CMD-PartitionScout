@@ -46,7 +46,7 @@ jobs:
   # Only the tests: ruff and mypy stay on Linux, where mypy knows fcntl (Spec 040 research R4).
   check_windows:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       QT_QPA_PLATFORM: offscreen
       # Only the output is UTF-8. Python's UTF-8 mode stays off, so that a missing
