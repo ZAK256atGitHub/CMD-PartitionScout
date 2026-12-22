@@ -125,13 +125,42 @@ SCENARIOS = sorted({m.scenario for m in mutations.CATALOG})
 
 
 def _timed_analyse(path: Path):
+    """Evaluate within the time limit.
+
+    A busy computer can hold up a single run (seen on the Windows runner, Spec 040),
+    so a slow evaluation only fails if it is slow again.
+    """
     import time
 
-    started = time.perf_counter()
-    log, sources = analyse(path)
-    elapsed = time.perf_counter() - started
-    assert elapsed <= MAX_SECONDS, f"Auswertung dauerte {elapsed:.2f} s"
-    return log, sources
+    times: list[float] = []
+    while True:
+        started = time.perf_counter()
+        log, sources = analyse(path)
+        times.append(time.perf_counter() - started)
+        if times[-1] <= MAX_SECONDS:
+            return log, sources
+        assert len(times) < 2, "Auswertung dauerte zweimal zu lange: " + ", ".join(f"{t:.2f} s" for t in times)
+
+
+@pytest.mark.parametrize(("durations", "fails"), [((9.0, 0.0), False), ((9.0, 9.0), True)])
+def test_only_repeated_slowness_fails(monkeypatch, tmp_path: Path, durations: tuple[float, ...], fails: bool) -> None:
+    import time
+
+    clock = [0.0]
+    pending = list(durations)
+
+    def slow_analyse(path: Path) -> tuple[str, str]:
+        clock[0] += pending.pop(0)
+        return "log", "sources"
+
+    monkeypatch.setattr(time, "perf_counter", lambda: clock[0])
+    monkeypatch.setitem(globals(), "analyse", slow_analyse)
+    if fails:
+        with pytest.raises(AssertionError, match="zweimal"):
+            _timed_analyse(tmp_path)
+    else:
+        assert _timed_analyse(tmp_path) == ("log", "sources")
+    assert not pending
 
 
 def _pristine(pristine_image, mutation: Mutation, tmp_path: Path) -> Path:

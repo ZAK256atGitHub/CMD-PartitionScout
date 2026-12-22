@@ -118,3 +118,9 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
 - `test_mutations.py`: Der Byte-Durchlauf (3072 Auswertungen) wurde beendet, sehr wahrscheinlich von seiner eigenen Grenze von 60 s; das erklärt vermutlich auch den Hänger in Runde 1. Fünf weitere Tests mit 32-MiB-Abbildern scheiterten, vermutlich an der Grenze von 0,5 s je Auswertung. Beide Grenzen sind unter Windows höher; ob das genügt, zeigt Runde 3.
 - `test_partition_bar.py`: Legende 1109 statt höchstens 800 Pixel breit, wegen der Schrift.
 - `bestand_pruefen` hielt unter Windows jede Datei für ausführbar (`os.access`). Dort entscheiden jetzt die Endungen `.exe`, `.dll` und `.pyd`.
+
+### T011 – Runde 3 (Commit `301e765`, 22.12.2026)
+
+- `check` grün. Im Protokoll stehen 49 von 50 Testdateien, auch die in Runde 2 nicht lesbaren; die letzte (`test_vice_testdata_units.py`) fehlt, ihr Ergebnis ist offen. Vermutlich endete der Schritt, bevor `tee` alles geschrieben hatte; er wartet jetzt darauf und nennt am Ende die Zahl der Dateien. Alle Korrekturen aus Runde 2 greifen, die zehn Tests der echten Sperre bestehen wieder.
+- Ein Fehler: Im Byte-Durchlauf brauchte eine von 3072 Varianten (`$3053B = $00`) einmal 6,73 s statt höchstens 5 s; im Mittel sind es dort rund 0,12 s. Unter Linux ist dieselbe Variante nicht langsamer als das Original, also vermutlich eine Verzögerung des Runners. Eine zu langsame Auswertung wird jetzt einmal wiederholt und scheitert erst, wenn sie wieder zu lange dauert.
+- Übersprungene Tests (SC-005), alle mit Grund: `flock` (1 Datei), Menü-Skript für Linux (16), Linux-Pakete (5), Leserecht per `chmod` (2, unter Windows durch den `icacls`-Test ersetzt), nur mit `CMD_PS_SLOW=1` (2, auch unter Linux), Hilfstest nur im Unterprozess (1, auch unter Linux).

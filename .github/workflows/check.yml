@@ -71,14 +71,20 @@ jobs:
       - name: Run the tests
         shell: bash
         run: |
-          status=0
-          for file in tests/test_*.py; do
-            echo "== $file"
-            code=0
-            python -m pytest -q -rs --tb=short -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true "$file" || code=$?
-            if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then status=1; echo "== failed ($code): $file"; fi
-          done > >(tee pytest.log) 2>&1
-          exit "$status"
+          # A pipe, so that the step waits for tee and the end of the log is complete.
+          {
+            status=0
+            count=0
+            for file in tests/test_*.py; do
+              echo "== $file"
+              code=0
+              python -m pytest -q -rs --tb=short -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true "$file" || code=$?
+              if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then status=1; echo "== failed ($code): $file"; fi
+              count=$((count + 1))
+            done
+            echo "== finished: $count files, status $status"
+            exit "$status"
+          } 2>&1 | tee pytest.log
       # The log itself can only be read after signing in; an annotation is public.
       - name: Show the end of the test log as annotation
         if: failure()
