@@ -174,4 +174,5 @@ Lokaler Probebau von Commit `5dad7c1` in einer frischen venv: `CMD-PartitionScou
   - Dunkelmodus: Links, Fehler, Hinweise und gedämpfte Einträge in Analyse und DevBlock zu dunkel. Neues Modul `item_delegate.py` zeichnet dort hellere Varianten.
   - Stil `windows11`: Er braucht je Zelle etwa 10 Pixel mehr, als Qt für die Spaltenbreite meldet („Einfa...“). `item_delegate.py` gibt 16 Pixel dazu, nur in diesem Stil. Die Spalte „Nr.“ der Analyse richtet sich nach Einrückung und längster Nummer.
 - **Dunkler Grafikbereich**: Er bleibt vorerst hell (Spec 020, FR-017). Entscheidung des Entwicklers: erst das Release, danach eigenes Feature.
-- Offen: Handtest ARM64; längster Pfad und Fundorte der DLLs wurden nicht erfasst; die korrigierte Darstellung ist auf echtem Windows noch zu bestätigen.
+- Offen: Handtest ARM64; längster Pfad und Fundorte der DLLs wurden nicht erfasst.
+- **Nachprüfung** (Commit `afd3fa2`, 22.12.2026): Zweiter Probebau grün (Lauf 51164126483, knapp 22 Minuten), ebenso `check` und `check_windows`. Der Entwickler hat das neue x64-Paket auf Windows 11 angesehen: Text im Infofeld und Links gut lesbar, Werte und Nummern vollständig in den Spalten.

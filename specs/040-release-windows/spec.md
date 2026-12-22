@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented (22.12.2026) – Probebau auf GitHub grün, Handtest auf Windows 11 x64 bestanden; ARM64 von Hand und das nächste Release offen
 
 **Input**: User description: "Windows-Release als portables ZIP für x64 und ARM64 (Erweiterung von Spec 038 „release-linux“ und Spec 039 „release-linux-targz-arm64“; Teil des offenen Punkts „GitHub-Actions-Workflow für die Erstellung von Releases für Windows, macOS und Linux“ in docs/OFFENE_PUNKTE.md). Neu: je ein portables ZIP der eigenständig lauffähigen Anwendung für Windows x64 und Windows ARM64, als weitere Dateien desselben GitHub-Releases und in der gemeinsamen SHA256SUMS. Kein Installer, keine Code-Signatur; README und Release-Notizen erklären die SmartScreen-Warnung und die Prüfsummen. Die Tests werden Windows-tauglich und laufen auf GitHub unter Windows als Bedingung für das Windows-Paket, einschließlich der Dateisperre. App-Symbol in der .exe, kein Konsolenfenster, Selbsttest, Bestandsliste und Lizenzhinweise auch für Windows, Probebau ohne Release wie bisher, Linux-Pakete unverändert. Nicht im Umfang: macOS, Installer, Signatur. Prüfen, ob das Analyse-Log betroffen ist."
 
