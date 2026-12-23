@@ -42,6 +42,7 @@ from cmd_partitionscout.dev_block import (
 from cmd_partitionscout.disk_layout import format_size
 from cmd_partitionscout.disk_set import BLOCK_SIZE, DiskLayout
 from cmd_partitionscout.item_delegate import ERROR_COLOR, MUTED_COLOR, ItemDelegate
+from cmd_partitionscout.macos_look import soften_grid
 
 
 MISSING_MESSAGE = "Kein CMD-HD-Konfigurationsblock gefunden"
@@ -135,6 +136,7 @@ class DevBlockView(QWidget):
         self.drive_table.horizontalHeader().setSectionsClickable(False)
         self.drive_table.setAlternatingRowColors(True)
         self.drive_table.setItemDelegate(ItemDelegate(self.drive_table))
+        soften_grid(self.drive_table)
 
         self.hex_view = QPlainTextEdit()
         self.hex_view.setReadOnly(True)

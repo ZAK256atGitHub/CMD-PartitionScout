@@ -55,6 +55,7 @@ SCREENSHOTS: tuple[Screenshot, ...] = (
     Screenshot("10-analyse-dunkel", "alle_typen", ANALYSIS, dark=True),
     Screenshot("11-ueber", view=ABOUT),
     Screenshot("12-ueber-lizenzen", view=LICENSES),
+    Screenshot("13-analyse-hinweise", "luns_grenze", ANALYSIS, without=".s10"),
 )
 
 
@@ -114,6 +115,20 @@ def _set_colours(dark: bool) -> bool:
     return QApplication.styleHints().colorScheme() == wanted
 
 
+def _scroll_to_first_hint(window: MainWindow) -> None:
+    """Show the icons of hints as well; a log without hints stays at its top."""
+    from PySide6.QtWidgets import QAbstractItemView
+
+    from cmd_partitionscout.analysis_log import HINT, SEVERITY_TEXTS
+
+    tree = window.analysis_log_view.tree
+    for index in range(tree.topLevelItemCount()):
+        item = tree.topLevelItem(index)
+        if item is not None and item.text(1) == SEVERITY_TEXTS[HINT]:
+            tree.scrollToItem(item, QAbstractItemView.ScrollHint.PositionAtTop)
+            return
+
+
 def take(shot: Screenshot, images: Path, target: Path) -> Path:
     """Make one picture; needs a running QApplication."""
     from PySide6.QtWidgets import QApplication
@@ -129,6 +144,8 @@ def take(shot: Screenshot, images: Path, target: Path) -> Path:
             if shot.image:
                 _open(window, unpack(shot, images, Path(folder)))
             widget = _widget(shot, window)
+            if shot.view == ANALYSIS:
+                _scroll_to_first_hint(window)
             for _ in range(5):      # layout, colours and scroll bars settle over several rounds
                 QApplication.processEvents()
             path = target / f"{shot.name}.png"

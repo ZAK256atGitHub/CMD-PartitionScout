@@ -44,6 +44,7 @@ from cmd_partitionscout.item_delegate import (
     ItemDelegate,
     extra_cell_width,
 )
+from cmd_partitionscout.macos_look import info_icon
 
 EMPTY_MESSAGE = "Noch keine Datei geöffnet"
 SHOW_TOOLTIP = "Doppelklick: anzeigen"
@@ -238,7 +239,8 @@ class AnalysisLogView(QWidget):
             HINT: QStyle.StandardPixmap.SP_MessageBoxWarning,
             ERROR: QStyle.StandardPixmap.SP_MessageBoxCritical,
         }[severity]
-        item.setIcon(1, self.style().standardIcon(icon))
+        own_icon = info_icon() if severity == INFO else None
+        item.setIcon(1, own_icon or self.style().standardIcon(icon))
         color = {ERROR: ERROR_COLOR, HINT: HINT_COLOR}.get(severity)
         tooltip = "\n".join([text, *explanations, *([SHOW_TOOLTIP] if target is not None else [])])
         for column in range(len(self.COLUMNS)):

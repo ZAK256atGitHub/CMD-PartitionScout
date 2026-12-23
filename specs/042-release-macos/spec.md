@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: In Umsetzung (lokal fertig am 23.12.2026; Prüflauf und Probebau auf GitHub offen)
+**Status**: In Umsetzung (lokal fertig am 23.12.2026; Prüflauf und Probebau auf GitHub grün; Durchsicht der Fotos offen)
 
 **Input**: User description: "macOS-Release als DMG für Intel (x64) und Apple Silicon (arm64), Erweiterung von Spec 038, 039 und 040. Neu: je ein DMG mit CMD PartitionScout.app, Verknüpfung auf „Programme“ und README.txt (deutsch/englisch), als weitere Dateien desselben GitHub-Releases und in der gemeinsamen SHA256SUMS (acht Pakete oder keines). Mindestversion macOS 14. Kein Apple-Konto: nur Ad-hoc-Signatur, keine Notarisierung; README und Release-Text erklären „Dennoch öffnen“ und die Prüfsumme und weisen darauf hin, dass die Pakete noch nicht von Hand auf einem Mac getestet sind. Eigenes Mac-Symbol auf dunkler, abgerundeter Kachel. Ganze Testsuite unter macOS auf Apple Silicon und Intel. Mehrere Bildschirmfotos verschiedener Testszenarien als Artefakt des Laufs. Bestandsliste, Lizenzhinweise und Selbsttest auch für macOS; Linux- und Windows-Pakete unverändert. Nicht im Umfang: Notarisierung, Universal-Paket, Homebrew, Verknüpfung von .dhd, Tastenkürzel. Prüfen, ob das Analyse-Log betroffen ist."
 

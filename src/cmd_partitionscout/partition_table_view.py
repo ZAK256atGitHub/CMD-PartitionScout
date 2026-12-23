@@ -7,6 +7,7 @@ from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QAbstractItemView, QTableWidget, QTableWidgetItem
 
 from cmd_partitionscout.item_delegate import ItemDelegate
+from cmd_partitionscout.macos_look import soften_grid
 from cmd_partitionscout.partition_model import DeletedEntry, PartitionEntry
 
 
@@ -62,6 +63,7 @@ class PartitionTableView(QTableWidget):
         self.horizontalHeader().setSectionsClickable(False)
         self.setAlternatingRowColors(True)
         self.setItemDelegate(ItemDelegate(self))
+        soften_grid(self)
         self.itemSelectionChanged.connect(self._on_item_selection_changed)
 
     def set_partitions(
