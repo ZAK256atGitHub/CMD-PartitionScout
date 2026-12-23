@@ -126,7 +126,7 @@ def test_windows_installs_like_linux_and_runs_only_the_tests() -> None:
 
 def test_windows_names_a_hanging_test_and_shows_the_log() -> None:
     text = "\n".join(_job_lines("check_windows"))
-    assert "faulthandler_timeout=180" in text and "faulthandler_exit_on_timeout=true" in text
+    assert "faulthandler_timeout=600" in text and "faulthandler_exit_on_timeout=true" in text
     assert "for file in tests/test_*.py; do" in text and 'exit "$status"' in text
     assert "        if: failure()\n        run: python -m tools.ci_annotation pytest.log" in text
 

@@ -1,3 +1,4 @@
+from collections import Counter
 from itertools import pairwise
 
 import pytest
@@ -500,6 +501,16 @@ def _drawn_colors(image) -> set[str]:
     return {image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())}
 
 
+def _area_colors(image) -> set[str]:
+    """Colours that cover at least 1 % of the picture.
+
+    macOS smooths text through nearly every grey, so single pixels of a letter
+    can have the colour of an area (Spec 042).
+    """
+    counts = Counter(image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height()))
+    return {name for name, count in counts.items() if count * 100 >= image.width() * image.height()}
+
+
 def test_empty_view_and_rows_are_dark_in_a_dark_theme() -> None:
     from PySide6.QtWidgets import QApplication
 
@@ -552,12 +563,13 @@ def test_theme_change_recolours_the_view_and_keeps_its_state() -> None:
     changes = []
     view.selection_changed.connect(changes.append)
     light = _picture(view)
+    assert {LIGHT.row_background, LIGHT.information_background} <= _area_colors(light)
     light_row = rows[0].grab().toImage()
 
     for _ in range(2):
         with dark_theme():
             dark = _picture(view)
-            assert not _drawn_colors(dark) & {LIGHT.row_background, LIGHT.information_background}
+            assert not _area_colors(dark) & {LIGHT.row_background, LIGHT.information_background}
             # The highlight reaches the bar and the panel (research R3).
             assert rows[0].placeholder.partition_bar.grab().toImage().pixelColor(1, 40) == QColor(DARK_HIGHLIGHT)
             assert _frame_color(rows[4].information) == QColor(DARK_HIGHLIGHT)
@@ -590,6 +602,6 @@ def test_view_created_dark_becomes_light_and_new_rows_follow() -> None:
     with dark_theme():
         assert _drawn_colors(_picture(view)) == {DARK.row_background}
         view.set_disks([VirtualDisk(disk_number=0, path="/x/d.dhd", size_bytes=1024)])
-        assert LIGHT.row_background not in _drawn_colors(_picture(view))
-    assert DARK.row_background not in _drawn_colors(_picture(view))
+        assert LIGHT.row_background not in _area_colors(_picture(view))
+    assert DARK.row_background not in _area_colors(_picture(view))
     view.close()

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections import Counter
+
 from itertools import pairwise
 import os
 import sys
@@ -406,7 +408,13 @@ def test_unstored_block_tooltip_shows_the_real_size() -> None:
 # --- Spec 015: "not used" blocks -----------------------------------------------
 
 def _colors_in(image, x0: int, x1: int) -> set[str]:
-    return {image.pixelColor(x, y).name() for x in range(x0, x1) for y in range(5, 67)}
+    """Colours that cover at least 1 % of the columns ``x0`` to ``x1``.
+
+    macOS smooths the labels through nearly every grey, so single pixels of a
+    letter can have the colour of a hatch (Spec 042).
+    """
+    counts = Counter(image.pixelColor(x, y).name() for x in range(x0, x1) for y in range(5, 67))
+    return {name for name, count in counts.items() if count * 100 >= (x1 - x0) * 62}
 
 
 def test_unused_block_is_cross_hatched_grey_and_selectable_alone() -> None:

@@ -1859,10 +1859,10 @@ def test_split_survives_reopening_but_not_a_new_window(monkeypatch, tmp_path) ->
     app.processEvents()
     window.top_tabs.setCurrentWidget(window.partition_table_view)
     app.processEvents()
-    assert _area_heights(window)[0] == 430
+    assert abs(_area_heights(window)[0] - 430) <= 1
     window.top_tabs.setCurrentWidget(window.analysis_log_view)
     app.processEvents()
-    assert _area_heights(window)[0] == 220
+    assert abs(_area_heights(window)[0] - 220) <= 1   # rounded from the ratio (macOS: 221)
     window.close()
 
     fresh = _shown_window(app)
