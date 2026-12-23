@@ -7,6 +7,7 @@ checked-in scenario.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -338,6 +339,16 @@ def test_remnants_in_two_following_sectors_are_checked_in() -> None:
     pytest.fail("kein Szenario mit Resten in zwei Folgesektoren (einer davon ohne belegte Einträge)")
 
 
+def _small_files_have_holes(path: Path) -> bool:
+    """Whether the space of a small file can be checked.
+
+    macOS decides by itself: the same 2 MiB copy had holes on an Intel runner and
+    none on Apple silicon (Spec 042). Only large images need them, and those are
+    checked on macOS as well.
+    """
+    return hasattr(path.stat(), "st_blocks") and sys.platform != "darwin"
+
+
 def test_unpack_writes_large_images_sparse(tmp_path: Path) -> None:
     """Spec 023 research R7: unpacked images take hardly any space in tmp_path, content unchanged."""
     import hashlib
@@ -389,7 +400,7 @@ def test_unpack_writes_dhd_and_lun_files_side_by_side(tmp_path: Path, monkeypatc
     for image, data in luns.items():
         unpacked = target / image[:-3]
         assert unpacked.read_bytes() == data
-        if hasattr(unpacked.stat(), "st_blocks"):
+        if _small_files_have_holes(unpacked):
             assert unpacked.stat().st_blocks * 512 < len(data) // 4
 
 
@@ -760,7 +771,7 @@ def test_copy_sparse_keeps_content_and_size_and_leaves_holes(tmp_path: Path) -> 
     assert real_images.copy_sparse(source, target) == target
     assert target.read_bytes() == source.read_bytes()
     assert target.stat().st_size == source.stat().st_size
-    if hasattr(target.stat(), "st_blocks"):
+    if _small_files_have_holes(target):
         assert target.stat().st_blocks * 512 < target.stat().st_size // 4
 
 
