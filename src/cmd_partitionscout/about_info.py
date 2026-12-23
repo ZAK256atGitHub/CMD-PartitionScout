@@ -27,8 +27,8 @@ BUNDLE_INVENTORY = "inventory.json"
 
 
 def package_system() -> str:
-    """The system whose package entries apply: ``windows`` or ``linux`` (Spec 040)."""
-    return "windows" if sys.platform == "win32" else "linux"
+    """The system whose package entries apply: ``windows``, ``macos`` or ``linux`` (Spec 040, Spec 042)."""
+    return {"win32": "windows", "darwin": "macos"}.get(sys.platform, "linux")
 
 
 def application_version() -> str:

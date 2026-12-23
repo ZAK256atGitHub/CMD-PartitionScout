@@ -506,7 +506,7 @@ def test_legend_draws_two_rows_and_is_narrower() -> None:
     assert legend.sizeHint().height() >= 2 * row_height
     assert legend.sizeHint().height() == legend.minimumSizeHint().height()
     assert legend.sizeHint().width() <= 0.65 * _old_single_row_width(legend)
-    if sys.platform != "win32":   # an absolute width depends on the font, wider on Windows (Spec 040)
+    if sys.platform == "linux":   # an absolute width depends on the font of the system (Spec 040, 042)
         assert legend.sizeHint().width() <= 800
     assert legend.minimumSizeHint().width() == 0
     legend.close()

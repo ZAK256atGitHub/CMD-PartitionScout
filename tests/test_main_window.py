@@ -2112,6 +2112,9 @@ def test_help_menu_follows_file_menu_with_about_entries_without_shortcuts() -> N
     assert window.about_qt_action.menuRole() == QAction.MenuRole.AboutQtRole
     assert window.about_action.shortcut().isEmpty()
     assert window.about_qt_action.shortcut().isEmpty()
+    # On macOS all three move into the application menu, "Beenden" once (Spec 042 FR-009).
+    assert window.quit_action.menuRole() == QAction.MenuRole.QuitRole
+    assert window.quit_action.shortcut().isEmpty()
     # The file menu stays as it was (Spec 018).
     assert [a.text() for a in menus[0].menu().actions() if not a.isSeparator()] == [
         "Öffnen",

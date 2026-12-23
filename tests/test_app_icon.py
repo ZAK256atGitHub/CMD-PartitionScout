@@ -18,7 +18,23 @@ from PySide6.QtWidgets import QApplication
 from cmd_partitionscout import app as app_module
 from cmd_partitionscout import app_icon
 from cmd_partitionscout.app_icon import DESKTOP_FILE_NAME, ICON_SIZES, png_name
-from tools.app_icon import ICO_PATH, ICO_SIZES, ICON_DIR, SVG_PATH, ico_bytes, render, source_svg, write_pngs
+from tools.app_icon import (
+    ICNS_ARGB_TYPES,
+    ICNS_PATH,
+    ICNS_PNG_TYPES,
+    ICO_PATH,
+    ICO_SIZES,
+    ICON_DIR,
+    MAC_CANVAS,
+    MAC_TILE,
+    SVG_PATH,
+    icns_bytes,
+    ico_bytes,
+    render,
+    render_mac,
+    source_svg,
+    write_pngs,
+)
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 # Colodore colours of the icon: blue, yellow, brown, three greys, white.
@@ -128,6 +144,64 @@ def test_windows_icon_has_every_size_and_matches_the_svg(qapp: QApplication) -> 
         assert mean < 1.0 and strong <= 0.02, f"{size} px passt nicht – python -m tools.app_icon ausführen"
 
 
+def _unpacked(data: bytes) -> bytes:
+    """The run-length format of ICNS: up to 127 a literal run, from 128 on a repeated byte."""
+    out, position = b"", 0
+    while position < len(data):
+        control = data[position]
+        if control < 128:
+            out += data[position + 1:position + 2 + control]
+            position += control + 2
+        else:
+            out += data[position + 1:position + 2] * (control - 125)
+            position += 2
+    return out
+
+
+def _icns_images(data: bytes) -> dict[str, QImage]:
+    """The images of an ICNS file by type code."""
+    assert data[:4] == b"icns" and struct.unpack_from(">I", data, 4)[0] == len(data)
+    images, position = {}, 8
+    while position < len(data):
+        code, size = data[position:position + 4].decode("ascii"), struct.unpack_from(">I", data, position + 4)[0]
+        block = data[position + 8:position + size]
+        if code in ICNS_ARGB_TYPES:
+            edge = ICNS_ARGB_TYPES[code]
+            assert block[:4] == b"ARGB"
+            alpha, red, green, blue = (_unpacked(block[4:])[i * edge * edge:(i + 1) * edge * edge] for i in range(4))
+            pixels = bytes(value for pixel in zip(blue, green, red, alpha, strict=True) for value in pixel)
+            images[code] = QImage(pixels, edge, edge, QImage.Format.Format_ARGB32).copy()
+        else:
+            images[code] = QImage.fromData(block, "PNG")
+        position += size
+    return images
+
+
+def test_macos_icon_has_every_size_and_matches_the_svg(qapp: QApplication) -> None:
+    """Spec 042 R8: packaging/macos/app-icon.icns, the icon of the macOS app."""
+    sizes = {**ICNS_ARGB_TYPES, **ICNS_PNG_TYPES}
+    assert set(sizes.values()) == {16, 32, 64, 128, 256, 512, 1024}
+    images = _icns_images(ICNS_PATH.read_bytes())
+    assert {code: image.width() for code, image in images.items()} == sizes
+    assert set(_icns_images(icns_bytes())) == set(sizes)
+    for code, image in images.items():
+        if image.width() <= 256:    # the comparison is slow, and the large ones come from the same drawing
+            mean, strong = _difference(image, render_mac(image.width()))
+            assert mean < 1.0 and strong <= 0.02, f"{code} passt nicht – python -m tools.app_icon ausführen"
+
+
+def test_nothing_sticks_out_of_the_tile_of_the_macos_icon(qapp: QApplication) -> None:
+    """macOS 26 puts icons of any other shape on a grey tile."""
+    image = render_mac(256)
+    margin = (MAC_CANVAS - MAC_TILE) // 2 * 256 // MAC_CANVAS
+    for i in range(256):
+        for x, y in ((i, margin - 1), (margin - 1, i), (i, 256 - margin), (256 - margin, i)):
+            assert image.pixelColor(x, y).alpha() == 0
+    corner = margin + 8     # inside the square, outside the round corner, where the lamp comes from
+    assert image.pixelColor(corner, corner).alpha() == 0
+    assert image.pixelColor(128, 128).alpha() == 255
+
+
 def test_icons_are_package_data() -> None:
     project = tomllib.loads((PROJECT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
     patterns = project["tool"]["setuptools"]["package-data"]["cmd_partitionscout"]
@@ -156,6 +230,26 @@ def test_configure_application_sets_window_icon_and_desktop_name(qapp: QApplicat
     finally:
         qapp.setWindowIcon(previous_icon)
         QGuiApplication.setDesktopFileName(previous_name)
+
+
+def test_macos_package_keeps_its_dock_icon(monkeypatch) -> None:
+    """Spec 042 R8: a window icon would replace the icon of the app bundle in the Dock."""
+    icons: list[object] = []
+
+    class FakeApp:
+        setWindowIcon = staticmethod(icons.append)
+
+    monkeypatch.setattr(app_icon, "app_icon", lambda: type("Icon", (), {"isNull": lambda self: False})())
+    monkeypatch.setattr(app_icon.QGuiApplication, "setDesktopFileName", lambda name: None)
+    monkeypatch.setattr(app_icon.sys, "platform", "darwin")
+    app_icon.configure_application(FakeApp())
+    assert len(icons) == 1      # from the sources there is no bundle
+    monkeypatch.setattr(app_icon.sys, "frozen", True, raising=False)
+    app_icon.configure_application(FakeApp())
+    assert len(icons) == 1
+    monkeypatch.setattr(app_icon.sys, "platform", "linux")
+    app_icon.configure_application(FakeApp())
+    assert len(icons) == 2
 
 
 def test_desktop_name_is_the_program_name() -> None:

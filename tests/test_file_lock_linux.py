@@ -1,4 +1,7 @@
-"""The Linux lock backend of ``file_lock.py`` on real files with ``flock``."""
+"""The Linux lock backend of ``file_lock.py`` on real files with ``flock``.
+
+macOS uses the same backend, so these tests run there too (Spec 042 FR-011).
+"""
 
 from __future__ import annotations
 

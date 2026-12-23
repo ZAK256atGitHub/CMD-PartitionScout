@@ -39,7 +39,7 @@ def _run_commands(text: str) -> list[str]:
 
 
 def test_jobs_in_order() -> None:
-    assert list(_jobs()) == ["pruefen", "pruefen_windows", "bauen", "veroeffentlichen"]
+    assert list(_jobs()) == ["pruefen", "pruefen_windows", "pruefen_macos", "bauen", "veroeffentlichen"]
 
 
 def test_triggers_are_version_tags_and_manual_start_only() -> None:
@@ -67,7 +67,7 @@ def test_write_permission_only_in_the_publish_job() -> None:
     assert "\npermissions:\n  contents: read\n" in _head()
     jobs = _jobs()
     assert "contents: write" in jobs["veroeffentlichen"]
-    for name in ("pruefen", "pruefen_windows", "bauen"):
+    for name in ("pruefen", "pruefen_windows", "pruefen_macos", "bauen"):
         assert "contents: write" not in jobs[name]
     assert _text().count("contents: write") == 1
 
@@ -81,7 +81,7 @@ def test_no_secrets_and_only_actions_from_github() -> None:
 
 
 def test_check_job_uses_the_commands_of_check_yml() -> None:
-    # The Linux job; test_windows_check_job_is_the_one_of_check_yml has the other one.
+    # The Linux job; test_other_check_jobs_are_the_ones_of_check_yml has the others.
     check = CHECK_WORKFLOW.read_text(encoding="utf-8").split("\n  check_windows:\n", 1)[0]
     job = _jobs()["pruefen"]
     for command in _run_commands(check):
@@ -94,17 +94,24 @@ def test_check_job_uses_the_commands_of_check_yml() -> None:
     assert "if: env.TAG != ''" in job
 
 
-def test_windows_check_job_is_the_one_of_check_yml() -> None:
-    """Spec 040 FR-010: the same steps, only the checked out state differs."""
-    check = CHECK_WORKFLOW.read_text(encoding="utf-8").split("\n  check_windows:\n", 1)[1].rstrip("\n")
-    job = _jobs()["pruefen_windows"].rstrip("\n")
+def _without_trailing_comments(job: str) -> str:
+    """The job without the comment that belongs to the next one."""
+    return re.sub(r"(\n+  #.*)+$", "", job.rstrip("\n"))
+
+
+@pytest.mark.parametrize("system", ["windows", "macos"])
+def test_other_check_jobs_are_the_ones_of_check_yml(system) -> None:
+    """Spec 040 FR-010, Spec 042 FR-010: the same steps, only the checked out state differs."""
+    text = CHECK_WORKFLOW.read_text(encoding="utf-8").split(f"\n  check_{system}:\n", 1)[1]
+    check = _without_trailing_comments(re.split(r"^  [a-z_]+:\n", text, flags=re.MULTILINE)[0])
+    job = _without_trailing_comments(_jobs()[f"pruefen_{system}"])
     ref = "        with:\n          ref: ${{ inputs.tag || github.ref }}\n"
     assert job.count(ref) == 1
     assert job.replace(ref, "") == check
 
 
-def test_nothing_is_built_before_both_checks_passed() -> None:
-    assert "    needs: [pruefen, pruefen_windows]\n" in _jobs()["bauen"]
+def test_nothing_is_built_before_all_checks_passed() -> None:
+    assert "    needs: [pruefen, pruefen_windows, pruefen_macos]\n" in _jobs()["bauen"]
 
 
 def _matrix_entries() -> list[dict[str, str]]:
@@ -132,6 +139,8 @@ def test_build_job_is_a_matrix_of_all_targets() -> None:
         {"system": "linux", "arch": "aarch64", "runs-on": "ubuntu-24.04-arm", "python-arch": "arm64"},
         {"system": "windows", "arch": "x64", "runs-on": "windows-2025", "python-arch": "x64"},
         {"system": "windows", "arch": "arm64", "runs-on": "windows-11-arm", "python-arch": "arm64"},
+        {"system": "macos", "arch": "x64", "runs-on": "macos-15-intel", "python-arch": "x64"},
+        {"system": "macos", "arch": "arm64", "runs-on": "macos-15", "python-arch": "arm64"},
     ]
     from tools.release import notes
     assert [(entry["system"], entry["arch"]) for entry in _matrix_entries()] == [
@@ -193,6 +202,36 @@ def test_windows_package_is_checked_and_started() -> None:
     assert "QT_QPA_PLATFORM" not in _jobs()["bauen"].split("    steps:\n", 1)[0]
     report = steps["Show the report of the start test"]
     assert "if: always() && matrix.system == 'windows'" in report and 'cat "$WINDOWS_REPORT"' in report
+
+
+def test_macos_package_is_checked_and_started() -> None:
+    """Spec 042 FR-006, FR-012; contracts/release-workflow.md."""
+    steps = _steps()
+    names = ["Copy the app from the DMG", "Check the signature of the app", "Check the inventory of the app",
+             "Start test of the app", "Take pictures of the application", "Take a picture of the screen"]
+    assert [name for name in steps if name in names] == names
+    for name in names:
+        assert "        if: matrix.system == 'macos'\n" in steps[name], name
+    assert "dist/release/*-macos-${{ matrix.arch }}.dmg" in steps[names[0]]
+    folder = re.search(r"MACOS_FOLDER: (.+)", _jobs()["bauen"])
+    assert folder and " " in folder.group(1) and "ü" in folder.group(1)
+    assert "codesign --verify --deep --strict" in steps[names[1]]
+    assert 'bestand_pruefen "$MACOS_FOLDER/CMD PartitionScout.app"' in steps[names[2]]
+    start = steps[names[3]]
+    assert 'CMD_PS_SELBSTTEST: "1"' in start and "timeout-minutes: 3" in start and "QT_QPA_PLATFORM:" not in start
+    assert "shell: bash" in start, "sonst verdeckt tee einen Fehler"
+    for name in names:      # only the picture of the screen may fail
+        assert ("continue-on-error: true" in steps[name]) is (name == names[-1]), name
+
+
+def test_pictures_are_kept_but_never_published() -> None:
+    """Spec 042 FR-013: the publish job only downloads the artifacts release-*."""
+    job = _jobs()["bauen"]
+    assert "name: screenshots-${{ matrix.system }}-${{ matrix.arch }}" in job
+    assert "if: always() && matrix.system == 'macos'" in job
+    assert 'bildschirmfotos "$SCREENSHOTS"' in job
+    assert re.findall(r"pattern: (\S+)", _jobs()["veroeffentlichen"]) == ["release-*"]
+    assert "SCREENSHOTS: build/" in job, "nicht unter dist/release/"
 
 
 def test_publish_job_skips_probe_builds_and_never_shows_half_a_release() -> None:

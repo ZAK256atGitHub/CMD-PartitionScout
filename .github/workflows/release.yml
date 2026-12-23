@@ -1,11 +1,12 @@
-# Builds the Linux packages (AppImage and tar.gz for x86_64 and aarch64) and the
-# Windows packages (ZIP for x64 and arm64) and publishes them as a GitHub release
-# (Spec 038, Spec 039, Spec 040): all six packages or none.
+# Builds the Linux packages (AppImage and tar.gz for x86_64 and aarch64), the
+# Windows packages (ZIP for x64 and arm64) and the macOS packages (DMG for x64 and
+# arm64) and publishes them as a GitHub release
+# (Spec 038, Spec 039, Spec 040, Spec 042): all eight packages or none.
 # Started by a version tag that `python -m tools.publish release_erstellen` pushes,
 # or by hand: with an existing tag like a push of that tag, without a tag as a
 # probe build of master that creates no release. Layout:
-# contracts/release-workflow.md in specs/038-release-linux, specs/039-release-linux-targz-arm64
-# and specs/040-release-windows; tests/test_release_workflow.py
+# contracts/release-workflow.md in specs/038-release-linux, specs/039-release-linux-targz-arm64,
+# specs/040-release-windows and specs/042-release-macos; tests/test_release_workflow.py
 # keeps it in step with check.yml and the version tag rules (tools/publish/versioning.py).
 name: Release
 
@@ -111,12 +112,67 @@ jobs:
         if: failure()
         run: python -m tools.ci_annotation pytest.log
 
-  bauen:
-    needs: [pruefen, pruefen_windows]
+  # Same steps as check_macos in check.yml, on the state of the tag.
+  pruefen_macos:
     strategy:
       fail-fast: false
       matrix:
-        # The targets of tools/release/notes.py; macOS comes later (Spec 038 FR-006).
+        include:
+          # Fixed versions like for the packages in release.yml (Spec 042 research R1).
+          - arch: arm64
+            runs-on: macos-15
+          - arch: x64
+            runs-on: macos-15-intel
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 45
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          architecture: ${{ matrix.arch }}
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]" -c requirements-lock.txt
+      # -rs lists every skipped test with its reason (Spec 042 SC-005).
+      # One run per file: a test that hangs is stopped after 3 minutes and named with
+      # its stack, and the other files still give their results. Exit code 5 means
+      # that a file has no test for macOS.
+      - name: Run the tests
+        shell: bash
+        run: |
+          # A pipe, so that the step waits for tee and the end of the log is complete.
+          {
+            status=0
+            count=0
+            for file in tests/test_*.py; do
+              echo "== $file"
+              code=0
+              python -m pytest -q -rs --tb=short -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true "$file" || code=$?
+              if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then status=1; echo "== failed ($code): $file"; fi
+              count=$((count + 1))
+            done
+            echo "== finished: $count files, status $status"
+            exit "$status"
+          } 2>&1 | tee pytest.log
+      # The log itself can only be read after signing in; an annotation is public.
+      - name: Show the end of the test log as annotation
+        if: failure()
+        run: python -m tools.ci_annotation pytest.log
+
+  bauen:
+    needs: [pruefen, pruefen_windows, pruefen_macos]
+    strategy:
+      fail-fast: false
+      matrix:
+        # The targets of tools/release/notes.py.
         include:
           # ubuntu-22.04 for glibc 2.35: the packages run on that and newer systems (Spec 038 research R2).
           - system: linux
@@ -138,6 +194,15 @@ jobs:
             arch: arm64
             runs-on: windows-11-arm
             python-arch: arm64
+          # The oldest macOS GitHub offers, closest to the minimum 14.4 (Spec 042 research R1, R2).
+          - system: macos
+            arch: x64
+            runs-on: macos-15-intel
+            python-arch: x64
+          - system: macos
+            arch: arm64
+            runs-on: macos-15
+            python-arch: arm64
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 30
     env:
@@ -145,6 +210,9 @@ jobs:
       # Unpacked on Windows into a folder with a space and an umlaut (Spec 040 US1).
       WINDOWS_FOLDER: build/Prüf Ordner
       WINDOWS_REPORT: build/selbsttest.txt
+      # The same for the app from the DMG (Spec 042 US1).
+      MACOS_FOLDER: build/Prüf Ordner
+      SCREENSHOTS: build/screenshots
     steps:
       - uses: actions/checkout@v7
         with:
@@ -249,6 +317,67 @@ jobs:
           else
             python -m tools.ci_annotation "$WINDOWS_REPORT"
           fi
+
+      # macOS: the checks use the app copied out of the DMG as published (Spec 042
+      # contracts/release-workflow.md).
+      - name: Copy the app from the DMG
+        if: matrix.system == 'macos'
+        run: |
+          mkdir -p "$MACOS_FOLDER" "$RUNNER_TEMP/dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" dist/release/*-macos-${{ matrix.arch }}.dmg
+          test -L "$RUNNER_TEMP/dmg/Applications"
+          test -f "$RUNNER_TEMP/dmg/README.txt"
+          ditto "$RUNNER_TEMP/dmg/CMD PartitionScout.app" "$MACOS_FOLDER/CMD PartitionScout.app"
+          hdiutil detach "$RUNNER_TEMP/dmg" || hdiutil detach -force "$RUNNER_TEMP/dmg"
+
+      - name: Check the signature of the app
+        if: matrix.system == 'macos'
+        run: codesign --verify --deep --strict --verbose=2 "$MACOS_FOLDER/CMD PartitionScout.app"
+
+      - name: Check the inventory of the app
+        if: matrix.system == 'macos'
+        run: python -m tools.release bestand_pruefen "$MACOS_FOLDER/CMD PartitionScout.app"
+
+      # QT_QPA_PLATFORM stays unset, so that libqcocoa.dylib really loads. macOS has no
+      # timeout command, so the step has the limit (research R11).
+      - name: Start test of the app
+        if: matrix.system == 'macos'
+        # bash sets pipefail, so a failed start is not hidden by tee.
+        shell: bash
+        timeout-minutes: 3
+        env:
+          CMD_PS_SELBSTTEST: "1"
+        run: |
+          "$MACOS_FOLDER/CMD PartitionScout.app/Contents/MacOS/cmd-partitionscout" 2>&1 | tee selbsttest.log
+
+      - name: Show the output of the start test as annotation
+        if: failure() && matrix.system == 'macos' && hashFiles('selbsttest.log') != ''
+        run: python -m tools.ci_annotation selbsttest.log
+
+      # Pictures instead of a test by hand, never part of the release (FR-013).
+      - name: Take pictures of the application
+        if: matrix.system == 'macos'
+        timeout-minutes: 5
+        run: python -m tools.release bildschirmfotos "$SCREENSHOTS"
+
+      # The packaged app with menu bar, window frame and Dock; may fail (research R10).
+      - name: Take a picture of the screen
+        if: matrix.system == 'macos'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          "$MACOS_FOLDER/CMD PartitionScout.app/Contents/MacOS/cmd-partitionscout" &
+          app=$!
+          sleep 10
+          screencapture -x "$SCREENSHOTS/00-bildschirm.png"
+          kill "$app"
+
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.system == 'macos'
+        with:
+          name: screenshots-${{ matrix.system }}-${{ matrix.arch }}
+          path: ${{ env.SCREENSHOTS }}
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v7
         with:

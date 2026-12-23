@@ -2,9 +2,11 @@
 
 ``version_pruefen TAG`` compares a tag with the version in pyproject.toml,
 ``notizen VERSION`` prints the release notes, ``bauen`` builds the packages of
-the running system and architecture (AppImage and tar.gz, or the Windows ZIP), ``pruefsummen FOLDER`` writes SHA256SUMS
+the running system and architecture (AppImage and tar.gz, the Windows ZIP or
+the macOS DMG), ``pruefsummen FOLDER`` writes SHA256SUMS
 over the packages of all architectures (Spec 039), ``bestand_pruefen FOLDER``
-checks the inventory of shipped components and ``qt_hinweise QTSOURCES`` writes
+checks the inventory of shipped components, ``bildschirmfotos FOLDER`` takes
+pictures of the application (Spec 042) and ``qt_hinweise QTSOURCES`` writes
 the notices of Qt's third-party components.
 Messages are German. Exit codes: 0 success, 1 check failed, 2 usage error.
 """
@@ -68,15 +70,17 @@ def parser() -> argparse.ArgumentParser:
     check.add_argument("tag", metavar="TAG")
     text = commands.add_parser("notizen", help="Text des Releases ausgeben")
     text.add_argument("version", metavar="VERSION")
-    build = commands.add_parser("bauen", 
-                                  help="Pakete für das laufende System bauen: AppImage und tar.gz oder ZIP (dist/release/)")
+    build = commands.add_parser("bauen",
+                                  help="Pakete für das laufende System bauen: AppImage und tar.gz, ZIP oder DMG (dist/release/)")
     build.add_argument("--installieren", action="store_true",
                        help="Bau-Umgebung selbst einrichten (pip install --no-deps); ohne nur prüfen")
     build.add_argument("--probe", action="store_true", help="Probebau: Dateiname mit Zusatz -probe")
     sums = commands.add_parser("pruefsummen", help="SHA256SUMS über alle Dateien eines Ordners schreiben")
     sums.add_argument("folder", metavar="ORDNER", type=Path)
-    inventory = commands.add_parser("bestand_pruefen", help="Bestandsliste gegen einen PyInstaller-Ordner prüfen")
+    inventory = commands.add_parser("bestand_pruefen", help="Bestandsliste gegen einen PyInstaller-Ordner oder eine App prüfen")
     inventory.add_argument("folder", metavar="ORDNER", type=Path)
+    pictures = commands.add_parser("bildschirmfotos", help="Fotos der Anwendung mit den Testabbildern speichern")
+    pictures.add_argument("folder", metavar="ORDNER", type=Path)
     qt = commands.add_parser("qt_hinweise", help="Hinweise der Qt-Drittbestandteile aus den Qt-Quellen erzeugen")
     qt.add_argument("sources", metavar="QTQUELLEN", type=Path, help="Ordner mit den entpackten Qt-Quellen")
     return main
@@ -102,6 +106,10 @@ def run(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     if args.command == "bestand_pruefen":
         from tools.release import inventory
         return inventory.run_check(args.folder, PROJECT_DIR, out, err)
+    if args.command == "bildschirmfotos":
+        from tools.release import screenshots
+        screenshots.take_all(PROJECT_DIR, args.folder, out)
+        return EXIT_OK
     from tools.release import qt_notices
     qt_notices.write_notices(args.sources, PROJECT_DIR, out)
     return EXIT_OK

@@ -28,6 +28,7 @@ REPORT_VARIABLE = "CMD_PS_SELBSTTEST_BERICHT"
 PLATFORM_PLUGINS: dict[str, dict[str, str]] = {
     "linux": {"xcb": "libqxcb.so", "wayland": "libqwayland*.so"},
     "windows": {"windows": "qwindows.dll"},
+    "macos": {"cocoa": "libqcocoa.dylib"},
 }
 
 

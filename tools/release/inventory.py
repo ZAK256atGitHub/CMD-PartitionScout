@@ -27,13 +27,17 @@ PLACEHOLDERS = ("{python}", "{qt}")
 PLATFORM_PLUGINS: dict[str, dict[str, str]] = {
     "linux": {"xcb": "libqxcb.so", "wayland": "libqwayland*.so"},
     "windows": {"windows": "qwindows.dll"},
+    "macos": {"cocoa": "libqcocoa.dylib"},
 }
 PLATFORMS_DIR = {
     "linux": "_internal/PySide6/Qt/plugins/platforms",
     "windows": "_internal/PySide6/plugins/platforms",
+    "macos": "Contents/Frameworks/PySide6/Qt/plugins/platforms",
 }
+# Where the metadata of the Python packages lie: PyInstaller's folder, or the app on macOS.
+METADATA_DIRS = ("_internal", "Contents/Resources")
 SYSTEMS = tuple(PLATFORM_PLUGINS)
-LIBRARY = re.compile(r"\.so(\.\d+)*$|\.(dll|pyd|exe)$", re.IGNORECASE)
+LIBRARY = re.compile(r"\.so(\.\d+)*$|\.(dll|pyd|exe|dylib)$", re.IGNORECASE)
 # On Windows os.access reports every file as executable; the endings above decide there.
 HAS_EXECUTABLE_BIT = os.name != "nt"
 QT_CORE_FILE = re.compile(r"^libQt6Core\.so\.(\d+\.\d+\.\d+)$")
@@ -183,7 +187,7 @@ def shipped_files(folder: Path) -> list[str]:
 
 def qt_version_in(folder: Path) -> str | None:
     """Qt version of the package: metadata of PySide6_Essentials, else the file name of libQt6Core."""
-    for info in sorted((folder / "_internal").glob("*.dist-info")):
+    for info in sorted(info for name in METADATA_DIRS for info in (folder / name).glob("*.dist-info")):
         if info.name.lower().startswith("pyside6_essentials-"):
             metadata = info / "METADATA"
             if metadata.is_file():
@@ -241,13 +245,14 @@ def _annotate(problems: list[str], result: FolderCheck) -> None:
 
 
 def current_system() -> str:
-    return "windows" if sys.platform == "win32" else "linux"
+    return {"win32": "windows", "darwin": "macos"}.get(sys.platform, "linux")
 
 
 def run_check(folder: Path, project: Path, out: TextIO, err: TextIO, system: str | None = None) -> int:
     """``bestand_pruefen``: exit code 0 if everything is covered, 1 otherwise (contracts/inventory.md).
 
-    ``system`` is the one the folder was built for, by default the running one.
+    ``system`` is the one the folder was built for, by default the running one. For macOS
+    the folder is the app itself (Spec 042).
     """
     system = system or current_system()
     path = project / INVENTORY

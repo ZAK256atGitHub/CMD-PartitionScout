@@ -113,8 +113,8 @@ description: "Aufgaben für Spec 041 – Dunkler Grafikbereich"
 - [X] T023 [P] `docs/SPEC_ABDECKUNG.md`: Abschnitt 041 ergänzen; im Abschnitt 020 FR-017 als abgelöst durch 041 eintragen und umbenannte Tests nachziehen
 - [X] T024 [P] `specs/020-grafik-windows-stil/spec.md`: Hinweis, dass Spec 041 FR-017 ablöst und für den dunklen Modus eigene Farben festlegt
 - [X] T025 Bilder des dunklen Modus aus dem Skript von T001 erzeugen und dem Entwickler zur Beurteilung der Farbwerte zeigen
-- [ ] T026 Handtest durch den Entwickler nach `quickstart.md` unter Linux und Windows 11 (SC-005); Farbwünsche nur in `DARK` umsetzen, danach T022 wiederholen – Linux (XFCE) bestanden am 23.12.2026, keine Farbwünsche für dunkel, im hellen Modus `unused_hatch` auf `#6c6c6c` abgedunkelt; Windows 11 offen
-- [ ] T027 Nach dem Handtest den Punkt „Dunkler Grafikbereich“ in `docs/OFFENE_PUNKTE.md` abhaken und den Status in `specs/041-dark-graphic-area/spec.md` setzen
+- [X] T026 Handtest durch den Entwickler nach `quickstart.md` unter Linux und Windows 11 (SC-005); Farbwünsche nur in `DARK` umsetzen, danach T022 wiederholen – Linux (XFCE) bestanden am 23.12.2026, keine Farbwünsche für dunkel, im hellen Modus `unused_hatch` auf `#6c6c6c` abgedunkelt; Windows 11 (x64) bestanden am 23.12.2026
+- [X] T027 Nach dem Handtest den Punkt „Dunkler Grafikbereich“ in `docs/OFFENE_PUNKTE.md` abhaken und den Status in `specs/041-dark-graphic-area/spec.md` setzen
 
 ---
 

@@ -184,7 +184,7 @@ Die Anmeldung bei GitHub fragt `git` selbst ab (Token, Passwortspeicher oder SSH
 
 ### Nach dem Senden: Prüflauf auf GitHub (Spec 035)
 
-Jeder Push auf `master` startet auf GitHub den Workflow „Checks“ (`.github/workflows/check.yml`): frische Installation mit `requirements-lock.txt` und `python -m tools.check` unter Linux mit Python 3.14, dazu im Job `check_windows` nur die Tests unter Windows (Spec 040). Das Ergebnis steht auf der Seite „Actions“ des Repos; ohne Anmeldung lässt es sich auch abfragen:
+Jeder Push auf `master` startet auf GitHub den Workflow „Checks“ (`.github/workflows/check.yml`): frische Installation mit `requirements-lock.txt` und `python -m tools.check` unter Linux mit Python 3.14, dazu nur die Tests im Job `check_windows` unter Windows (Spec 040) und im Job `check_macos` unter macOS auf Apple Silicon und Intel (Spec 042). Das Ergebnis steht auf der Seite „Actions“ des Repos; ohne Anmeldung lässt es sich auch abfragen:
 
 ```bash
 curl -s "https://api.github.com/repos/ZAK256atGitHub/CMD-PartitionScout/actions/runs?branch=master&per_page=1"
@@ -194,7 +194,7 @@ Erwartet: `head_sha` gleich dem neuen `master`-Commit, `status` `completed`, `co
 
 - **Rot:** Im Protokoll des Laufs den Schritt `python -m tools.check` (Zusammenfassung „Ergebnis“) bzw. die Installation ansehen, den Fehler lokal auf `develop` beheben, `tools.check` laufen lassen und neu senden. Der Lauf blockiert nichts: `master` ist dann schon gesendet.
 - **Wiederholen ohne neuen Stand:** Actions → „Checks“ → „Run workflow“ → Branch `master`.
-- ruff und mypy laufen nur unter Linux, die Tests unter Linux und Windows (rund 20 bis 30 Minuten), jeweils mit Python 3.14; macOS und ältere Python-Versionen sind ein offener Punkt.
+- ruff und mypy laufen nur unter Linux, die Tests unter Linux, Windows (rund 20 bis 30 Minuten) und macOS, jeweils mit Python 3.14; ältere Python-Versionen sind ein offener Punkt.
 
 ### Pre-Push-Schutz
 
@@ -210,13 +210,13 @@ Erwartet: `head_sha` gleich dem neuen `master`-Commit, `status` `completed`, `co
 
 ## Release erstellen: `release_erstellen` (Spec 038)
 
-Ein Release ist ein gesendeter Stand von `master` mit einem Versions-Tag `vX.Y.Z`. Den Tag setzt **nur** dieser Befehl, und nur auf ausdrücklichen Wunsch; Tags von Hand gibt es nicht. Aus dem Tag baut der Workflow „Release“ (`.github/workflows/release.yml`) sechs Pakete und legt das Release auf GitHub an: für Linux je ein AppImage und ein tar.gz für x86_64 und aarch64 (Spec 039), für Windows je ein portables ZIP für x64 und ARM64 (Spec 040, nicht signiert). macOS folgt später.
+Ein Release ist ein gesendeter Stand von `master` mit einem Versions-Tag `vX.Y.Z`. Den Tag setzt **nur** dieser Befehl, und nur auf ausdrücklichen Wunsch; Tags von Hand gibt es nicht. Aus dem Tag baut der Workflow „Release“ (`.github/workflows/release.yml`) acht Pakete und legt das Release auf GitHub an: für Linux je ein AppImage und ein tar.gz für x86_64 und aarch64 (Spec 039), für Windows je ein portables ZIP für x64 und ARM64 (Spec 040, nicht signiert), für macOS je ein DMG für Intel (x64) und Apple Silicon (arm64) (Spec 042, ad hoc signiert, nicht von Apple beglaubigt).
 
 ### Ablauf
 
 1. **Version anheben** in `pyproject.toml` (`version = "X.Y.Z"`) auf `develop`, committen.
 2. **Senden** wie gewohnt mit `an_GitHub_senden` und warten, bis der Prüflauf „Checks“ grün ist.
-3. **Probebau (empfohlen):** Actions → „Release“ → „Run workflow“, Feld „tag“ leer lassen. Der Lauf prüft und baut den aktuellen `master` und legt die Pakete nur als Artefakte des Laufs ab (`release-linux-x86_64`, `release-linux-aarch64`, `release-windows-x64`, `release-windows-arm64`, Dateinamen mit `-probe`), ohne Tag und ohne Release. Er dauert rund 30 Minuten, fast nur wegen der Windows-Tests. Der Probebau ist der einzige Weg, die Pakete für aarch64 und Windows vor einem Release zu prüfen.
+3. **Probebau (empfohlen):** Actions → „Release“ → „Run workflow“, Feld „tag“ leer lassen. Der Lauf prüft und baut den aktuellen `master` und legt die Pakete nur als Artefakte des Laufs ab (`release-linux-x86_64`, `release-linux-aarch64`, `release-windows-x64`, `release-windows-arm64`, `release-macos-x64`, `release-macos-arm64`, Dateinamen mit `-probe`), ohne Tag und ohne Release. Er dauert rund 30 Minuten, fast nur wegen der Windows-Tests. Der Probebau ist der einzige Weg, die Pakete für aarch64, Windows und macOS vor einem Release zu prüfen. Für macOS legt er zusätzlich Bildschirmfotos ab (`screenshots-macos-x64`, `screenshots-macos-arm64`): das Hauptfenster mit verschiedenen Testabbildern, hell und dunkel, und wenn möglich ein Foto des ganzen Bildschirms. Sie ersetzen den fehlenden Handtest nicht, zeigen aber Fehler der Darstellung; ins Release kommen sie nie.
 4. **Release erstellen:**
 
    ```bash
@@ -241,9 +241,9 @@ Exit-Codes: `0` gesendet oder Rückfrage verneint, `2` Voraussetzung fehlt, `3` 
 
 ### Was der Workflow tut
 
-1. **Prüfen** (Ubuntu 24.04): Tag und Version in `pyproject.toml` passen zusammen (`python -m tools.release version_pruefen`), dann `python -m tools.check` wie beim Prüflauf.
-2. **Bauen**, als Matrix auf vier Runnern. **Linux:** x86_64 auf Ubuntu 22.04 (glibc 2.35, damit das Paket auch auf älteren Distributionen läuft), aarch64 auf `ubuntu-24.04-arm` (glibc 2.39; Qt for Python gibt es für ARM nur ab glibc 2.39). Je Runner: Python 3.14, Qt-Pakete aus `requirements-lock.txt`, PyInstaller und `appimagetool` in festen Versionen mit Prüfsummen (`python -m tools.release bauen --installieren`) erzeugen AppImage und tar.gz. Das tar.gz wird entpackt; daran laufen `bestand_pruefen` (jede mitgelieferte Bibliothek muss in `packaging/licenses/inventory.json` stehen, die Anbindungen für X11 und Wayland müssen dabei sein) und je ein Starttest des AppImage und des entpackten Programms ohne Bildschirm (`CMD_PS_SELBSTTEST=1`). **Windows** (x64 und ARM64, je auf einem Runner dieser Architektur): `bauen` erzeugt das ZIP; es wird in einen Ordner mit Leerzeichen und Umlaut entpackt, dann laufen dort `bestand_pruefen` und der Starttest.
-3. **Veröffentlichen** (nur mit Tag, nur wenn alle vier Runner grün sind): `python3 -m tools.release pruefsummen` schreibt eine `SHA256SUMS` über alle sechs Pakete; dann das Release erst als Entwurf mit allen Dateien, danach veröffentlicht. Scheitert ein Schritt vorher, auch nur auf einer Architektur, entsteht kein Release; ein schon veröffentlichtes Release wird nie überschrieben.
+1. **Prüfen** (Ubuntu 24.04): Tag und Version in `pyproject.toml` passen zusammen (`python -m tools.release version_pruefen`), dann `python -m tools.check` wie beim Prüflauf. Daneben laufen die Tests unter Windows und auf beiden Macs; gebaut wird erst, wenn alles grün ist.
+2. **Bauen**, als Matrix auf sechs Runnern. **Linux:** x86_64 auf Ubuntu 22.04 (glibc 2.35, damit das Paket auch auf älteren Distributionen läuft), aarch64 auf `ubuntu-24.04-arm` (glibc 2.39; Qt for Python gibt es für ARM nur ab glibc 2.39). Je Runner: Python 3.14, Qt-Pakete aus `requirements-lock.txt`, PyInstaller und `appimagetool` in festen Versionen mit Prüfsummen (`python -m tools.release bauen --installieren`) erzeugen AppImage und tar.gz. Das tar.gz wird entpackt; daran laufen `bestand_pruefen` (jede mitgelieferte Bibliothek muss in `packaging/licenses/inventory.json` stehen, die Anbindungen für X11 und Wayland müssen dabei sein) und je ein Starttest des AppImage und des entpackten Programms ohne Bildschirm (`CMD_PS_SELBSTTEST=1`). **Windows** (x64 und ARM64, je auf einem Runner dieser Architektur): `bauen` erzeugt das ZIP; es wird in einen Ordner mit Leerzeichen und Umlaut entpackt, dann laufen dort `bestand_pruefen` und der Starttest. **macOS** (`macos-15-intel` und `macos-15`): `bauen` erzeugt das DMG; die App wird daraus in einen Ordner mit Leerzeichen und Umlaut kopiert, dann laufen die Prüfung der Signatur (`codesign --verify`), `bestand_pruefen`, der Starttest und die Bildschirmfotos (`python -m tools.release bildschirmfotos ORDNER`).
+3. **Veröffentlichen** (nur mit Tag, nur wenn alle sechs Runner grün sind): `python3 -m tools.release pruefsummen` schreibt eine `SHA256SUMS` über alle acht Pakete; dann das Release erst als Entwurf mit allen Dateien, danach veröffentlicht. Scheitert ein Schritt vorher, auch nur auf einer Architektur, entsteht kein Release; ein schon veröffentlichtes Release wird nie überschrieben.
 
 Wiederholen ohne neuen Tag: Actions → „Release“ → „Run workflow“ mit dem vorhandenen Tag im Feld „tag“, z. B. wenn GitHub selbst gestört war.
 
@@ -251,7 +251,7 @@ Wiederholen ohne neuen Tag: Actions → „Release“ → „Run workflow“ mit
 
 Den Fehler auf `develop` beheben, die **PATCH-Version erhöhen** (z. B. 0.1.0 → 0.1.1), senden und `release_erstellen` erneut aufrufen. Der rote Tag bleibt stehen; er hat kein Release. Lag es nur an GitHub (z. B. kein arm64-Runner frei), reicht ein neuer Start mit dem vorhandenen Tag (siehe oben).
 
-Meldet `bestand_pruefen` auf einer Architektur eine Bibliothek ohne Eintrag (die Fehler stehen auch als Annotation „Bestandsliste“ am Lauf), den Eintrag samt Lizenztext in `packaging/licenses/` ergänzen; den Text liefert bei Linux die Copyright-Datei des Ubuntu-Pakets dieser Version (`/usr/share/doc/<paket>/copyright`), bei Windows das Projekt, aus dem die DLL stammt (meist von Python oder Qt mitgebracht; Versionen der Python-DLLs in `PCbuild/get_externals.bat` von CPython). Das Feld `systems` des Eintrags nennt das System.
+Meldet `bestand_pruefen` auf einer Architektur eine Bibliothek ohne Eintrag (die Fehler stehen auch als Annotation „Bestandsliste“ am Lauf), den Eintrag samt Lizenztext in `packaging/licenses/` ergänzen; den Text liefert bei Linux die Copyright-Datei des Ubuntu-Pakets dieser Version (`/usr/share/doc/<paket>/copyright`), bei Windows das Projekt, aus dem die DLL stammt (meist von Python oder Qt mitgebracht; Versionen der Python-DLLs in `PCbuild/get_externals.bat` von CPython), bei macOS ebenso (Versionen der Bibliotheken im Python von python.org in `Mac/BuildScript/build-installer.py` von CPython). Das Feld `systems` des Eintrags nennt das System.
 
 Startet ein Job nicht, weil GitHub gerade keinen passenden Runner frei hat oder dieser ausfällt, den Lauf auf der Actions-Seite mit „Re-run failed jobs“ wiederholen; der Tag bleibt dabei unverändert.
 

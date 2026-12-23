@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Implemented (23.12.2026) – Handtest unter Linux bestanden, unter Windows 11 offen
+**Status**: Implemented (23.12.2026) – Handtest unter Linux und Windows 11 bestanden
 
 **Input**: User description: "Dunkler Grafikbereich (Spec 041): Der Grafikbereich der Anwendung soll im dunklen Modus ebenfalls dunkel dargestellt werden. Vorgaben aus docs/OFFENE_PUNKTE.md und Spec 040 berücksichtigen."
 

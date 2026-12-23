@@ -22,7 +22,7 @@ The user interface is in German.
 
 - Read only for now: no creating, deleting or editing of partitions, no editing of the image.
 - The contents of partitions (directories, files) are not shown yet.
-- Runs on Linux and Windows; developed on Linux, the automatic tests run on both. macOS is planned.
+- Runs on Linux, Windows and macOS; developed on Linux, the automatic tests run on all three. The macOS packages have not been tested by hand yet.
 
 ## Background
 
@@ -103,9 +103,31 @@ tar -xzf CMD-PartitionScout-*.tar.gz
 - If the AppImage is already in the menu through Gear Lever or a similar tool, there may be two entries; remove one of them.
 - The Qt libraries are separate files in `_internal/` and can be replaced there (LGPL).
 
-„Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ lists every component the packages ship, with its license.
+### macOS: DMG
 
-There are no packages for macOS yet.
+For macOS there are ready-made DMG files on the [releases page](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest), starting with the first release after 0.2.0. They bring Python and Qt along, nothing to install. Apple menu → „About This Mac“ shows which one you need:
+
+| File | About This Mac | Requires |
+|---|---|---|
+| `CMD-PartitionScout-<version>-macos-arm64.dmg` | „Chip“: Apple M1 or later (Apple silicon) | macOS 14.4 or later |
+| `CMD-PartitionScout-<version>-macos-x64.dmg` | „Processor“: Intel | macOS 14.4 or later |
+
+1. Download and open the DMG file, then drag „CMD PartitionScout“ onto „Applications“.
+2. Open the app there. macOS blocks the first start, because the app is not notarized by Apple. Close the message without moving the app to the Trash.
+3. Open „System Settings“ → „Privacy & Security“ and scroll down. Next to the note about „CMD PartitionScout“ click „Open Anyway“ and confirm. This is needed only once. The entry appears only after the first attempt to start the app and stays for about an hour.
+
+**Check the download:** This command in the download folder shows the checksum of the file. It must match the one in the file `SHA256SUMS` on the releases page:
+
+```bash
+shasum -a 256 CMD-PartitionScout-<version>-macos-arm64.dmg
+```
+
+The macOS packages are checked automatically, but have not been tested by hand on a Mac yet. Please report your experience as an [issue](https://github.com/ZAK256atGitHub/CMD-PartitionScout/issues).
+
+- To remove the program, move the app to the Trash.
+- The Qt libraries are separate files in the app below `Contents/Frameworks/PySide6/Qt/lib` and can be replaced there (LGPL). The file `README.txt` in the DMG names the command to sign the app again afterwards.
+
+„Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ lists every component the packages ship, with its license. On macOS „Über CMD PartitionScout“ is in the application menu.
 
 ### From the source code
 
@@ -142,7 +164,7 @@ python -m tools.check              # ruff, mypy and pytest; 0 only if all three 
 
 `requirements-lock.txt` pins the exact versions of all packages; `pyproject.toml` only names the allowed ranges.
 
-After every push to `master`, [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) runs the same two commands on Linux with Python 3.14, and the tests on Windows as well (workflow `.github/workflows/check.yml`).
+After every push to `master`, [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) runs the same two commands on Linux with Python 3.14, and the tests on Windows and on macOS, both Apple silicon and Intel (workflow `.github/workflows/check.yml`).
 
 - **Tests and test images:** [docs/TESTS.md](docs/TESTS.md) (German) describes the test suite and every test image: what it contains, what it tests and how it was made with VICE.
 - **Mutation tests:** `python -m tools.mutation` (about 10 minutes), see [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md) (German).

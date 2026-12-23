@@ -13,17 +13,23 @@ from dataclasses import dataclass
 
 REPOSITORY_URL = "https://github.com/ZAK256atGitHub/CMD-PartitionScout"
 APP_FILE_PREFIX = "CMD-PartitionScout"
+# Until somebody has confirmed the packages on a real Mac (docs/OFFENE_PUNKTE.md); also in the READMEs.
+UNTESTED_DE = ("Die macOS-Pakete sind automatisch geprüft, aber noch nicht von Hand auf einem Mac getestet. "
+               f"Rückmeldungen bitte als [Issue]({REPOSITORY_URL}/issues).")
+UNTESTED_EN = ("The macOS packages are checked automatically, but have not been tested by hand on a Mac yet. "
+               f"Please report your experience as an [issue]({REPOSITORY_URL}/issues).")
 
 
 LINUX = "linux"
 WINDOWS = "windows"
+MACOS = "macos"
 
 
 @dataclass(frozen=True)
 class Target:
     """A system and architecture the release has packages for (Spec 040 data-model.md Target)."""
 
-    system: str             # LINUX or WINDOWS
+    system: str             # LINUX, WINDOWS or MACOS
     arch: str               # as in the file names and in the matrix of release.yml
     formats: tuple[str, ...]
     min_system_de: str
@@ -32,6 +38,7 @@ class Target:
 
 LINUX_FORMATS = ("AppImage", "tar.gz")
 WINDOWS_FORMATS = ("ZIP",)
+MACOS_FORMATS = ("DMG",)
 
 TARGETS: tuple[Target, ...] = (
     Target(
@@ -58,6 +65,17 @@ TARGETS: tuple[Target, ...] = (
         "Windows ARM64: Windows 11",
         "Windows ARM64: Windows 11",
     ),
+    # The Qt libraries are built for macOS 14.4 (Spec 042 research R2).
+    Target(
+        MACOS, "x64", MACOS_FORMATS,
+        "macOS x64 (Mac mit Intel-Prozessor): macOS 14.4 oder neuer",
+        "macOS x64 (Mac with Intel processor): macOS 14.4 or later",
+    ),
+    Target(
+        MACOS, "arm64", MACOS_FORMATS,
+        "macOS arm64 (Mac mit Apple Silicon, M1 oder neuer): macOS 14.4 oder neuer",
+        "macOS arm64 (Mac with Apple silicon, M1 or later): macOS 14.4 or later",
+    ),
 )
 
 
@@ -80,6 +98,9 @@ def current_target() -> Target:
         # Not platform.machine(): under emulation that can name the computer instead of Python.
         name = sysconfig.get_platform()
         return find_target(WINDOWS, {"win-amd64": "x64", "win-arm64": "arm64"}.get(name, name))
+    if sys.platform == "darwin":
+        machine = platform.machine()
+        return find_target(MACOS, {"x86_64": "x64"}.get(machine, machine))
     return find_target(LINUX if sys.platform.startswith("linux") else sys.platform, platform.machine())
 
 
@@ -107,11 +128,19 @@ def zip_name(version: str, arch: str, probe: bool = False) -> str:
     return f"{_base_name(version, probe)}-windows-{find_target(WINDOWS, arch).arch}.zip"
 
 
+def dmg_name(version: str, arch: str, probe: bool = False) -> str:
+    """File name of the macOS DMG (Spec 042 data-model.md Package)."""
+    return f"{_base_name(version, probe)}-macos-{find_target(MACOS, arch).arch}.dmg"
+
+
 def _table(version: str, header: tuple[str, str, str]) -> str:
     rows = [f"| {header[0]} | {header[1]} | {header[2]} |", "|---|---|---|"]
     for target in TARGETS:
         if target.system == WINDOWS:
             rows.append(f"| `{zip_name(version, target.arch)}` | Windows {target.arch} | ZIP |")
+        elif target.system == MACOS:
+            processor = {"x64": "Intel", "arm64": "Apple Silicon"}[target.arch]
+            rows.append(f"| `{dmg_name(version, target.arch)}` | macOS {target.arch} ({processor}) | DMG |")
         else:
             rows.append(f"| `{appimage_name(version, target.arch)}` | Linux {target.arch} | AppImage |")
             rows.append(f"| `{archive_name(version, target.arch)}` | Linux {target.arch} | tar.gz |")
@@ -127,7 +156,7 @@ def release_notes(version: str) -> str:
     systems_en = "\n".join(f"- {target.min_system_en}" for target in TARGETS)
     return f"""## CMD PartitionScout {version}
 
-**Deutsch** – Pakete für Windows und Linux, ohne Installation von Python oder Qt.
+**Deutsch** – Pakete für Windows, macOS und Linux, ohne Installation von Python oder Qt.
 
 {_table(version, ("Datei", "System", "Format"))}
 
@@ -139,6 +168,18 @@ Die ZIP-Datei zuerst ganz entpacken (Rechtsklick → „Alle extrahieren“), da
 Das Programm ist nicht digital signiert. Deshalb kann Windows beim ersten Start warnen: „Der Computer wurde durch
 Windows geschützt“. Mit „Weitere Informationen“ → „Trotzdem ausführen“ startet es. Vorher lässt sich die Datei prüfen:
 `certutil -hashfile <Datei>.zip SHA256` muss die Prüfsumme aus `SHA256SUMS` anzeigen.
+
+### macOS
+
+Welche Datei passt, zeigt Apple-Menü → „Über diesen Mac“: Steht dort „Chip“ (Apple M…), ist es `macos-arm64`,
+bei „Prozessor“ (Intel) `macos-x64`. Die DMG-Datei öffnen und „CMD PartitionScout“ auf „Applications“ ziehen.
+
+Die App ist nicht von Apple beglaubigt. Deshalb blockiert macOS den ersten Start. Danach unter „Systemeinstellungen“ →
+„Datenschutz & Sicherheit“ ganz unten auf „Dennoch öffnen“ klicken und bestätigen; das ist nur einmal nötig. Der
+Eintrag erscheint erst nach dem ersten Startversuch und bleibt etwa eine Stunde. Vorher lässt sich die Datei prüfen:
+`shasum -a 256 <Datei>.dmg` muss die Prüfsumme aus `SHA256SUMS` anzeigen.
+
+{UNTESTED_DE}
 
 ### Linux
 
@@ -160,7 +201,7 @@ Mehr in der [README]({REPOSITORY_URL}/blob/master/README.de.md).
 
 ---
 
-**English** – Packages for Windows and Linux, no Python or Qt installation needed.
+**English** – Packages for Windows, macOS and Linux, no Python or Qt installation needed.
 
 {_table(version, ("File", "System", "Format"))}
 
@@ -172,6 +213,18 @@ First extract the whole ZIP file (right-click → "Extract All"), then run `cmd-
 The program is not digitally signed, so Windows may warn on the first start: "Windows protected your PC".
 Choose "More info" → "Run anyway" to start it. Before that you can check the file:
 `certutil -hashfile <file>.zip SHA256` must show the checksum from `SHA256SUMS`.
+
+### macOS
+
+Apple menu → "About This Mac" shows which file fits: "Chip" (Apple M…) means `macos-arm64`, "Processor" (Intel)
+means `macos-x64`. Open the DMG file and drag "CMD PartitionScout" onto "Applications".
+
+The app is not notarized by Apple, so macOS blocks the first start. Then go to "System Settings" →
+"Privacy & Security", scroll down, click "Open Anyway" and confirm; this is needed only once. The entry appears only
+after the first attempt to start the app and stays for about an hour. Before that you can check the file:
+`shasum -a 256 <file>.dmg` must show the checksum from `SHA256SUMS`.
+
+{UNTESTED_EN}
 
 ### Linux
 

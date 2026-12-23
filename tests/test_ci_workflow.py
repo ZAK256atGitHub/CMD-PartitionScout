@@ -73,7 +73,7 @@ def test_python_version_is_the_one_of_the_lock_file() -> None:
     lock_version = re.search(r"Created with Python (\d+\.\d+)", header)
     assert lock_version, "Kopf von requirements-lock.txt nennt keine Python-Version"
     versions = re.findall(r'python-version:\s*"([^"]+)"', WORKFLOW.read_text(encoding="utf-8"))
-    assert versions == [lock_version.group(1)] * 2   # Linux and Windows
+    assert versions == [lock_version.group(1)] * 3   # Linux, Windows and macOS
 
 
 def test_triggers_are_only_push_to_master_and_manual_start() -> None:
@@ -100,16 +100,16 @@ def test_workflow_only_reads_and_uses_no_secrets() -> None:
 
 
 def test_qt_runs_without_a_display() -> None:
-    for job in ("check", "check_windows"):
+    for job in ("check", "check_windows", "check_macos"):
         assert "      QT_QPA_PLATFORM: offscreen" in _job_lines(job), job
 
 
 # --- Tests on Windows (Spec 040, contracts/release-workflow.md) ------------------
 
-def test_jobs_are_linux_and_windows() -> None:
+def test_jobs_are_linux_windows_and_macos() -> None:
     lines = _workflow_lines()
     jobs = [line.strip().rstrip(":") for line in lines[lines.index("jobs:") + 1:] if re.match(r"  [a-z_]+:$", line)]
-    assert jobs == ["check", "check_windows"]
+    assert jobs == ["check", "check_windows", "check_macos"]
     windows = _job_lines("check_windows")
     assert "    runs-on: windows-2025" in windows
     assert "          architecture: x64" in windows
@@ -154,3 +154,18 @@ def test_windows_does_not_hide_missing_encodings() -> None:
     windows = _job_lines("check_windows")
     assert "      PYTHONIOENCODING: utf-8" in windows
     assert not any("PYTHONUTF8" in line for line in windows)
+
+
+def test_macos_runs_the_windows_steps_on_both_kinds_of_mac() -> None:
+    """Spec 042 FR-010; the comments and the source of the architecture differ."""
+    macos = "\n".join(_job_lines("check_macos"))
+    assert re.findall(r"- arch: (\S+)\n\s+runs-on: (\S+)", macos) == [("arm64", "macos-15"), ("x64", "macos-15-intel")]
+    assert "fail-fast: false" in macos and "timeout-minutes: 45" in macos
+    assert "architecture: ${{ matrix.arch }}" in macos
+
+    def steps(job: str) -> list[str]:
+        lines = _job_lines(job)
+        return [line for line in lines[lines.index("    steps:"):]
+                if line.strip() and not line.strip().startswith(("#", "architecture:"))]
+
+    assert steps("check_macos") == steps("check_windows")

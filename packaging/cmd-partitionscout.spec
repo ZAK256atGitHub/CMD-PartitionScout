@@ -1,5 +1,5 @@
-# PyInstaller spec of the release packages for Linux (Spec 038, research R1, R7, R9)
-# and Windows (Spec 040, research R5).
+# PyInstaller spec of the release packages for Linux (Spec 038, research R1, R7, R9),
+# Windows (Spec 040, research R5) and macOS (Spec 042, research R4, R5).
 # Built by `python -m tools.release bauen`; a folder ("onedir") with the start
 # program and the libraries as separate files, so the Qt libraries can be
 # replaced (LGPL v3, FR-016). SPECPATH is the folder of this file.
@@ -12,7 +12,8 @@ from PyInstaller.utils.hooks import collect_data_files, copy_metadata
 
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT))
-from tools.release import elf, inventory, pruning, windows  # noqa: E402  (needs ROOT on the path)
+from tools.release import elf, inventory, macos, pruning, windows  # noqa: E402  (needs ROOT on the path)
+from tools.release.cli import project_version  # noqa: E402
 SYSTEM = inventory.current_system()
 LICENSES = ROOT / "packaging" / "licenses"
 BUNDLE_LICENSES = "cmd_partitionscout/bundle_licenses"
@@ -33,7 +34,7 @@ a = Analysis(
     noarchive=False,
 )
 # --- keep only the Qt plugins the application needs (research R9) -------------
-# Windows: tools/release/windows.py. The rest of this comment is about Linux.
+# Windows: tools/release/windows.py, macOS: tools/release/macos.py. The rest of this comment is about Linux.
 # The PySide6 hooks collect every plugin; some of them pull in large stacks the
 # application never uses (GTK 3 through the gtk3 platform theme, eglfs, vnc).
 # Never shipped, taken from the user's system: the C++ runtime (the system's is
@@ -57,6 +58,8 @@ def _is_root(dest: str) -> bool:
 
 if SYSTEM == "windows":
     a.binaries = windows.prune_binaries(a.binaries)
+elif SYSTEM == "macos":
+    a.binaries, a.datas = macos.prune_toc(a.binaries, a.datas)
 else:
     a.binaries = pruning.prune(a.binaries, _is_root, NEVER_SHIPPED, elf.needed)
 
@@ -70,6 +73,24 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,      # Windows: no console window; the self test writes a report file
+    # macOS: without target_arch the universal libraries are cut down to the running architecture.
     icon=str(ROOT / "packaging" / "windows" / "app-icon.ico") if SYSTEM == "windows" else None,
 )
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="cmd-partitionscout")
+if SYSTEM == "macos":
+    # The app from the folder above, signed ad hoc by PyInstaller (contracts/macos-package.md).
+    version = project_version(ROOT)
+    app = BUNDLE(
+        coll,
+        name=macos.APP_FOLDER,
+        icon=str(ROOT / "packaging" / "macos" / "app-icon.icns"),
+        bundle_identifier=macos.BUNDLE_IDENTIFIER,
+        version=version,
+        info_plist={
+            "CFBundleVersion": version,
+            "CFBundleDevelopmentRegion": "de",
+            "CFBundleLocalizations": ["de"],
+            "LSMinimumSystemVersion": macos.MIN_MACOS,
+            "NSHighResolutionCapable": True,
+        },
+    )

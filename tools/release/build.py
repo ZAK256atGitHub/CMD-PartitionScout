@@ -1,11 +1,12 @@
-"""Build the packages: ``python -m tools.release bauen`` (Spec 038 R1–R6, Spec 039 R3, R4, R6, Spec 040 R5, R9).
+"""Build the packages: ``python -m tools.release bauen`` (Spec 038 R1–R6, Spec 039 R3, R4, R6, Spec 040 R5, R9, Spec 042 R4, R6).
 
 Steps on Linux: check (or with ``--installieren`` set up) the build environment, fetch
 appimagetool and the AppImage runtime of the running architecture with fixed
 checksums, run PyInstaller with packaging/cmd-partitionscout.spec, put the
 result into an AppDir with desktop entry and icons, make the AppImage and the
 tar.gz archive. On Windows PyInstaller's folder goes into a ZIP
-(tools/release/windows.py). Results: ``dist/pyinstaller/cmd-partitionscout/`` and
+(tools/release/windows.py), on macOS PyInstaller's app goes into a DMG
+(tools/release/macos.py). Results: ``dist/pyinstaller/cmd-partitionscout/`` and
 ``dist/release/`` (uploaded by the workflow). SHA256SUMS over the packages of
 all architectures is written by ``pruefsummen`` when the release is published.
 """
@@ -26,7 +27,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import TextIO
 
-from tools.release import notes, windows
+from tools.release import macos, notes, windows
 from tools.release.cli import ReleaseError, project_version
 
 APP_NAME = "cmd-partitionscout"
@@ -114,6 +115,10 @@ class Paths:
         return self.project / "packaging" / "windows" / ARCHIVE_README
 
     @property
+    def macos_readme(self) -> Path:
+        return self.project / "packaging" / "macos" / ARCHIVE_README
+
+    @property
     def build_requirements(self) -> Path:
         return self.project / "packaging" / "requirements-build.txt"
 
@@ -140,6 +145,10 @@ class Paths:
     @property
     def frozen(self) -> Path:
         return self.pyinstaller_dist / APP_NAME
+
+    @property
+    def app(self) -> Path:
+        return self.pyinstaller_dist / macos.APP_FOLDER
 
     @property
     def release(self) -> Path:
@@ -335,10 +344,11 @@ def write_checksums(folder: Path) -> Path:
 # --- whole build ------------------------------------------------------------------
 
 def _run_pyinstaller(paths: Paths, out: TextIO) -> None:
+    # The variable only matters on macOS: an app that could not be signed must not be published.
     print("PyInstaller …", file=out, flush=True)
     _run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--log-level", "WARN",
           "--distpath", str(paths.pyinstaller_dist), "--workpath", str(paths.pyinstaller_work), str(paths.spec)],
-         "PyInstaller")
+         "PyInstaller", env={**os.environ, "PYINSTALLER_STRICT_BUNDLE_CODESIGN_ERROR": "1"})
 
 
 def _clear_release(paths: Paths) -> None:
@@ -372,6 +382,15 @@ def _build_windows(paths: Paths, version: str, arch: str, probe: bool, out: Text
     return [windows.make_zip(paths.frozen, target, paths.windows_readme)]
 
 
+def _build_macos(paths: Paths, version: str, arch: str, probe: bool, out: TextIO) -> list[Path]:
+    _run_pyinstaller(paths, out)
+    macos.check_architecture(paths.app, arch)
+    _clear_release(paths)
+    target = paths.release / notes.dmg_name(version, arch, probe)
+    print(f"DMG {target.name} …", file=out, flush=True)
+    return [macos.make_dmg(paths.app, target, paths.macos_readme)]
+
+
 def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> list[Path]:
     """The whole build for the running system and architecture; returns the packages."""
     try:
@@ -387,7 +406,7 @@ def build(project: Path, *, install: bool, probe: bool, out: TextIO) -> list[Pat
                                    "anlegen und dort `python -m tools.release bauen --installieren` aufrufen.")
         raise ReleaseError("Bau-Umgebung passt nicht:\n  " + "\n  ".join(problems) + "\n" + hint)
     version = project_version(project)
-    build_target = _build_windows if target.system == notes.WINDOWS else _build_linux
+    build_target = {notes.LINUX: _build_linux, notes.WINDOWS: _build_windows, notes.MACOS: _build_macos}[target.system]
     packages = build_target(paths, version, target.arch, probe, out)
     for path in packages:
         print(f"Fertig: {path} ({path.stat().st_size / 2**20:.0f} MiB)", file=out)

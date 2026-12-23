@@ -46,8 +46,9 @@ def test_system_info_reads_the_running_versions() -> None:
     assert info.python_version == platform.python_version()
     assert info.qt_version == qVersion()
     assert info.pyside_version == PySide6.__version__
-    assert info.operating_system.startswith(platform.system())
-    assert info.operating_system.strip() != platform.system()
+    name = {"Darwin": "macOS"}.get(platform.system(), platform.system())
+    assert info.operating_system.startswith(name)
+    assert info.operating_system.strip() != name
 
 
 def test_copy_text_has_name_and_version_first_then_one_detail_per_line() -> None:
@@ -148,13 +149,15 @@ def _bundle(tmp_path: Path) -> Path:
     bundle.mkdir()
     (bundle / "inventory.json").write_text(json.dumps({"qt_version_of_third_party_text": "6", "components": [
         {"name": "Python", "version": "{python}", "license_name": "PSF", "source_url": "https://www.python.org",
-         "text_file": "python.txt", "files": [], "shown": True, "systems": ["linux", "windows"]},
+         "text_file": "python.txt", "files": [], "shown": True, "systems": ["linux", "windows", "macos"]},
         {"name": "Qt (fest)", "version": "{qt}", "license_name": "LGPL", "source_url": "https://www.qt.io",
-         "text_file": "", "files": [], "shown": False, "systems": ["linux", "windows"]},
+         "text_file": "", "files": [], "shown": False, "systems": ["linux", "windows", "macos"]},
         {"name": "zlib", "version": "", "license_name": "zlib", "source_url": "https://zlib.net",
          "text_file": "zlib.txt", "files": [], "shown": True, "systems": ["linux"]},
         {"name": "zlib-ng", "version": "2", "license_name": "zlib", "source_url": "https://zlib-ng",
          "text_file": "zlib-ng.txt", "files": [], "shown": True, "systems": ["windows"]},
+        {"name": "OpenSSL", "version": "3.5", "license_name": "Apache", "source_url": "https://www.openssl.org",
+         "text_file": "macos-openssl.txt", "files": [], "shown": True, "systems": ["macos"]},
     ]}), encoding="utf-8")
     (bundle / "python.txt").write_text("PSF text\n", encoding="utf-8")
     (bundle / "zlib.txt").write_text("zlib text\n", encoding="utf-8")
@@ -184,7 +187,7 @@ def test_the_package_shows_only_the_entries_of_its_system(monkeypatch, tmp_path)
     package = _bundle(tmp_path)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(about_info.resources, "files", lambda name: package)
-    for platform_name, last in (("linux", "zlib"), ("win32", "zlib-ng")):
+    for platform_name, last in (("linux", "zlib"), ("win32", "zlib-ng"), ("darwin", "OpenSSL")):
         monkeypatch.setattr(sys, "platform", platform_name)
         assert [notice.name for notice in about_info.license_notices()] == [*FIXED_NAMES, "Python", last]
 

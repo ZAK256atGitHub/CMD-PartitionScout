@@ -119,10 +119,11 @@ from test_analysis_log import analyse  # noqa: E402  (the evaluation of the app,
 
 # Research R2: one evaluation takes about 1 ms on Linux. The limits only have to
 # notice endless loops. MAX_SECONDS is computing time: on the Windows runner single
-# evaluations wait for the disk for many seconds (Spec 040). SWEEP_SECONDS is real
+# evaluations wait for the disk for many seconds (Spec 040). The Mac runners get the
+# same limits, their speed varies (Spec 042). SWEEP_SECONDS is real
 # time and also ends an evaluation that waits forever.
-MAX_SECONDS = 5.0 if sys.platform == "win32" else 0.5
-SWEEP_SECONDS = 1200 if sys.platform == "win32" else 60
+MAX_SECONDS = 0.5 if sys.platform == "linux" else 5.0
+SWEEP_SECONDS = 60 if sys.platform == "linux" else 1200
 SCENARIOS = sorted({m.scenario for m in mutations.CATALOG})
 
 

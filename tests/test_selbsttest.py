@@ -120,8 +120,17 @@ def test_windows_package_needs_the_windows_plugin(tmp_path) -> None:
     assert self_test.problems(frozen=True, plugin_dir=plugin_dir, system="windows") == []
 
 
+def test_macos_package_needs_the_cocoa_plugin(tmp_path) -> None:
+    plugin_dir = _plugins(tmp_path, "libqoffscreen.dylib")
+    assert self_test.problems(frozen=True, plugin_dir=plugin_dir, system="macos") == [
+        "Qt-Anbindung fehlt im Paket: cocoa (libqcocoa.dylib)."]
+    (plugin_dir / "platforms" / "libqcocoa.dylib").write_bytes(b"")
+    assert self_test.problems(frozen=True, plugin_dir=plugin_dir, system="macos") == []
+
+
 def test_plugin_folder_per_system() -> None:
     assert self_test.qt_plugin_dir("linux").parts[-3:] == ("PySide6", "Qt", "plugins")
+    assert self_test.qt_plugin_dir("macos") == self_test.qt_plugin_dir("linux")
     assert self_test.qt_plugin_dir("windows").parts[-2:] == ("PySide6", "plugins")
     # The folder of the running system exists, so the paths fit the real wheel.
     assert self_test.missing_platform_plugins(self_test.qt_plugin_dir()) == []

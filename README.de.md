@@ -20,7 +20,7 @@ CMD PartitionScout ist eine Desktop-Anwendung, die zeigt, was in einem Abbild ei
 
 - Bisher nur lesend: kein Anlegen, Löschen oder Bearbeiten von Partitionen, keine Änderung am Abbild.
 - Der Inhalt von Partitionen (Verzeichnisse, Dateien) wird noch nicht angezeigt.
-- Läuft unter Linux und Windows; entwickelt unter Linux, die automatischen Tests laufen auf beiden. macOS ist geplant.
+- Läuft unter Linux, Windows und macOS; entwickelt unter Linux, die automatischen Tests laufen auf allen dreien. Die macOS-Pakete sind noch nicht von Hand getestet.
 
 ## Hintergrund
 
@@ -101,9 +101,31 @@ tar -xzf CMD-PartitionScout-*.tar.gz
 - Ist das AppImage schon über Gear Lever o. Ä. im Menü, gibt es womöglich zwei Einträge; einen davon entfernen.
 - Die Qt-Bibliotheken liegen als einzelne Dateien in `_internal/` und lassen sich dort austauschen (LGPL).
 
-„Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ nennt jeden mitgelieferten Bestandteil mit seiner Lizenz.
+### macOS: DMG
 
-Pakete für macOS gibt es noch nicht.
+Für macOS gibt es fertige DMG-Dateien auf der [Release-Seite](https://github.com/ZAK256atGitHub/CMD-PartitionScout/releases/latest), ab dem ersten Release nach 0.2.0. Sie bringen Python und Qt mit, ohne Installation. Welche Datei passt, zeigt Apple-Menü → „Über diesen Mac“:
+
+| Datei | Über diesen Mac | Voraussetzung |
+|---|---|---|
+| `CMD-PartitionScout-<Version>-macos-arm64.dmg` | „Chip“: Apple M1 oder neuer (Apple Silicon) | macOS 14.4 oder neuer |
+| `CMD-PartitionScout-<Version>-macos-x64.dmg` | „Prozessor“: Intel | macOS 14.4 oder neuer |
+
+1. Die DMG-Datei herunterladen und öffnen, dann „CMD PartitionScout“ auf „Applications“ (Ordner „Programme“) ziehen.
+2. Die App dort öffnen. macOS blockiert den ersten Start, weil die App nicht von Apple beglaubigt ist. Die Meldung schließen, ohne die App in den Papierkorb zu legen.
+3. „Systemeinstellungen“ → „Datenschutz & Sicherheit“ öffnen und nach unten blättern. Neben dem Hinweis auf „CMD PartitionScout“ auf „Dennoch öffnen“ klicken und bestätigen. Das ist nur einmal nötig. Der Eintrag erscheint erst nach dem ersten Startversuch und bleibt etwa eine Stunde.
+
+**Download prüfen:** Dieser Befehl zeigt im Download-Ordner die Prüfsumme der Datei. Sie muss mit der in der Datei `SHA256SUMS` auf der Release-Seite übereinstimmen:
+
+```bash
+shasum -a 256 CMD-PartitionScout-<Version>-macos-arm64.dmg
+```
+
+Die macOS-Pakete sind automatisch geprüft, aber noch nicht von Hand auf einem Mac getestet. Rückmeldungen bitte als [Issue](https://github.com/ZAK256atGitHub/CMD-PartitionScout/issues).
+
+- Zum Entfernen die App in den Papierkorb legen.
+- Die Qt-Bibliotheken liegen als einzelne Dateien in der App unter `Contents/Frameworks/PySide6/Qt/lib` und lassen sich dort austauschen (LGPL). Den Befehl, um die App danach neu zu signieren, nennt die Datei `README.txt` im DMG.
+
+„Hilfe“ → „Über CMD PartitionScout“ → „Lizenzen“ nennt jeden mitgelieferten Bestandteil mit seiner Lizenz. Unter macOS steht „Über CMD PartitionScout“ im Anwendungsmenü.
 
 ### Aus dem Quelltext
 
@@ -140,7 +162,7 @@ python -m tools.check              # ruff, mypy und pytest; 0 nur, wenn alle dre
 
 `requirements-lock.txt` legt die genauen Versionen aller Pakete fest, `pyproject.toml` nennt nur die erlaubten Bereiche.
 
-Nach jedem Push auf `master` führt [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) dieselben beiden Befehle unter Linux mit Python 3.14 aus und die Tests zusätzlich unter Windows (Workflow `.github/workflows/check.yml`).
+Nach jedem Push auf `master` führt [GitHub Actions](https://github.com/ZAK256atGitHub/CMD-PartitionScout/actions) dieselben beiden Befehle unter Linux mit Python 3.14 aus und die Tests zusätzlich unter Windows und macOS auf Apple Silicon und Intel (Workflow `.github/workflows/check.yml`).
 
 - **Tests und Testabbilder:** [docs/TESTS.md](docs/TESTS.md) beschreibt die Testsuite und jedes Testabbild: was es enthält, was damit geprüft wird und wie es mit VICE entstanden ist.
 - **Mutationstests:** `python -m tools.mutation` (rund 10 Minuten), siehe [docs/MUTATIONSTESTS.md](docs/MUTATIONSTESTS.md).

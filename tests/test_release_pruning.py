@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from tools.release import pe, windows
+from tools.release import macho, macos, pe, windows
+from tools.release.cli import ReleaseError
 from tools.release.pruning import prune, windows_name
 
 LINUX = [
@@ -129,3 +130,103 @@ def test_imports_include_delayed_ones(tmp_path, monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "pefile", fake)
     assert pe.needed(tmp_path / "x.dll") == ["Qt6Core.dll", "dwmapi.dll"]
     assert parsed == [[1, 13], "closed"]
+
+
+# --- macOS (Spec 042 T004, T005; research R4, R5) ----------------------------------
+
+QT = "PySide6/Qt/lib"
+MACOS_BINARIES = [
+    ("PySide6/QtCore.abi3.so", "/s/QtCore.abi3.so", "EXTENSION"),
+    (f"{QT}/QtCore.framework/Versions/A/QtCore", "/s/QtCore", "BINARY"),
+    (f"{QT}/QtPdf.framework/Versions/A/QtPdf", "/s/QtPdf", "BINARY"),
+    ("PySide6/Qt/plugins/platforms/libqcocoa.dylib", "/s/libqcocoa.dylib", "BINARY"),
+    ("PySide6/Qt/plugins/platforms/libqminimal.dylib", "/s/libqminimal.dylib", "BINARY"),
+    ("PySide6/Qt/plugins/imageformats/libqpdf.dylib", "/s/libqpdf.dylib", "BINARY"),
+    ("Python.framework/Versions/3.14/Python", "/s/Python", "BINARY"),
+    ("python3.14/lib-dynload/_ssl.so", "/s/_ssl.so", "EXTENSION"),
+    ("libssl.3.dylib", "/s/libssl.3.dylib", "BINARY"),
+    ("libncurses.6.dylib", "/s/libncurses.6.dylib", "BINARY"),
+]
+MACOS_DATAS = [
+    ("cmd_partitionscout/licenses/MIT.txt", "/s/MIT.txt", "DATA"),
+    *((f"{QT}/{name}.framework/{link}", target, kind) for name in ("QtCore", "QtPdf") for link, target, kind in (
+        ("Versions/A/Resources/Info.plist", "/s/Info.plist", "DATA"), ("Versions/Current", "A", "SYMLINK"),
+        (name, f"Versions/Current/{name}", "SYMLINK"))),
+    ("QtCore", f"{QT}/QtCore.framework/Versions/A/QtCore", "SYMLINK"),
+    ("QtPdf", f"{QT}/QtPdf.framework/Versions/A/QtPdf", "SYMLINK"),
+    ("Python", "Python.framework/Versions/3.14/Python", "SYMLINK"),
+    ("lib/libncurses.6.dylib", "../libncurses.6.dylib", "SYMLINK"),
+]
+MACOS_NEEDED = {
+    "QtCore.abi3.so": ["@rpath/QtCore.framework/Versions/A/QtCore", "/usr/lib/libc++.1.dylib"],
+    "libqpdf.dylib": ["@rpath/QtPdf.framework/Versions/A/QtPdf"],
+    "_ssl.so": ["/Library/Frameworks/Python.framework/Versions/3.14/lib/libssl.3.dylib"],
+}
+
+
+def test_macos_frameworks_go_with_their_links_and_info_files() -> None:
+    binaries, datas = macos.prune_toc(MACOS_BINARIES, MACOS_DATAS, lambda path: MACOS_NEEDED.get(path.name, []))
+    assert [entry[0] for entry in binaries] == [
+        "PySide6/QtCore.abi3.so", f"{QT}/QtCore.framework/Versions/A/QtCore",
+        "PySide6/Qt/plugins/platforms/libqcocoa.dylib", "Python.framework/Versions/3.14/Python",
+        "python3.14/lib-dynload/_ssl.so", "libssl.3.dylib"]
+    assert [entry[0] for entry in datas] == [
+        "cmd_partitionscout/licenses/MIT.txt", f"{QT}/QtCore.framework/Versions/A/Resources/Info.plist",
+        f"{QT}/QtCore.framework/Versions/Current", f"{QT}/QtCore.framework/QtCore", "QtCore", "Python"]
+
+
+def _thin(cpu: int, *libraries: str) -> bytes:
+    """A 64-bit Mach-O header with one load command per library and one unrelated command."""
+    commands = [struct.pack("<2I", 0x1B, 24) + bytes(16)]       # LC_UUID
+    for index, name in enumerate(libraries):
+        text = name.encode() + b"\0"
+        text += bytes(-len(text) % 8)
+        command = 0x80000018 if index % 2 else 0x0C             # weak and normal
+        commands.append(struct.pack("<6I", command, 24 + len(text), 24, 0, 0, 0) + text)
+    body = b"".join(commands)
+    return struct.pack("<8I", 0xFEEDFACF, cpu, 0, 6, len(commands), len(body), 0, 0) + body
+
+
+def _universal(*slices: bytes) -> bytes:
+    start = 8 + 20 * len(slices)
+    header, body = struct.pack(">2I", 0xCAFEBABE, len(slices)), b""
+    for data in slices:
+        header += struct.pack(">5I", struct.unpack_from("<I", data, 4)[0], 0, start + len(body), len(data), 0)
+        body += data
+    return header + body
+
+
+INTEL, ARM = 0x01000007, 0x0100000C
+
+
+def test_architectures_and_libraries_of_mach_o_files(tmp_path) -> None:
+    thin, universal = tmp_path / "thin", tmp_path / "universal"
+    thin.write_bytes(_thin(ARM, "@rpath/A", "/usr/lib/B.dylib"))
+    universal.write_bytes(_universal(_thin(INTEL, "@rpath/A"), _thin(ARM, "@rpath/A", "@rpath/C")))
+    assert macho.is_macho(thin) and macho.is_macho(universal)
+    assert macho.architectures(thin) == ["arm64"]
+    assert macho.needed(thin) == ["@rpath/A", "/usr/lib/B.dylib"]
+    assert macho.architectures(universal) == ["x64", "arm64"]
+    assert macho.needed(universal) == ["@rpath/A", "@rpath/C"]
+
+
+@pytest.mark.parametrize("content", [b"", b"\x7fELF" + bytes(100), b"\xca\xfe\xba\xbe\0\0\0\x41" + bytes(100)])
+def test_files_that_are_not_mach_o(tmp_path, content) -> None:
+    path = tmp_path / "x"       # the last one is the start of a Java class file
+    path.write_bytes(content)
+    assert not macho.is_macho(path) and macho.needed(path) == []
+    with pytest.raises(ValueError, match="keine Mach-O-Datei"):
+        macho.architectures(path)
+
+
+def test_app_must_be_built_for_its_architecture_only(tmp_path) -> None:
+    app = tmp_path / macos.APP_FOLDER
+    (app / "Contents" / "MacOS").mkdir(parents=True)
+    with pytest.raises(ReleaseError, match="kein Programm"):
+        macos.check_architecture(app, "arm64")
+    (app / "Contents" / "MacOS" / "cmd-partitionscout").write_bytes(_thin(ARM))
+    (app / "Contents" / "Info.plist").write_bytes(b"<plist/>")
+    macos.check_architecture(app, "arm64")
+    (app / "Contents" / "libx.dylib").write_bytes(_universal(_thin(INTEL), _thin(ARM)))
+    with pytest.raises(ReleaseError, match=r"Contents/libx\.dylib \(x64, arm64\)"):
+        macos.check_architecture(app, "arm64")

@@ -48,7 +48,7 @@ def test_pyinstaller_version_is_the_one_of_the_build_requirements() -> None:
     pinned = re.search(r"^pyinstaller==([\d.]+)$", build, flags=re.MULTILINE)
     entries = [e for e in _data()["components"] if e["name"].startswith("PyInstaller")]
     assert pinned and [(e["systems"], e["version"]) for e in entries] == [
-        (["linux"], pinned.group(1)), (["windows"], pinned.group(1))]
+        (["linux"], pinned.group(1)), (["windows"], pinned.group(1)), (["macos"], pinned.group(1))]
 
 
 def test_platform_plugins_are_the_same_as_in_the_self_test() -> None:
@@ -76,7 +76,7 @@ def test_valid_example_parses() -> None:
     (lambda d: d["components"][0].pop("shown"), "shown"),
     (lambda d: d["components"][0].pop("systems"), "systems"),
     (lambda d: d["components"][0].update(systems=[]), "systems"),
-    (lambda d: d["components"][0].update(systems=["macos"]), "systems"),
+    (lambda d: d["components"][0].update(systems=["beos"]), "systems"),
     (lambda d: d["components"][0].update(systems=["linux", "linux"]), "systems"),
     (lambda d: d["components"][0].update(systems="linux"), "systems"),
     (lambda d: d["components"][0].update(text_file=""), "text_file"),
@@ -108,7 +108,7 @@ def test_the_same_name_is_allowed_for_different_systems() -> None:
     data = _good()
     data["components"][1].update(name="A", systems=["windows"])
     parsed = inventory.parse(data)
-    assert [len(parsed.for_system(system).entries) for system in inventory.SYSTEMS] == [1, 1]
+    assert [len(parsed.for_system(system).entries) for system in inventory.SYSTEMS] == [1, 1, 0]
 
 
 def _windows_package(tmp_path: Path, *extra: str) -> Path:
@@ -150,3 +150,59 @@ def test_missing_windows_plugin_is_reported(tmp_path) -> None:
     (folder / "_internal/PySide6/plugins/platforms/qwindows.dll").unlink()
     result = inventory.check_folder(folder, inventory.load(LICENSES / "inventory.json"), "windows")
     assert result.missing_platforms == ["windows"] and not result.ok
+
+
+# --- macOS (Spec 042 T008) -----------------------------------------------------------
+
+def _macos_app(tmp_path: Path, *extra: str) -> Path:
+    """The files of the app after pruning, with the names of the real wheels and of python.org's Python."""
+    frameworks = ("Python.framework/Versions/3.14/Python", "python3__dot__14/lib-dynload/_ssl.cpython-314-darwin.so",
+                  "libssl.3.dylib", "libcrypto.3.dylib", "libzstd.1.dylib", "PySide6/QtCore.abi3.so",
+                  "PySide6/libpyside6.abi3.6.12.dylib", "shiboken6/Shiboken.abi3.so",
+                  "shiboken6/libshiboken6.abi3.6.12.dylib", "PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore",
+                  "PySide6/Qt/plugins/platforms/libqcocoa.dylib", "PySide6/Qt/plugins/styles/libqmacstyle.dylib")
+    app = tmp_path / "CMD PartitionScout.app"
+    for name in ("Contents/MacOS/cmd-partitionscout", *(f"Contents/Frameworks/{name}" for name in frameworks), *extra):
+        (app / name).parent.mkdir(parents=True, exist_ok=True)
+        (app / name).write_bytes(b"")
+        (app / name).chmod(0o755)
+    info = app / "Contents" / "Resources" / "pyside6_essentials-6.12.1.dist-info"
+    info.mkdir(parents=True)
+    (info / "METADATA").write_text(f"Version: {_data()['qt_version_of_third_party_text']}\n", encoding="utf-8")
+    return app
+
+
+# Windows knows no executable bit; there the programs without an ending would not be found.
+needs_executable_bit = pytest.mark.skipif(sys.platform == "win32", reason="Windows kennt kein Ausführungsrecht")
+
+
+@needs_executable_bit
+def test_macos_app_is_covered_without_unused_patterns(tmp_path) -> None:
+    result = inventory.check_folder(_macos_app(tmp_path), inventory.load(LICENSES / "inventory.json"), "macos")
+    assert result.ok and result.uncovered == [] and result.unused_patterns == []
+    assert result.files == 13
+
+
+@needs_executable_bit
+def test_unknown_macos_libraries_are_reported(tmp_path, capsys) -> None:
+    app = _macos_app(tmp_path, "Contents/Frameworks/libncurses.6.dylib",
+                     "Contents/Frameworks/Tcl.framework/Versions/9.0/Tcl")
+    assert inventory.run_check(app, PROJECT_DIR, sys.stdout, sys.stderr, "macos") == 1
+    errors = capsys.readouterr().err
+    assert "libncurses.6.dylib" in errors and "Tcl.framework/Versions/9.0/Tcl" in errors
+
+
+def test_missing_cocoa_plugin_is_reported(tmp_path) -> None:
+    app = _macos_app(tmp_path)
+    (app / "Contents/Frameworks/PySide6/Qt/plugins/platforms/libqcocoa.dylib").unlink()
+    result = inventory.check_folder(app, inventory.load(LICENSES / "inventory.json"), "macos")
+    assert result.missing_platforms == ["cocoa"] and not result.ok
+
+
+@pytest.mark.parametrize(("platform_name", "system"), [
+    ("linux", "linux"), ("win32", "windows"), ("darwin", "macos")])
+def test_current_system_is_the_same_in_tool_and_application(monkeypatch, platform_name, system) -> None:
+    from cmd_partitionscout import about_info
+
+    monkeypatch.setattr(sys, "platform", platform_name)
+    assert inventory.current_system() == about_info.package_system() == system

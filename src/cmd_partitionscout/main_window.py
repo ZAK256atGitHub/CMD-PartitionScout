@@ -121,6 +121,9 @@ class MainWindow(QMainWindow):
         # no shortcut yet, shortcuts follow in their own feature.
         file_menu.addSeparator()
         self.quit_action = file_menu.addAction("Beenden")
+        # On macOS the entry moves into the application menu; without the role Qt
+        # would add a second one there, because it only knows "Quit" (Spec 042).
+        self.quit_action.setMenuRole(QAction.MenuRole.QuitRole)
 
         open_action.triggered.connect(self.open_project_file)
         close_action.triggered.connect(self.close_project_file)

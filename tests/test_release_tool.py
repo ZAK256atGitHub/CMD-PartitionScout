@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.release import build, cli, inventory, notes, qt_notices, windows
+from tools.release import build, cli, inventory, macos, notes, qt_notices, windows
 from tools.release.cli import ReleaseError
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -60,12 +60,13 @@ def test_release_notes(capsys) -> None:
 
 @pytest.mark.parametrize("language", [0, 1])
 def test_release_notes_explain_windows_in_both_languages(language) -> None:
-    """Spec 040 FR-015: six files, minimum versions, start, missing signature, checksum."""
+    """Spec 040 FR-015: the files, minimum versions, start, missing signature, checksum."""
     text = notes.release_notes("0.1.0").split("\n---\n")[language]
     files = [notes.zip_name("0.1.0", target.arch) for target in notes.targets(notes.WINDOWS)]
     for target in notes.targets(notes.LINUX):
         files += [notes.appimage_name("0.1.0", target.arch), notes.archive_name("0.1.0", target.arch)]
-    assert len(files) == 6
+    files += [notes.dmg_name("0.1.0", target.arch) for target in notes.targets(notes.MACOS)]
+    assert len(files) == 8
     for name in files:
         assert text.count(f"| `{name}` |") == 1, name
     own = [("Alle extrahieren", "nicht digital signiert", "Der Computer wurde durch\nWindows geschützt",
@@ -74,6 +75,24 @@ def test_release_notes_explain_windows_in_both_languages(language) -> None:
             "System type", "1809 or later")][language]
     for part in (*own, "cmd-partitionscout.exe", "certutil -hashfile", "SHA256SUMS", "Windows ARM64: Windows 11"):
         assert part in text, part
+
+
+@pytest.mark.parametrize("language", [0, 1])
+def test_release_notes_explain_macos_in_both_languages(language) -> None:
+    """Spec 042 FR-016: choice of the file, minimum version, first start, checksum, not tested by hand."""
+    text = notes.release_notes("0.1.0").split("\n---\n")[language]
+    own = [("nicht von Apple beglaubigt", "Systemeinstellungen", "Datenschutz & Sicherheit", "Dennoch öffnen",
+            "Über diesen Mac", "macOS 14.4 oder neuer", notes.UNTESTED_DE),
+           ("not notarized by Apple", "System Settings", "Privacy & Security", "Open Anyway", "About This Mac",
+            "macOS 14.4 or later", notes.UNTESTED_EN)][language]
+    for part in (*own, "shasum -a 256", "`macos-arm64`", "`macos-x64`", "/issues"):
+        assert part in text, part
+    assert "spctl" not in text and "xattr" not in text, "kein Rat, den Schutz abzuschalten"
+
+
+@pytest.mark.parametrize(("name", "untested"), [("README.md", notes.UNTESTED_EN), ("README.de.md", notes.UNTESTED_DE)])
+def test_readme_has_the_same_note_about_the_missing_test(name, untested) -> None:
+    assert untested.split(" [")[0] in (PROJECT_DIR / name).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(("machine", "probe", "appimage", "archive"), [
@@ -99,10 +118,11 @@ def test_unknown_architecture_is_refused() -> None:
         notes.zip_name("0.1.0", "x86_64")       # a Linux architecture
 
 
-def test_the_four_targets() -> None:
+def test_the_six_targets() -> None:
     assert [(target.system, target.arch, target.formats) for target in notes.TARGETS] == [
         ("linux", "x86_64", ("AppImage", "tar.gz")), ("linux", "aarch64", ("AppImage", "tar.gz")),
-        ("windows", "x64", ("ZIP",)), ("windows", "arm64", ("ZIP",))]
+        ("windows", "x64", ("ZIP",)), ("windows", "arm64", ("ZIP",)),
+        ("macos", "x64", ("DMG",)), ("macos", "arm64", ("DMG",))]
     assert all(target.min_system_de and target.min_system_en for target in notes.TARGETS)
 
 
@@ -114,6 +134,22 @@ def test_the_four_targets() -> None:
 ])
 def test_windows_package_names(arch, probe, name) -> None:
     assert notes.zip_name("0.1.0", arch, probe) == name
+
+
+@pytest.mark.parametrize(("arch", "probe", "name"), [
+    ("x64", False, "CMD-PartitionScout-0.1.0-macos-x64.dmg"),
+    ("arm64", True, "CMD-PartitionScout-0.1.0-probe-macos-arm64.dmg"),
+])
+def test_macos_package_names(arch, probe, name) -> None:
+    assert notes.dmg_name("0.1.0", arch, probe) == name
+
+
+@pytest.mark.parametrize(("machine", "arch"), [("x86_64", "x64"), ("arm64", "arm64")])
+def test_macos_target(monkeypatch, machine, arch) -> None:
+    monkeypatch.setattr(notes.sys, "platform", "darwin")
+    monkeypatch.setattr(notes.platform, "machine", lambda: machine)
+    assert notes.current_target() == notes.find_target("macos", arch)
+    assert f"macOS {macos.MIN_MACOS}" in notes.current_target().min_system_de
 
 
 @pytest.mark.parametrize(("platform_name", "machine", "expected"), [
@@ -132,8 +168,8 @@ def test_linux_target_and_unsupported_systems(monkeypatch) -> None:
     monkeypatch.setattr(notes.sys, "platform", "linux")
     monkeypatch.setattr(notes.platform, "machine", lambda: "aarch64")
     assert notes.current_target() == notes.find_target("linux", "aarch64")
-    monkeypatch.setattr(notes.sys, "platform", "darwin")
-    with pytest.raises(ReleaseError, match="darwin/aarch64.*nicht unterstützt"):
+    monkeypatch.setattr(notes.sys, "platform", "freebsd14")
+    with pytest.raises(ReleaseError, match="freebsd14/aarch64.*nicht unterstützt"):
         build.build(PROJECT_DIR, install=False, probe=True, out=sys.stdout)
     monkeypatch.setattr(notes.sys, "platform", "win32")
     monkeypatch.setattr(notes.sysconfig, "get_platform", lambda: "win32")
@@ -287,7 +323,7 @@ def test_archive_without_extras_is_the_pyinstaller_folder(tmp_path) -> None:
 def test_build_writes_no_checksums() -> None:
     import inspect
 
-    for function in (build.build, build._build_linux, build._build_windows):
+    for function in (build.build, build._build_linux, build._build_windows, build._build_macos):
         assert "write_checksums" not in inspect.getsource(function)
 
 
@@ -349,6 +385,80 @@ def test_windows_build_stops_for_the_wrong_architecture(tmp_path, monkeypatch) -
     packages = build._build_windows(paths, "0.1.0", "x64", True, sys.stdout)
     assert [path.name for path in packages] == ["CMD-PartitionScout-0.1.0-probe-windows-x64.zip"]
     assert list(paths.release.iterdir()) == packages     # older packages are gone
+
+
+# --- macOS DMG (Spec 042 T005, contracts/macos-package.md) -------------------------
+
+# Links and executable bits as in the app; the other systems of the tests have both.
+unix_only = pytest.mark.skipif(sys.platform == "win32", reason="Windows legt symbolische Links nur mit Sonderrecht an")
+
+
+def _fake_hdiutil(monkeypatch, codes: list[int]) -> list[list[str]]:
+    """Stands in for hdiutil: records the calls and lists the staging folder in the target."""
+    calls: list[list[str]] = []
+
+    def run(command: list[str], check: bool):
+        calls.append(command)
+        code = codes[len(calls) - 1]
+        folder = Path(command[command.index("-srcfolder") + 1])
+        assert (folder / "Applications").readlink() == Path("/Applications")
+        assert (folder / macos.APP_FOLDER / "Contents" / "link").is_symlink()
+        if code == 0:
+            names = sorted(path.name for path in folder.iterdir())
+            Path(command[-1]).write_text("\n".join(names), encoding="utf-8")
+        return build.subprocess.CompletedProcess(command, code)
+
+    monkeypatch.setattr(macos.subprocess, "run", run)
+    monkeypatch.setattr(macos.time, "sleep", lambda seconds: None)
+    return calls
+
+
+def _app(folder: Path) -> Path:
+    contents = folder / macos.APP_FOLDER / "Contents"
+    contents.mkdir(parents=True)
+    (contents / "file").write_bytes(b"x")
+    (contents / "link").symlink_to("file")
+    return contents.parent
+
+
+@unix_only
+def test_dmg_layout_and_retries(tmp_path, monkeypatch) -> None:
+    calls = _fake_hdiutil(monkeypatch, [1, 0])     # "Resource busy" once
+    target = macos.make_dmg(_app(tmp_path), tmp_path / "release" / notes.dmg_name("0.1.0", "arm64"),
+                            build.Paths(PROJECT_DIR).macos_readme)
+    assert target.read_text(encoding="utf-8").splitlines() == ["Applications", macos.APP_FOLDER, "README.txt"]
+    assert len(calls) == 2 and calls[0][:2] == ["hdiutil", "create"] and "UDZO" in calls[0]
+    assert list(target.parent.iterdir()) == [target], "staging folder left behind"
+
+
+@unix_only
+def test_dmg_gives_up_after_several_attempts(tmp_path, monkeypatch) -> None:
+    calls = _fake_hdiutil(monkeypatch, [1] * macos.DMG_ATTEMPTS)
+    with pytest.raises(ReleaseError, match="hdiutil"):
+        macos.make_dmg(_app(tmp_path), tmp_path / "release" / "x.dmg", build.Paths(PROJECT_DIR).macos_readme)
+    assert len(calls) == macos.DMG_ATTEMPTS
+
+
+@pytest.mark.parametrize("parts", [
+    ("Applications",), ("Dennoch öffnen", "Open Anyway"), ("nicht von Apple beglaubigt", "not notarized by Apple"),
+    ("shasum -a 256", "SHA256SUMS"), (f"macOS {macos.MIN_MACOS} oder neuer", f"macOS {macos.MIN_MACOS} or later"),
+    ("in den Papierkorb legen", "move the app to the Trash"), ("Intel", "Apple Silicon"),
+    ('codesign --force --deep --sign - "/Applications/CMD PartitionScout.app"',),
+])
+def test_macos_readme_names_everything(parts) -> None:
+    text = build.Paths(PROJECT_DIR).macos_readme.read_text(encoding="utf-8")
+    for part in parts:
+        assert part in text, part
+
+
+def test_spec_file_describes_the_app() -> None:
+    """contracts/macos-package.md; the file itself only runs in PyInstaller."""
+    text = build.Paths(PROJECT_DIR).spec.read_text(encoding="utf-8")
+    for part in ("macos.prune_toc(a.binaries, a.datas)", "name=macos.APP_FOLDER", "macos.BUNDLE_IDENTIFIER",
+                 '"LSMinimumSystemVersion": macos.MIN_MACOS', '"CFBundleDevelopmentRegion": "de"',
+                 '"macos" / "app-icon.icns"', '"CFBundleVersion": version'):
+        assert part in text, part
+    compile(text, "cmd-partitionscout.spec", "exec")
 
 
 def test_pruefsummen_command(tmp_path, capsys) -> None:

@@ -43,7 +43,8 @@
       "shown": true,
       "systems": [
         "linux",
-        "windows"
+        "windows",
+        "macos"
       ]
     },
     {
@@ -85,7 +86,8 @@
       "shown": true,
       "systems": [
         "linux",
-        "windows"
+        "windows",
+        "macos"
       ]
     },
     {
@@ -559,6 +561,132 @@
       "shown": true,
       "systems": [
         "windows"
+      ]
+    },
+    {
+      "name": "Qt for Python (fester Eintrag)",
+      "version": "{qt}",
+      "license_name": "GNU LGPL v3",
+      "source_url": "https://www.qt.io/qt-for-python",
+      "text_file": "",
+      "files": [
+        "Contents/Frameworks/PySide6/*.so",
+        "Contents/Frameworks/PySide6/*.dylib",
+        "Contents/Frameworks/shiboken6/*.so",
+        "Contents/Frameworks/shiboken6/*.dylib"
+      ],
+      "shown": false,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "Qt (fester Eintrag)",
+      "version": "{qt}",
+      "license_name": "GNU LGPL v3",
+      "source_url": "https://www.qt.io",
+      "text_file": "",
+      "files": [
+        "Contents/Frameworks/PySide6/Qt/lib/Qt*.framework/**/Qt*",
+        "Contents/Frameworks/PySide6/Qt/plugins/**/*.dylib"
+      ],
+      "shown": false,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "Python",
+      "version": "{python}",
+      "license_name": "PSF-Lizenz 2.0",
+      "source_url": "https://www.python.org",
+      "text_file": "python.txt",
+      "files": [
+        "Contents/Frameworks/Python.framework/**/Python",
+        "Contents/Frameworks/python3*/lib-dynload/*.so"
+      ],
+      "shown": true,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "PyInstaller (Startprogramm)",
+      "version": "6.22.3",
+      "license_name": "GNU GPL v2 oder neuer mit Ausnahme für das Startprogramm",
+      "source_url": "https://pyinstaller.org",
+      "text_file": "pyinstaller.txt",
+      "files": [
+        "Contents/MacOS/cmd-partitionscout"
+      ],
+      "shown": true,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.5.10",
+      "license_name": "Apache License 2.0",
+      "source_url": "https://www.openssl.org",
+      "text_file": "macos-openssl.txt",
+      "files": [
+        "Contents/Frameworks/libssl.3.dylib",
+        "Contents/Frameworks/libcrypto.3.dylib"
+      ],
+      "shown": true,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "Zstandard",
+      "version": "1.6.0",
+      "license_name": "BSD-3-Clause",
+      "source_url": "https://facebook.github.io/zstd/",
+      "text_file": "macos-zstd.txt",
+      "files": [
+        "Contents/Frameworks/libzstd*.dylib"
+      ],
+      "shown": true,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "XZ Utils (liblzma)",
+      "version": "5.2.3",
+      "license_name": "gemeinfrei",
+      "source_url": "https://tukaani.org/xz/",
+      "text_file": "macos-xz.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "Expat",
+      "version": "2.11.0",
+      "license_name": "MIT-Lizenz",
+      "source_url": "https://libexpat.github.io",
+      "text_file": "macos-expat.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "macos"
+      ]
+    },
+    {
+      "name": "mpdecimal",
+      "version": "4.0.1",
+      "license_name": "BSD-2-Clause",
+      "source_url": "https://www.bytereef.org/mpdecimal/",
+      "text_file": "macos-mpdecimal.txt",
+      "files": [],
+      "shown": true,
+      "systems": [
+        "macos"
       ]
     }
   ]

@@ -46,9 +46,17 @@ def app_icon() -> QIcon:
     return icon
 
 
+def _has_own_dock_icon() -> bool:
+    return sys.platform == "darwin" and bool(getattr(sys, "frozen", False))
+
+
 def configure_application(app: QGuiApplication) -> None:
-    """Set the icon of all windows and the desktop name (FR-004, FR-005)."""
+    """Set the icon of all windows and the desktop name (FR-004, FR-005).
+
+    Not in the macOS package: there it would replace the icon of the app in the
+    Dock, which has the shape macOS expects (Spec 042 R8).
+    """
     icon = app_icon()
-    if not icon.isNull():
+    if not icon.isNull() and not _has_own_dock_icon():
         app.setWindowIcon(icon)
     QGuiApplication.setDesktopFileName(DESKTOP_FILE_NAME)
