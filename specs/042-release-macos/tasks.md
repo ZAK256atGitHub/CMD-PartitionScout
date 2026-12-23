@@ -92,7 +92,7 @@ description: "Task list for Spec 042: macOS-Release als DMG für Intel und Apple
 - [X] T020 `python -m tools.check` und `python -m tools.publish check`; Snapshots in `tests/snapshots/` unverändert (FR-019, R12)
 - [X] T021 [US3] Prüflauf auf GitHub nach quickstart.md 2 – **Commit und Senden nur auf Wunsch**: Fehler unter macOS beheben, bis beide Jobs grün sind; übersprungene Tests durchsehen (SC-005); Befunde in `specs/042-release-macos/research.md`
 - [X] T022 [US4] Probebau nach quickstart.md 3: fehlende Einträge in `packaging/licenses/` ergänzen, bis alle Jobs grün sind; Größen (SC-006) und Laufzeit (SC-007) in `specs/042-release-macos/research.md`
-- [ ] T023 [US3] Fotos nach quickstart.md 4 mit dem Entwickler ansehen (SC-008); Darstellungsfehler beheben; Status in `specs/042-release-macos/spec.md`. Release nur auf Wunsch (SC-001)
+- [X] T023 [US3] Fotos nach quickstart.md 4 mit dem Entwickler ansehen (SC-008); Darstellungsfehler beheben; Status in `specs/042-release-macos/spec.md`. Release nur auf Wunsch (SC-001)
 
 ---
 
