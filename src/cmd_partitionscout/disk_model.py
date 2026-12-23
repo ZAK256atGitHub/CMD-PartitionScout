@@ -21,7 +21,6 @@ class CmdHdMarker:
     relative_position: float | None = None
     pixel_x: int | None = None
     visible: bool = False
-    color: str = "red"
 
 
 @dataclass

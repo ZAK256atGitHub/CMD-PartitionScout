@@ -3,13 +3,10 @@ from __future__ import annotations
 from itertools import pairwise
 import pytest
 
+from cmd_partitionscout.graphic_colors import LIGHT
 from cmd_partitionscout.partition_layout import (
-    FREE_COLOR,
-    MISSING_COLOR,
     LEGEND_ENTRIES,
-    UNSTORED_COLOR,
     UNSTORED_KIND,
-    UNUSED_COLOR,
     UNUSED_KIND,
     compress_unstored,
     segments_display_blocks,
@@ -245,7 +242,7 @@ def test_layout_of_no_segments_is_empty() -> None:
 def test_colors_per_partition_type_and_free_area() -> None:
     segments = build_segments(EMPTY_X64SC, EMPTY_X64SC_SIZE)
 
-    assert segment_color(segments[0]) == FREE_COLOR
+    assert segment_color(segments[0]) == LIGHT.free_fill
     assert segment_color(segments[1]) == PARTITION_TYPE_COLORS[0xFF]
     assert segment_color(segments[2]) == PARTITION_TYPE_COLORS[0x01]
     assert segment_color(segments[-1]) == PARTITION_TYPE_COLORS[0x04]
@@ -257,10 +254,10 @@ def test_type_colors_are_distinct_and_legend_has_thirteen_entries() -> None:
     colors = [color for _, color in LEGEND_ENTRIES]
     assert len(LEGEND_ENTRIES) == 13
     assert len(set(colors)) == 13
-    assert LEGEND_ENTRIES[-4] == ("Nicht zugeordnet", FREE_COLOR)
-    assert LEGEND_ENTRIES[-3] == ("Nicht gespeichert", UNSTORED_COLOR)
-    assert LEGEND_ENTRIES[-2] == ("Nicht genutzt", UNUSED_COLOR)
-    assert LEGEND_ENTRIES[-1] == ("Nicht vorhanden", MISSING_COLOR)
+    assert LEGEND_ENTRIES[-4] == ("Nicht zugeordnet", LIGHT.free_fill)
+    assert LEGEND_ENTRIES[-3] == ("Nicht gespeichert", LIGHT.unstored_fill)
+    assert LEGEND_ENTRIES[-2] == ("Nicht genutzt", LIGHT.unused_fill)
+    assert LEGEND_ENTRIES[-1] == ("Nicht vorhanden", LIGHT.missing_fill)
 
 
 # --- Spec 013: "not stored" and shortening ------------------------------------
@@ -307,7 +304,7 @@ def test_unstored_colour_label_and_tooltip() -> None:
     plain = DiskSegment(UNSTORED_KIND, 100, 2048)
     short = compress_unstored([DiskSegment("free", 0, 100), plain])[1]
 
-    assert segment_color(plain) == UNSTORED_COLOR
+    assert segment_color(plain) == LIGHT.unstored_fill
     # Spec 020 (Nachtrag): the middle line says the block has no partition.
     assert segment_label_lines(plain) == ("Nicht gespeichert", "Keiner Partition zugeordnet", "1 MB")
     assert segment_label_lines(short) == ("≈ Nicht gespeichert", "Keiner Partition zugeordnet", "1 MB")
@@ -425,7 +422,7 @@ def test_marker_pixel_outside_all_segments_is_none() -> None:
 
 def test_unused_segment_color_label_and_tooltip() -> None:
     segment = DiskSegment(UNUSED_KIND, 60, 40)
-    assert segment_color(segment) == UNUSED_COLOR
+    assert segment_color(segment) == LIGHT.unused_fill
     assert segment_label_lines(segment) == ("Nicht genutzt", "", "20 KB")
     tooltip = segment_tooltip(segment)
     assert tooltip.splitlines()[:2] == [
@@ -546,10 +543,6 @@ def test_block_geometries_drop_the_gap_below_minimum_width() -> None:
 
 def test_strip_colors_follow_type_and_area() -> None:
     from cmd_partitionscout.partition_layout import (
-        FREE_STRIP_COLOR,
-        MISSING_STRIP_COLOR,
-        UNSTORED_STRIP_COLOR,
-        UNUSED_STRIP_COLOR,
         segment_strip_color,
     )
 
@@ -557,7 +550,7 @@ def test_strip_colors_follow_type_and_area() -> None:
     odd = make_partition(2, 2, 200, 50, 0x42, "Unbekannt")
     assert segment_strip_color(DiskSegment("partition", 100, 50, native)) == PARTITION_TYPE_COLORS[0x01]
     assert segment_strip_color(DiskSegment("partition", 200, 50, odd)) == UNKNOWN_TYPE_COLOR
-    assert segment_strip_color(DiskSegment("free", 0, 10)) == FREE_STRIP_COLOR == "#000000"
-    assert segment_strip_color(DiskSegment(UNSTORED_KIND, 0, 10)) == UNSTORED_STRIP_COLOR
-    assert segment_strip_color(DiskSegment(UNUSED_KIND, 0, 10)) == UNUSED_STRIP_COLOR
-    assert segment_strip_color(DiskSegment("missing", 0, 10)) == MISSING_STRIP_COLOR == "#d00000"
+    assert segment_strip_color(DiskSegment("free", 0, 10)) == LIGHT.free_strip == "#000000"
+    assert segment_strip_color(DiskSegment(UNSTORED_KIND, 0, 10)) == LIGHT.unstored_strip
+    assert segment_strip_color(DiskSegment(UNUSED_KIND, 0, 10)) == LIGHT.unused_strip
+    assert segment_strip_color(DiskSegment("missing", 0, 10)) == LIGHT.missing_strip == "#d00000"

@@ -516,7 +516,7 @@ Befund (behoben am 17.12.2026): Der Test hieß früher `…legend_has_ten_entrie
 | FR-014 | Tooltips über ganzem Block, nicht über Fuge | ✅ | `test_partition_bar.py::test_blocks_are_separated_by_gaps_that_select_nothing` |
 | FR-015 | Legende im neuen Stil | ✅ | `test_partition_bar.py::test_legend_swatches_of_special_areas_show_the_strip_colour` |
 | FR-016 | Scrollen, Fenstergröße, Trenner, Sprünge bleiben | ✅ | Tests aus Spec 005, 017, 019 laufen weiter |
-| FR-017 | hell unabhängig vom Systemdesign | ✅ | `dv::test_rows_stay_light_with_a_dark_system_palette` |
+| FR-017 | hell unabhängig vom Systemdesign | ↪ 041 | seit Spec 041 folgt der Grafikbereich dem System |
 | FR-018 | Klick auf Fuge wählt nichts, hebt nichts auf | ✅ | `test_partition_bar.py::test_blocks_are_separated_by_gaps_that_select_nothing` |
 | FR-019 | Analyse-Log nicht betroffen | — | Abgrenzung |
 | FR-020 | „Keiner Partition zugeordnet“ bei „Nicht gespeichert“ | ✅ | `test_unstored_colour_label_and_tooltip` |
@@ -877,3 +877,30 @@ Testnamen mit `ai::` stehen in `tests/test_about_info.py`, mit `ad::` in `tests/
 | SC-003 | jede Fremdsoftware mit Lizenztext | ✅ | `ai::test_license_notices_order_and_fields`, `ai::test_license_text_is_available_for_every_notice` |
 | SC-004 | Zustand nach dem Schließen unverändert | ✅ | `test_about_dialogs_leave_the_open_file_and_views_unchanged` |
 
+## 041 – Dunkler Grafikbereich (`tests/test_graphic_colors.py`, `tests/test_partition_bar.py`, `tests/test_disk_view.py`, `mw`)
+
+Testnamen mit `gc::` stehen in `tests/test_graphic_colors.py`, mit `pb::` in `tests/test_partition_bar.py`, mit `dv::` in `tests/test_disk_view.py`.
+
+| ID | Anforderung (kurz) | Status | Test / Anmerkung |
+|---|---|---|---|
+| FR-001 | dunkel bzw. hell nach dem System, auch leer | ✅ | `dv::test_empty_view_and_rows_are_dark_in_a_dark_theme`, `dv::test_view_created_dark_becomes_light_and_new_rows_follow` |
+| FR-002 | gleiche Entscheidung wie Tabellen und Legende | ✅ | `test_theme_change_keeps_the_open_file_and_reaches_all_views` |
+| FR-003 | Flächen dunkel, Schrift hell, Linien erkennbar | ✅ | `dv::test_empty_view_and_rows_are_dark_in_a_dark_theme`, `dv::test_information_panel_is_readable_in_both_themes` |
+| FR-004 | Typfarben gleich | ✅ | `pb::test_type_strips_keep_their_colour_on_a_dark_body` |
+| FR-005 | Leisten und Schraffuren der Sonderbereiche | ✅ | `pb::test_special_areas_and_legend_share_the_dark_colours`, `pb::test_overlays_and_outlines_are_drawn_in_dark_colours` |
+| FR-006 | Warnrand, Marker, Umrandung, Symbol, Hinweise | ✅ | `pb::test_overlays_and_outlines_are_drawn_in_dark_colours`, `dv::test_notes_marker_icon_and_mark_are_visible_in_a_dark_theme` |
+| FR-007 | Hervorhebungsfarbe des Systems | ✅ | `dv::test_theme_change_recolours_the_view_and_keeps_its_state`, `dv::test_no_widget_of_the_disk_view_has_a_style_sheet` |
+| FR-008 | Legende wie die Blöcke | ✅ | `pb::test_special_areas_and_legend_share_the_dark_colours` |
+| FR-009 | Tooltips in Systemfarben | ✅ | `pb::test_disk_view_stylesheets_do_not_reach_tooltip`, `pb::test_tooltip_uses_system_tooltip_colors` |
+| FR-010, FR-011 | Mindestkontraste | ✅ | `gc::test_dark_colours_have_enough_contrast`, `gc::test_type_colours_stand_out_from_the_dark_body` |
+| FR-012 | Wechsel sofort, beide Richtungen, mehrfach | ✅ | `dv::test_theme_change_recolours_the_view_and_keeps_its_state` |
+| FR-013 | Zustand bleibt, keine neue Auswertung | ✅ | wie FR-012, dazu `test_theme_change_keeps_the_open_file_and_reaches_all_views` |
+| FR-014 | heller Modus unverändert | ✅ | `gc::test_light_colours_are_unchanged`; Bildvergleich vor und nach dem Umbau am 23.12.2026: 0 abweichende Pixel in 7 Bildern |
+| FR-015 | Aufbau und Bedienung unverändert | ✅ | Tests aus Spec 010 bis 029 laufen weiter |
+| FR-016 | Analyse-Log nicht betroffen | ✅ | `test_theme_change_keeps_the_open_file_and_reaches_all_views`; Vergleichsdateien unverändert |
+| FR-017, FR-018 | Tests und Dokumente | 👁 | dieser Abschnitt |
+| SC-001 | keine helle Hintergrundfläche | ✅ | wie FR-001 |
+| SC-002 | Kontraste zu 100 % | ✅ | wie FR-010 |
+| SC-003 | hell bildgleich | ◐ | wie FR-014; der Bildvergleich läuft nicht dauerhaft |
+| SC-004 | Wechsel unter 1 s, Zustand bleibt | ◐ | Zustand wie FR-012; Dauer nicht überwacht |
+| SC-005 | Handtest Linux und Windows 11 | 👁 | `quickstart.md` |

@@ -1,4 +1,8 @@
 from itertools import pairwise
+
+import pytest
+from PySide6.QtGui import QColor, QPalette
+
 from cmd_partitionscout.disk_layout import (
     calculate_marker_pixel,
     calculate_relative_width,
@@ -6,6 +10,8 @@ from cmd_partitionscout.disk_layout import (
     format_size,
 )
 from cmd_partitionscout.disk_model import DiskList, VirtualDisk
+from cmd_partitionscout.graphic_colors import DARK, LIGHT
+from theme_helpers import DARK_HIGHLIGHT, dark_theme, has_text_color
 
 
 def test_format_size_supports_friendly_units() -> None:
@@ -189,6 +195,10 @@ def _marking_view():
     return app, view
 
 
+def _frame_color(information) -> QColor:
+    return information.grab().toImage().pixelColor(1, information.height() // 2)
+
+
 def _marked_rows(view) -> list[int]:
     rows = [view.rows_layout.itemAt(index).widget() for index in range(view.disk_count)]
     return [index for index, row in enumerate(rows) if row.information.marked]
@@ -202,7 +212,8 @@ def test_mark_disk_frames_one_row_and_scrolls() -> None:
     assert view.marked_disk_index == 7
     assert _marked_rows(view) == [7]
     assert view.scroll_area.verticalScrollBar().value() > 0
-    assert "border" in view.rows_layout.itemAt(7).widget().information.styleSheet()
+    information = view.rows_layout.itemAt(7).widget().information
+    assert _frame_color(information) == information.palette().color(QPalette.ColorRole.Highlight)
 
     view.select_key(None)
     assert view.marked_disk_index == 7
@@ -251,7 +262,7 @@ def test_neutral_notes_have_no_warning_sign_and_grey_text() -> None:
     from PySide6.QtWidgets import QApplication, QLabel
 
     from cmd_partitionscout.disk_set import SHORTENED, DiskNote
-    from cmd_partitionscout.disk_view import NEUTRAL_NOTE_COLOR, WARNING_NOTE_COLOR, DiskView
+    from cmd_partitionscout.disk_view import DiskView
 
     app = QApplication.instance() or QApplication([])
     view = DiskView()
@@ -268,8 +279,10 @@ def test_neutral_notes_have_no_warning_sign_and_grey_text() -> None:
     by_text = {label.text(): label for label in labels}
     assert "gekürzt eingetragen (40 Blöcke ungenutzt)" in by_text
     assert "⚠ Datei fehlt" in by_text
-    assert NEUTRAL_NOTE_COLOR in by_text["gekürzt eingetragen (40 Blöcke ungenutzt)"].styleSheet()
-    assert WARNING_NOTE_COLOR in by_text["⚠ Datei fehlt"].styleSheet()
+    neutral_label = by_text["gekürzt eingetragen (40 Blöcke ungenutzt)"]
+    assert neutral_label.palette().color(QPalette.ColorRole.WindowText) == QColor(LIGHT.neutral_note)
+    warning_label = by_text["⚠ Datei fehlt"]
+    assert warning_label.palette().color(QPalette.ColorRole.WindowText) == QColor(LIGHT.warning_note)
     information = labels[0].parentWidget()
     assert information.toolTip() == "Detail neutral\nDetail Warnung"
     view.close()
@@ -278,9 +291,6 @@ def test_neutral_notes_have_no_warning_sign_and_grey_text() -> None:
 # --- Spec 020: rows in the style of a disk management console ------------------
 
 def test_rows_are_white_adjacent_and_separated_by_a_line() -> None:
-    from PySide6.QtGui import QColor, QPalette
-
-    from cmd_partitionscout.disk_view import ROW_SEPARATOR_COLOR
 
     app, view = _marking_view()
     rows = [view.rows_layout.itemAt(index).widget() for index in range(3)]
@@ -295,7 +305,7 @@ def test_rows_are_white_adjacent_and_separated_by_a_line() -> None:
 
     image = rows[0].grab().toImage()
     bottom = rows[0].height() - 1
-    assert image.pixelColor(rows[0].width() // 2, bottom) == QColor(ROW_SEPARATOR_COLOR)
+    assert image.pixelColor(rows[0].width() // 2, bottom) == QColor(LIGHT.row_separator)
     # Behind the bar (right of the placeholder) the row is white.
     bar_right = rows[0].graphic_area.x() + rows[0].placeholder.width() + 2
     if bar_right < rows[0].width() - 8:
@@ -303,50 +313,42 @@ def test_rows_are_white_adjacent_and_separated_by_a_line() -> None:
     view.close()
 
 
-def test_rows_stay_light_with_a_dark_system_palette() -> None:
-    from PySide6.QtGui import QColor, QPalette
+@pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
+def test_information_panel_is_readable_in_both_themes(dark: bool) -> None:
+    """Spec 040 (T033), Spec 041: as drawn, not only in the palette."""
+    from contextlib import nullcontext
+
     from PySide6.QtWidgets import QApplication, QLabel
 
     from cmd_partitionscout.disk_view import DiskView
 
-    _app = QApplication.instance() or QApplication([])
-    original = QApplication.palette()
-    dark = QPalette(original)
-    dark.setColor(QPalette.ColorRole.Window, QColor("#202020"))
-    dark.setColor(QPalette.ColorRole.WindowText, QColor("#f0f0f0"))
-    QApplication.setPalette(dark)
-    try:
+    app = QApplication.instance() or QApplication([])
+    colors = DARK if dark else LIGHT
+    with dark_theme() if dark else nullcontext():
         view = DiskView()
         view.set_disks([VirtualDisk(disk_number=0, path="/x/d.dhd", size_bytes=1024)])
-        palette = view.rows_container.palette()
-        assert palette.color(QPalette.ColorRole.Window) == QColor("#ffffff")
-        assert palette.color(QPalette.ColorRole.WindowText) == QColor("#000000")
-        # Spec 040 (T033): the text of the information panel is dark as drawn,
-        # not only in the palette of the container.
         view.resize(800, 200)
         view.show()
-        _app.processEvents()
+        app.processEvents()
         information = view.rows_layout.itemAt(0).widget().information
         labels = [label for label in information.findChildren(QLabel) if label.text()]
         assert len(labels) == 4
-        # Grab the panel: a grab of a label alone has the dark window behind it.
+        # Grab the panel: a grab of a label alone has the window behind it.
         image = information.grab().toImage()
         for label in labels:
             area = label.geometry()
-            values = [image.pixelColor(x, y).lightness()
-                      for x in range(area.left(), min(area.right(), image.width()))
-                      for y in range(area.top(), area.bottom())]
-            assert max(values) > 200 and min(values) < 80, label.text()
+            drawn = {image.pixelColor(x, y).name()
+                     for x in range(area.left(), min(area.right(), image.width()))
+                     for y in range(area.top(), area.bottom())}
+            assert colors.information_background in drawn, label.text()
+            assert has_text_color(drawn, colors.text), label.text()
         view.close()
-    finally:
-        QApplication.setPalette(original)
 
 
 def test_information_panel_is_grey_with_a_drive_icon_before_the_title() -> None:
-    from PySide6.QtGui import QColor
     from PySide6.QtWidgets import QLabel
 
-    from cmd_partitionscout.disk_view import INFORMATION_BACKGROUND, DriveIconWidget
+    from cmd_partitionscout.disk_view import DriveIconWidget
 
     app, view = _marking_view()
     row = view.rows_layout.itemAt(0).widget()
@@ -359,38 +361,52 @@ def test_information_panel_is_grey_with_a_drive_icon_before_the_title() -> None:
     assert row.icon.isVisible()
     assert row.icon.geometry().right() < title.geometry().left()
     assert abs(row.icon.geometry().center().y() - title.geometry().center().y()) <= 3
-    assert INFORMATION_BACKGROUND in information.styleSheet()
-    assert "border" not in information.styleSheet()
+    assert _frame_color(information) == QColor(LIGHT.information_background)
     image = information.grab().toImage()
-    assert image.pixelColor(information.width() - 3, information.height() - 3) == QColor(INFORMATION_BACKGROUND)
+    assert image.pixelColor(information.width() - 3, information.height() - 3) == QColor(LIGHT.information_background)
     # The panel fills the row height on the left.
     assert information.x() == 0
     assert information.height() == row.height() - 1
 
     view.mark_disk(0)
-    assert INFORMATION_BACKGROUND in information.styleSheet()
-    assert "border: 2px solid palette(highlight)" in information.styleSheet()
+    assert _frame_color(information) == information.palette().color(QPalette.ColorRole.Highlight)
+    image = information.grab().toImage()
+    assert image.pixelColor(information.width() - 4, information.height() - 4) == QColor(LIGHT.information_background)
     view.close()
 
 
 def test_placeholder_is_white_with_blocks_and_grey_without() -> None:
     from PySide6.QtWidgets import QApplication
 
-    from cmd_partitionscout.disk_view import (
-        EMPTY_PLACEHOLDER_STYLE,
-        FILLED_PLACEHOLDER_STYLE,
-        DiskPlaceholderWidget,
-    )
+    from cmd_partitionscout.disk_view import DiskPlaceholderWidget
     from cmd_partitionscout.partition_layout import DiskSegment
 
     QApplication.instance() or QApplication([])
     empty = DiskPlaceholderWidget(None)
-    filled = DiskPlaceholderWidget(None, segments=(DiskSegment("free", 0, 10),), total_blocks=10)
+    filled = DiskPlaceholderWidget(
+        None, segments=(DiskSegment("free", 0, 10), DiskSegment("free", 10, 10)), total_blocks=20
+    )
+    for placeholder in (empty, filled):
+        placeholder.resize(200, 80)
 
-    assert empty.styleSheet() == EMPTY_PLACEHOLDER_STYLE
-    assert filled.styleSheet() == FILLED_PLACEHOLDER_STYLE
+    image = empty.grab().toImage()
+    assert image.pixelColor(100, 40) == QColor(LIGHT.empty_bar)
+    assert image.pixelColor(0, 40) == image.pixelColor(199, 79) == QColor(LIGHT.empty_bar_border)
+    image = filled.grab().toImage()  # also lays out the blocks
+    x, width = filled.partition_bar.block_geometries()[0]
+    assert image.pixelColor(x + width, 40) == QColor(LIGHT.row_background)
     empty.close()
     filled.close()
+
+
+def test_no_widget_of_the_disk_view_has_a_style_sheet() -> None:
+    """Spec 041: a style sheet would cut the children off from theme changes."""
+    from PySide6.QtWidgets import QWidget
+
+    _app, view = _view_with_partitions()
+    view.mark_disk(0)
+    assert [widget for widget in (view, *view.findChildren(QWidget)) if widget.styleSheet()] == []
+    view.close()
 
 
 # --- Spec 029: outline of a remnant --------------------------------------------
@@ -446,3 +462,134 @@ def test_selection_clearing_and_rebuild_remove_the_ranges() -> None:
     view.set_disks(view.disks)
     assert view.deleted_ranges is None
     assert all(bar.deleted_range is None for bar in view.partition_bars)
+
+
+# --- Spec 041: dark theme -------------------------------------------------------
+
+def _themed_view():
+    """Many rows (scrollable), one with both kinds of notes, a marker and a remnant."""
+    from cmd_partitionscout.disk_set import SHORTENED, DiskNote
+
+    app, view = _view_with_partitions()
+    disks = list(view.disks)
+    disks[0].cmd_hd_marker.relative_position = 0.5
+    disks[0].notes = (DiskNote("file_missing", "Datei fehlt", "a"),
+                      DiskNote(SHORTENED, "gekürzt", "b", warning=False))
+    disks += [VirtualDisk(disk_number=index, path=f"/x/e{index}", size_bytes=100 * 512) for index in range(2, 6)]
+    view.set_disks(disks)
+    app.processEvents()
+    return app, view
+
+
+def _picture(view):
+    from PySide6.QtWidgets import QApplication
+
+    QApplication.processEvents()
+    return view.grab().toImage()
+
+
+def _note_colors(row) -> list[str]:
+    from PySide6.QtWidgets import QLabel
+
+    return [label.palette().color(QPalette.ColorRole.WindowText).name()
+            for label in row.information.findChildren(QLabel)
+            if label.text() in ("⚠ Datei fehlt", "gekürzt")]
+
+
+def _drawn_colors(image) -> set[str]:
+    return {image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())}
+
+
+def test_empty_view_and_rows_are_dark_in_a_dark_theme() -> None:
+    from PySide6.QtWidgets import QApplication
+
+    from cmd_partitionscout.disk_view import DiskView
+
+    QApplication.instance() or QApplication([])
+    with dark_theme():
+        empty = DiskView()
+        empty.resize(300, 100)
+        assert _drawn_colors(_picture(empty)) == {DARK.row_background}
+        empty.close()
+
+        _app, view = _themed_view()
+        row = view.rows_layout.itemAt(2).widget()
+        image = row.grab().toImage()
+        assert image.pixelColor(400, row.height() - 1) == QColor(DARK.row_separator)
+        assert image.pixelColor(400, 3) == QColor(DARK.row_background)
+        placeholder = row.placeholder.grab().toImage()
+        assert placeholder.pixelColor(20, 40) == QColor(DARK.empty_bar)
+        assert placeholder.pixelColor(0, 40) == QColor(DARK.empty_bar_border)
+        view.close()
+
+
+def test_notes_marker_icon_and_mark_are_visible_in_a_dark_theme() -> None:
+    with dark_theme():
+        _app, view = _themed_view()
+        row = view.rows_layout.itemAt(0).widget()
+        information = row.information
+        drawn = _drawn_colors(information.grab().toImage())
+        assert "#b4b4b4" in drawn  # body of the drive icon
+        assert _note_colors(row) == [DARK.warning_note, DARK.neutral_note]
+        assert has_text_color(drawn, DARK.warning_note)
+        assert _frame_color(information) == QColor(DARK.information_background)
+        assert _drawn_colors(row.placeholder.marker.grab().toImage()) == {DARK.marker}
+        view.mark_disk(0)
+        assert _frame_color(information) == QColor(DARK_HIGHLIGHT)
+        view.close()
+
+
+def test_theme_change_recolours_the_view_and_keeps_its_state() -> None:
+    app, view = _themed_view()
+    rows = [view.rows_layout.itemAt(index).widget() for index in range(6)]
+    view.select_key(view.partition_bars[0].segment_keys()[0])
+    selected = view.selected_key
+    view.mark_disk(4)
+    app.processEvents()
+    scroll = view.scroll_area.verticalScrollBar()
+    position = scroll.value()
+    assert selected is not None and position > 0
+    changes = []
+    view.selection_changed.connect(changes.append)
+    light = _picture(view)
+    light_row = rows[0].grab().toImage()
+
+    for _ in range(2):
+        with dark_theme():
+            dark = _picture(view)
+            assert not _drawn_colors(dark) & {LIGHT.row_background, LIGHT.information_background}
+            # The highlight reaches the bar and the panel (research R3).
+            assert rows[0].placeholder.partition_bar.grab().toImage().pixelColor(1, 40) == QColor(DARK_HIGHLIGHT)
+            assert _frame_color(rows[4].information) == QColor(DARK_HIGHLIGHT)
+            assert _note_colors(rows[0]) == [DARK.warning_note, DARK.neutral_note]
+            assert [view.rows_layout.itemAt(index).widget() for index in range(6)] == rows
+            assert (view.selected_key, view.marked_disk_index, scroll.value()) == (selected, 4, position)
+        assert _note_colors(rows[0]) == [LIGHT.warning_note, LIGHT.neutral_note]
+        assert _picture(view) == light
+        assert rows[0].grab().toImage() == light_row
+        assert (view.selected_key, view.marked_disk_index, scroll.value()) == (selected, 4, position)
+    assert changes == []
+
+    view.show_deleted_ranges({0: (10, 50)})
+    with dark_theme():
+        assert view.deleted_ranges == {0: (10, 50)}
+        assert DARK.deleted_outline in _drawn_colors(rows[0].placeholder.partition_bar.grab().toImage())
+    view.close()
+
+
+def test_view_created_dark_becomes_light_and_new_rows_follow() -> None:
+    from PySide6.QtWidgets import QApplication
+
+    from cmd_partitionscout.disk_view import DiskView
+
+    QApplication.instance() or QApplication([])
+    with dark_theme():
+        view = DiskView()
+        view.resize(800, 300)
+    assert _drawn_colors(_picture(view)) == {LIGHT.row_background}
+    with dark_theme():
+        assert _drawn_colors(_picture(view)) == {DARK.row_background}
+        view.set_disks([VirtualDisk(disk_number=0, path="/x/d.dhd", size_bytes=1024)])
+        assert LIGHT.row_background not in _drawn_colors(_picture(view))
+    assert DARK.row_background not in _drawn_colors(_picture(view))
+    view.close()

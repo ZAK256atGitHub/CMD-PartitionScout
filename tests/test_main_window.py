@@ -2194,3 +2194,52 @@ def test_about_dialogs_leave_the_open_file_and_views_unchanged(monkeypatch, real
 
     assert state() == before
     _close_window(window)
+
+
+# --- Spec 041: change of the system theme ----------------------------------------
+
+def test_theme_change_keeps_the_open_file_and_reaches_all_views(monkeypatch, tmp_path) -> None:
+    from PySide6.QtGui import QColor
+
+    from cmd_partitionscout import main_window
+    from cmd_partitionscout.graphic_colors import DARK, LIGHT
+    from cmd_partitionscout.item_delegate import is_dark
+    from theme_helpers import dark_theme
+
+    app = QApplication.instance() or QApplication([])
+    project_file = tmp_path / "a.dhd"
+    _write_dhd_with_partitions(project_file, ["SYSTEM", "GAMES"])
+    window = MainWindow()
+    window.show()
+    _open_file_via_menu(window, monkeypatch, project_file)
+    app.processEvents()
+    log = window.analysis_log_view.log()
+    sizes = window.area_splitter.sizes()
+    window.disk_view.select_key(window.disk_view.partition_bars[0].segment_keys()[1])
+    selected = window.disk_view.selected_key
+    analyses = []
+    monkeypatch.setattr(main_window, "analyse_disk_set", lambda *args: analyses.append(args))
+
+    def strip_of_free_area() -> QColor:
+        legend = window.partition_legend
+        rect = dict(legend.entry_rects())["Nicht zugeordnet"]
+        return legend.grab().toImage().pixelColor(
+            rect.left() + 5, rect.center().y() - legend.SWATCH_SIZE // 2 + 2)
+
+    def assert_theme(colors, dark: bool) -> None:
+        app.processEvents()
+        view = window.disk_view
+        assert is_dark(window.partition_table_view.palette()) == dark
+        assert view.grab().toImage().pixelColor(view.width() - 2, view.height() - 2) == QColor(colors.row_background)
+        assert strip_of_free_area() == QColor(colors.free_strip)
+
+    assert_theme(LIGHT, False)
+    with dark_theme():
+        assert_theme(DARK, True)
+        assert window.area_splitter.sizes() == sizes
+    assert_theme(LIGHT, False)
+    assert log is not None and window.analysis_log_view.log() is log
+    assert window.disk_view.selected_key == selected is not None
+    assert window.area_splitter.sizes() == sizes
+    assert analyses == []
+    window.close()

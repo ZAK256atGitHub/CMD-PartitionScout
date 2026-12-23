@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from collections.abc import Sequence
 
 from cmd_partitionscout.disk_layout import format_size
+from cmd_partitionscout.graphic_colors import LIGHT, GraphicColors
 from cmd_partitionscout.partition_model import PartitionEntry
 
 
@@ -56,24 +57,11 @@ PARTITION_TYPE_COLORS: dict[int, str] = {
     0x07: "#d9c7a8",  # Foreign
 }
 UNKNOWN_TYPE_COLOR = "#c8c8c8"
-FREE_COLOR = "#f4f4f4"
-FREE_HATCH_COLOR = "#9a9a9a"
-MISSING_COLOR = "#fbe3e3"
-MISSING_HATCH_COLOR = "#d00000"
-UNUSED_COLOR = "#c4c4c4"
-UNUSED_HATCH_COLOR = "#7a7a7a"
-UNSTORED_COLOR = "#d9d9d9"
-UNSTORED_HATCH_COLOR = "#6e6e6e"
 
-# Spec 020: each block is a coloured strip on top of a light body; neighbouring
+# Spec 020: each block is a coloured strip on top of a plain body; neighbouring
 # blocks are separated by a narrow gap in the row colour.
 STRIP_HEIGHT = 10
 BLOCK_GAP = 2
-PARTITION_BODY_COLOR = "#ffffff"
-FREE_STRIP_COLOR = "#000000"
-UNSTORED_STRIP_COLOR = "#4a4a4a"
-UNUSED_STRIP_COLOR = "#4a4a4a"
-MISSING_STRIP_COLOR = "#d00000"
 
 # Spec 016: the legend has two rows, partition types and special areas.
 PARTITION_LEGEND_ENTRIES: tuple[tuple[str, str], ...] = (
@@ -88,23 +76,37 @@ PARTITION_LEGEND_ENTRIES: tuple[tuple[str, str], ...] = (
     ("Unbekannt", UNKNOWN_TYPE_COLOR),
 )
 AREA_LEGEND_ENTRIES: tuple[tuple[str, str], ...] = (
-    (FREE_LABEL, FREE_COLOR),
-    (UNSTORED_LABEL, UNSTORED_COLOR),
-    (UNUSED_LABEL, UNUSED_COLOR),
-    (MISSING_LABEL, MISSING_COLOR),
+    (FREE_LABEL, LIGHT.free_fill),
+    (UNSTORED_LABEL, LIGHT.unstored_fill),
+    (UNUSED_LABEL, LIGHT.unused_fill),
+    (MISSING_LABEL, LIGHT.missing_fill),
 )
 LEGEND_ROWS: tuple[tuple[tuple[str, str], ...], ...] = (
     PARTITION_LEGEND_ENTRIES,
     AREA_LEGEND_ENTRIES,
 )
 LEGEND_ENTRIES: tuple[tuple[str, str], ...] = PARTITION_LEGEND_ENTRIES + AREA_LEGEND_ENTRIES
-# Spec 020: strip colour shown on top of the special area swatches.
-LEGEND_STRIP_COLORS: dict[str, str] = {
-    FREE_LABEL: FREE_STRIP_COLOR,
-    UNSTORED_LABEL: UNSTORED_STRIP_COLOR,
-    UNUSED_LABEL: UNUSED_STRIP_COLOR,
-    MISSING_LABEL: MISSING_STRIP_COLOR,
-}
+
+
+def legend_fill_colors(colors: GraphicColors = LIGHT) -> dict[str, str]:
+    """Swatch colour per legend entry; only the special areas depend on the theme."""
+    return dict(PARTITION_LEGEND_ENTRIES) | {
+        FREE_LABEL: colors.free_fill,
+        UNSTORED_LABEL: colors.unstored_fill,
+        UNUSED_LABEL: colors.unused_fill,
+        MISSING_LABEL: colors.missing_fill,
+    }
+
+
+def legend_strip_colors(colors: GraphicColors = LIGHT) -> dict[str, str]:
+    """Spec 020: strip colour shown on top of the special area swatches."""
+    return {
+        FREE_LABEL: colors.free_strip,
+        UNSTORED_LABEL: colors.unstored_strip,
+        UNUSED_LABEL: colors.unused_strip,
+        MISSING_LABEL: colors.missing_strip,
+    }
+
 
 # Spec 016 FR-005: tooltip descriptions of the legend entries.
 LEGEND_DESCRIPTIONS: dict[str, str] = {
@@ -455,28 +457,28 @@ def block_geometries(
     return blocks
 
 
-def segment_strip_color(segment: DiskSegment) -> str:
+def segment_strip_color(segment: DiskSegment, colors: GraphicColors = LIGHT) -> str:
     """Colour of the strip on top of a block (Spec 020)."""
     if segment.is_missing:
-        return MISSING_STRIP_COLOR
+        return colors.missing_strip
     if segment.is_unused:
-        return UNUSED_STRIP_COLOR
+        return colors.unused_strip
     if segment.is_unstored:
-        return UNSTORED_STRIP_COLOR
+        return colors.unstored_strip
     if segment.is_free or segment.partition is None:
-        return FREE_STRIP_COLOR
+        return colors.free_strip
     return PARTITION_TYPE_COLORS.get(segment.partition.partition_type, UNKNOWN_TYPE_COLOR)
 
 
-def segment_color(segment: DiskSegment) -> str:
+def segment_color(segment: DiskSegment, colors: GraphicColors = LIGHT) -> str:
     if segment.is_missing:
-        return MISSING_COLOR
+        return colors.missing_fill
     if segment.is_unused:
-        return UNUSED_COLOR
+        return colors.unused_fill
     if segment.is_unstored:
-        return UNSTORED_COLOR
+        return colors.unstored_fill
     if segment.is_free or segment.partition is None:
-        return FREE_COLOR
+        return colors.free_fill
     return PARTITION_TYPE_COLORS.get(segment.partition.partition_type, UNKNOWN_TYPE_COLOR)
 
 

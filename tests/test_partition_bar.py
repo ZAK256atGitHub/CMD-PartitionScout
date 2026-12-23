@@ -14,11 +14,10 @@ from PySide6.QtWidgets import QApplication, QToolTip
 from cmd_partitionscout.disk_layout import calculate_marker_pixel
 from cmd_partitionscout.disk_model import CmdHdMarker
 from cmd_partitionscout.disk_view import DiskPlaceholderWidget
-from cmd_partitionscout.partition_bar import WARNING_COLOR, PartitionBarWidget, PartitionLegendWidget
+from cmd_partitionscout.graphic_colors import DARK, LIGHT
+from cmd_partitionscout.partition_bar import PartitionBarWidget, PartitionLegendWidget
 from cmd_partitionscout.partition_layout import (
     BLOCK_GAP,
-    FREE_COLOR,
-    PARTITION_BODY_COLOR,
     STRIP_HEIGHT,
     LEGEND_ENTRIES,
     PARTITION_TYPE_COLORS,
@@ -94,7 +93,7 @@ def test_blocks_are_painted_in_type_colors() -> None:
     image = bar.grab().toImage()
     rect = bar.segment_rect(2)
     assert image.pixelColor(rect.center().x(), STRIP_HEIGHT // 2) == QColor(PARTITION_TYPE_COLORS[0x01])
-    assert bottom_center_color(bar, 2) == QColor(PARTITION_BODY_COLOR)
+    assert bottom_center_color(bar, 2) == QColor(LIGHT.partition_body)
     # The free block is hatched: it contains its fill colour.
     rect = bar.segment_rect(0)
     colors = {
@@ -102,7 +101,7 @@ def test_blocks_are_painted_in_type_colors() -> None:
         for x in range(rect.left() + 2, rect.right() - 1)
         for y in range(rect.bottom() - 10, rect.bottom() - 2)
     }
-    assert QColor(FREE_COLOR).name() in colors
+    assert QColor(LIGHT.free_fill).name() in colors
     placeholder.close()
 
 
@@ -115,7 +114,7 @@ def test_truncated_partition_has_red_dashed_border() -> None:
     image = bar.grab().toImage()
     rect = bar.segment_rect(last)
     border = {image.pixelColor(x, rect.top() + 1).name() for x in range(rect.left(), rect.right())}
-    assert QColor(WARNING_COLOR).name() in border
+    assert QColor(LIGHT.truncated_border).name() in border
     placeholder.close()
 
 
@@ -298,10 +297,9 @@ def test_tooltip_uses_system_tooltip_colors() -> None:
 def test_disk_view_stylesheets_do_not_reach_tooltip() -> None:
     placeholder = make_placeholder(DRIVE56, DRIVE56_SIZE)
 
+    # Spec 041: no style sheets at all, so none can reach the tooltip.
+    assert placeholder.styleSheet() == ""
     assert placeholder.partition_bar.styleSheet() == ""
-    assert placeholder.objectName() == "diskPlaceholder"
-    assert placeholder.styleSheet().strip().startswith("#diskPlaceholder {")
-    assert placeholder.styleSheet().count("{") == 1
     placeholder.close()
 
 
@@ -321,7 +319,6 @@ def test_missing_area_overlay_and_part_label_are_drawn() -> None:
     from PySide6.QtGui import QColor
 
     from cmd_partitionscout.partition_layout import (
-        MISSING_HATCH_COLOR,
         DiskSegment,
         segment_label_lines,
         segment_tooltip,
@@ -339,7 +336,7 @@ def test_missing_area_overlay_and_part_label_are_drawn() -> None:
     bar.set_segments((part, missing), 200, 50 * 512)
     bar.show()
     image = bar.grab().toImage()
-    red = QColor(MISSING_HATCH_COLOR)
+    red = QColor(LIGHT.missing_hatch)
 
     def has_red(x0, x1):
         return any(
@@ -414,9 +411,7 @@ def _colors_in(image, x0: int, x1: int) -> set[str]:
 
 def test_unused_block_is_cross_hatched_grey_and_selectable_alone() -> None:
     from cmd_partitionscout.partition_layout import (
-        UNSTORED_HATCH_COLOR,
         UNSTORED_KIND,
-        UNUSED_HATCH_COLOR,
         UNUSED_KIND,
         DiskSegment,
     )
@@ -436,13 +431,13 @@ def test_unused_block_is_cross_hatched_grey_and_selectable_alone() -> None:
     (_, _), (ux, uw), (nx, nw) = bar.segment_geometries()
 
     unused_colors = _colors_in(image, nx + 3, nx + nw - 3)
-    assert QColor(UNUSED_HATCH_COLOR).name() in unused_colors
-    assert QColor(UNSTORED_HATCH_COLOR).name() not in unused_colors
-    assert QColor(UNUSED_HATCH_COLOR).name() not in _colors_in(image, ux + 3, ux + uw - 3)
-    assert QColor(WARNING_COLOR).name() not in unused_colors
+    assert QColor(LIGHT.unused_hatch).name() in unused_colors
+    assert QColor(LIGHT.unstored_hatch).name() not in unused_colors
+    assert QColor(LIGHT.unused_hatch).name() not in _colors_in(image, ux + 3, ux + uw - 3)
+    assert QColor(LIGHT.truncated_border).name() not in unused_colors
 
     # Cross hatch: hatch pixels on both diagonals through one hatch pixel.
-    hatch = QColor(UNUSED_HATCH_COLOR)
+    hatch = QColor(LIGHT.unused_hatch)
     rising = falling = 0
     for x in range(nx + 10, nx + nw - 10):
         for y in range(10, 60):
@@ -459,7 +454,7 @@ def test_unused_block_is_cross_hatched_grey_and_selectable_alone() -> None:
 
 
 def test_partition_part_behind_drive_map_end_gets_cross_hatch_overlay() -> None:
-    from cmd_partitionscout.partition_layout import UNUSED_HATCH_COLOR, DiskSegment
+    from cmd_partitionscout.partition_layout import DiskSegment
 
     app()
     partition = DRIVE56[1]
@@ -470,7 +465,7 @@ def test_partition_part_behind_drive_map_end_gets_cross_hatch_overlay() -> None:
     bar.show()
     app().processEvents()
     image = bar.grab().toImage()
-    hatch = QColor(UNUSED_HATCH_COLOR).name()
+    hatch = QColor(LIGHT.unused_hatch).name()
 
     assert hatch not in _colors_in(image, 10, 90)
     assert hatch in _colors_in(image, 110, 190)
@@ -621,15 +616,9 @@ def test_blocks_are_separated_by_gaps_that_select_nothing() -> None:
 
 def test_special_areas_have_their_strip_colour_and_keep_the_hatch() -> None:
     from cmd_partitionscout.partition_layout import (
-        FREE_HATCH_COLOR,
-        FREE_STRIP_COLOR,
-        MISSING_HATCH_COLOR,
         MISSING_KIND,
-        MISSING_STRIP_COLOR,
         UNSTORED_KIND,
-        UNSTORED_STRIP_COLOR,
         UNUSED_KIND,
-        UNUSED_STRIP_COLOR,
         DiskSegment,
     )
 
@@ -647,23 +636,23 @@ def test_special_areas_have_their_strip_colour_and_keep_the_hatch() -> None:
     app().processEvents()
     image = bar.grab().toImage()
 
-    expected = (FREE_STRIP_COLOR, UNSTORED_STRIP_COLOR, UNUSED_STRIP_COLOR, MISSING_STRIP_COLOR)
+    expected = (LIGHT.free_strip, LIGHT.unstored_strip, LIGHT.unused_strip, LIGHT.missing_strip)
     for index, strip in enumerate(expected):
         rect = bar.segment_rect(index)
         assert image.pixelColor(rect.center().x(), STRIP_HEIGHT // 2) == QColor(strip)
-    assert QColor(FREE_HATCH_COLOR).name() in _colors_in(image, 3, 90)
+    assert QColor(LIGHT.free_hatch).name() in _colors_in(image, 3, 90)
     rect = bar.segment_rect(3)
     body = {
         image.pixelColor(x, y).name()
         for x in range(rect.left() + 3, rect.right() - 2)
         for y in range(STRIP_HEIGHT + 2, 75)
     }
-    assert QColor(MISSING_HATCH_COLOR).name() in body
+    assert QColor(LIGHT.missing_hatch).name() in body
     bar.close()
 
 
 def test_partial_overlay_stays_out_of_the_strip() -> None:
-    from cmd_partitionscout.partition_layout import MISSING_HATCH_COLOR, DiskSegment
+    from cmd_partitionscout.partition_layout import DiskSegment
 
     app()
     partition = DRIVE56[1]
@@ -678,7 +667,7 @@ def test_partial_overlay_stays_out_of_the_strip() -> None:
     # Below the red dashed warning frame of the truncated partition.
     strip = {image.pixelColor(x, y).name() for x in range(110, 190) for y in range(4, STRIP_HEIGHT)}
     assert strip == {QColor(PARTITION_TYPE_COLORS[0x01]).name()}
-    assert QColor(MISSING_HATCH_COLOR).name() in {
+    assert QColor(LIGHT.missing_hatch).name() in {
         image.pixelColor(x, y).name() for x in range(110, 190) for y in range(STRIP_HEIGHT, 75)
     }
     bar.close()
@@ -698,7 +687,7 @@ def test_marker_is_never_drawn_in_a_gap() -> None:
 
 
 def test_legend_swatches_of_special_areas_show_the_strip_colour() -> None:
-    from cmd_partitionscout.partition_layout import LEGEND_STRIP_COLORS
+    from cmd_partitionscout.partition_layout import legend_strip_colors
 
     app()
     legend = PartitionLegendWidget()
@@ -706,7 +695,7 @@ def test_legend_swatches_of_special_areas_show_the_strip_colour() -> None:
     image = legend.grab().toImage()
     rects = dict(legend.entry_rects())
 
-    for label, color in LEGEND_STRIP_COLORS.items():
+    for label, color in legend_strip_colors().items():
         rect = rects[label]
         top = rect.center().y() - legend.SWATCH_SIZE // 2
         assert image.pixelColor(rect.left() + legend.SWATCH_SIZE // 2, top + 2) == QColor(color)
@@ -717,7 +706,6 @@ def test_legend_swatches_of_special_areas_show_the_strip_colour() -> None:
 
 # --- Spec 029: outline of the former area of a remnant ------------------------
 
-from cmd_partitionscout.partition_bar import DELETED_OUTLINE_COLOR  # noqa: E402
 from test_partition_layout import make_partition  # noqa: E402
 
 
@@ -794,8 +782,8 @@ def test_outline_is_painted_and_keeps_clicks_and_tooltips() -> None:
     rect = bar.deleted_outline_rect()
     column = rect.left() + rect.width() // 2
     colours = {QColor(image.pixel(column, y)).name() for y in range(bar.height())}
-    assert QColor(DELETED_OUTLINE_COLOR).name() in colours
-    assert QColor(DELETED_OUTLINE_COLOR).name() not in {
+    assert QColor(LIGHT.deleted_outline).name() in colours
+    assert QColor(LIGHT.deleted_outline).name() not in {
         QColor(image_before.pixel(column, y)).name() for y in range(bar.height())}
     clicked = []
     bar.segment_clicked.connect(clicked.append)
@@ -803,3 +791,100 @@ def test_outline_is_painted_and_keeps_clicks_and_tooltips() -> None:
     QTest.mouseClick(bar, Qt.MouseButton.LeftButton, pos=QPoint(x + width // 2, 30))
     assert clicked == [bar.segments[2].key]
     assert bar.deleted_range == (120, 180)
+
+
+# --- Spec 041: dark theme -------------------------------------------------------
+
+from theme_helpers import DARK_HIGHLIGHT, dark_theme, has_text_color  # noqa: E402
+
+
+def _drawn_bar(segments, total_blocks: int, width: int) -> PartitionBarWidget:
+    app()
+    bar = PartitionBarWidget()
+    bar.set_segments(segments, total_blocks)
+    bar.resize(width, 80)
+    bar.show()
+    app().processEvents()
+    return bar
+
+
+def _colors_of(image, x0: int, x1: int, y0: int, y1: int) -> set[str]:
+    return {image.pixelColor(x, y).name() for x in range(x0, x1) for y in range(y0, y1)}
+
+
+def _body_colors(image, rect) -> set[str]:
+    return _colors_of(image, rect.left() + 3, rect.right() - 2, STRIP_HEIGHT + 2, rect.bottom() - 2)
+
+
+def test_type_strips_keep_their_colour_on_a_dark_body() -> None:
+    types = list(PARTITION_TYPE_COLORS)
+    segments = build_segments(
+        [make_partition(i + 1, i, i * 100, 100, type_) for i, type_ in enumerate(types)],
+        len(types) * 100 * 512,
+    )
+    with dark_theme():
+        bar = _drawn_bar(segments, len(types) * 100, 900)
+        image = bar.grab().toImage()
+        for index, type_ in enumerate(types):
+            rect = bar.segment_rect(index)
+            strip = image.pixelColor(rect.center().x(), STRIP_HEIGHT // 2)
+            assert strip == QColor(PARTITION_TYPE_COLORS[type_])
+            assert image.pixelColor(rect.center().x(), rect.bottom() - 3) == QColor(DARK.partition_body)
+        bar.close()
+
+
+def test_special_areas_and_legend_share_the_dark_colours() -> None:
+    from cmd_partitionscout.partition_layout import DiskSegment
+
+    areas = {
+        "free": ("Nicht zugeordnet", DARK.free_fill, DARK.free_hatch, DARK.free_strip),
+        "unstored": ("Nicht gespeichert", DARK.unstored_fill, DARK.unstored_hatch, DARK.unstored_strip),
+        "unused": ("Nicht genutzt", DARK.unused_fill, DARK.unused_hatch, DARK.unused_strip),
+        "missing": ("Nicht vorhanden", DARK.missing_fill, DARK.missing_hatch, DARK.missing_strip),
+    }
+    with dark_theme():
+        bar = _drawn_bar([DiskSegment(kind, i * 100, 100) for i, kind in enumerate(areas)], 400, 600)
+        legend = PartitionLegendWidget()
+        legend.resize(1200, legend.sizeHint().height())
+        image, legend_image = bar.grab().toImage(), legend.grab().toImage()
+        rects = dict(legend.entry_rects())
+        for index, (label, fill, hatch, strip) in enumerate(areas.values()):
+            rect = bar.segment_rect(index)
+            assert image.pixelColor(rect.center().x(), STRIP_HEIGHT // 2) == QColor(strip)
+            body = _body_colors(image, rect)
+            assert {fill, hatch} <= body and has_text_color(body, DARK.text)
+            entry = rects[label]
+            top = entry.center().y() - legend.SWATCH_SIZE // 2
+            left, right = entry.left() + 1, entry.left() + legend.SWATCH_SIZE - 1
+            assert legend_image.pixelColor(left + 4, top + 2) == QColor(strip)
+            swatch = _colors_of(legend_image, left, right, top + legend.SWATCH_STRIP_HEIGHT,
+                                top + legend.SWATCH_SIZE - 1)
+            assert swatch == {fill, hatch}
+            text = _colors_of(legend_image, right + 4, entry.right(), entry.top(), entry.bottom())
+            assert has_text_color(text, "#f0f0f0")
+        bar.close()
+        legend.close()
+
+
+def test_overlays_and_outlines_are_drawn_in_dark_colours() -> None:
+    from cmd_partitionscout.partition_layout import DiskSegment
+
+    part = DiskSegment("partition", 0, 400, DRIVE56[1], True, unused_from_blocks=100,
+                       unstored_from_blocks=200, missing_from_blocks=300)
+    with dark_theme():
+        bar = _drawn_bar((part, DiskSegment("free", 400, 100)), 500, 502)
+        image = bar.grab().toImage()
+        for x, hatch in ((110, DARK.unused_hatch), (210, DARK.unstored_hatch), (310, DARK.missing_hatch)):
+            # Below the three text lines.
+            assert _colors_of(image, x, x + 80, 70, 76) == {DARK.partition_body, hatch}
+        assert DARK.truncated_border in _colors_of(image, 0, 400, 1, 2)
+
+        bar.set_deleted_range((100, 300))
+        assert DARK.deleted_outline in _body_colors(bar.grab().toImage(), bar.segment_rect(0))
+        bar.set_deleted_range(None)
+
+        bar.set_selected_key(part.key)
+        selected = bar.grab().toImage()
+        assert selected.pixelColor(1, 40) == QColor(DARK_HIGHLIGHT)
+        assert DARK_HIGHLIGHT in _colors_of(selected, 20, 80, 60, 74)
+        bar.close()

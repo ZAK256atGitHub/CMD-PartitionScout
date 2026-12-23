@@ -8,21 +8,19 @@ from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFontMetrics, QPainter, QPalette, QPen
 from PySide6.QtWidgets import QToolTip, QWidget
 
+from cmd_partitionscout.graphic_colors import GraphicColors, graphic_colors
+from cmd_partitionscout.item_delegate import is_dark
 from cmd_partitionscout.partition_layout import (
     BLOCK_GAP,
-    FREE_HATCH_COLOR,
-    LEGEND_STRIP_COLORS,
     MIN_BLOCK_WIDTH,
-    PARTITION_BODY_COLOR,
     STRIP_HEIGHT,
     FREE_LABEL,
     LEGEND_ENTRIES,
     LEGEND_ROWS,
-    MISSING_HATCH_COLOR,
+    legend_fill_colors,
+    legend_strip_colors,
     MISSING_LABEL,
-    UNSTORED_HATCH_COLOR,
     UNSTORED_LABEL,
-    UNUSED_HATCH_COLOR,
     UNUSED_LABEL,
     DiskSegment,
     BLOCK_SIZE,
@@ -37,34 +35,38 @@ from cmd_partitionscout.partition_layout import (
 )
 
 
-BORDER_COLOR = "#555555"
-WARNING_COLOR = "#d00000"
-TEXT_COLOR = "#000000"
 TEXT_PADDING = 3
 SELECTION_PEN_WIDTH = 3
 WARNING_PEN_WIDTH = 2
 # Spec 029: dashed outline of the former area of a selected remnant.
-DELETED_OUTLINE_COLOR = "#1f4fbf"
 DELETED_PEN_WIDTH = 2
 
 
-def _paint_hatch(painter: QPainter, rect: QRect) -> None:
-    painter.fillRect(rect, QBrush(QColor(FREE_HATCH_COLOR), Qt.BrushStyle.BDiagPattern))
+def widget_colors(widget: QWidget) -> GraphicColors:
+    """Colour set for the current palette of ``widget`` (Spec 041).
+
+    Read while painting, so a theme change needs no further code.
+    """
+    return graphic_colors(is_dark(widget.palette()))
 
 
-def _paint_missing_hatch(painter: QPainter, rect: QRect) -> None:
+def _paint_hatch(painter: QPainter, rect: QRect, colors: GraphicColors) -> None:
+    painter.fillRect(rect, QBrush(QColor(colors.free_hatch), Qt.BrushStyle.BDiagPattern))
+
+
+def _paint_missing_hatch(painter: QPainter, rect: QRect, colors: GraphicColors) -> None:
     """Red hatch of areas that exist in the tables but in no file (Spec 012)."""
-    painter.fillRect(rect, QBrush(QColor(MISSING_HATCH_COLOR), Qt.BrushStyle.BDiagPattern))
+    painter.fillRect(rect, QBrush(QColor(colors.missing_hatch), Qt.BrushStyle.BDiagPattern))
 
 
-def _paint_unstored_hatch(painter: QPainter, rect: QRect) -> None:
+def _paint_unstored_hatch(painter: QPainter, rect: QRect, colors: GraphicColors) -> None:
     """Grey hatch, opposite direction to "free", of areas that are not stored (Spec 013)."""
-    painter.fillRect(rect, QBrush(QColor(UNSTORED_HATCH_COLOR), Qt.BrushStyle.FDiagPattern))
+    painter.fillRect(rect, QBrush(QColor(colors.unstored_hatch), Qt.BrushStyle.FDiagPattern))
 
 
-def _paint_unused_hatch(painter: QPainter, rect: QRect) -> None:
+def _paint_unused_hatch(painter: QPainter, rect: QRect, colors: GraphicColors) -> None:
     """Grey cross hatch of file parts behind the drive map area (Spec 015)."""
-    painter.fillRect(rect, QBrush(QColor(UNUSED_HATCH_COLOR), Qt.BrushStyle.DiagCrossPattern))
+    painter.fillRect(rect, QBrush(QColor(colors.unused_hatch), Qt.BrushStyle.DiagCrossPattern))
 
 
 # The legend picks the hatch by label, not by colour.
@@ -244,18 +246,19 @@ class PartitionBarWidget(QWidget):
             return
         painter = QPainter(self)
         try:
+            colors = widget_colors(self)
             metrics = QFontMetrics(self.font())
             highlight = self.palette().color(QPalette.ColorRole.Highlight)
             for segment, (x, width) in zip(self._segments, self._blocks, strict=True):
                 if width <= 0:
                     continue
                 rect = QRect(x, 0, width, self.height())
-                self._paint_segment(painter, metrics, segment, rect, highlight)
+                self._paint_segment(painter, metrics, segment, rect, highlight, colors)
             outline = self.deleted_outline_rect()
             if outline is not None:
                 painter.setClipping(False)
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-                pen = QPen(QColor(DELETED_OUTLINE_COLOR), DELETED_PEN_WIDTH, Qt.PenStyle.DashLine)
+                pen = QPen(QColor(colors.deleted_outline), DELETED_PEN_WIDTH, Qt.PenStyle.DashLine)
                 painter.setPen(pen)
                 painter.drawRect(outline.adjusted(1, 0, -1, -1))
         finally:
@@ -268,24 +271,25 @@ class PartitionBarWidget(QWidget):
         segment: DiskSegment,
         rect: QRect,
         highlight: QColor,
+        colors: GraphicColors,
     ) -> None:
         painter.setClipping(False)
-        # Spec 020: coloured strip on top, light body below; fill and hatch
+        # Spec 020: coloured strip on top, plain body below; fill and hatch
         # of special areas and partial overlays stay inside the body.
         strip_height = min(STRIP_HEIGHT, rect.height())
         strip = QRect(rect.left(), rect.top(), rect.width(), strip_height)
         body = QRect(rect.left(), rect.top() + strip_height, rect.width(), rect.height() - strip_height)
-        painter.fillRect(strip, QColor(segment_strip_color(segment)))
+        painter.fillRect(strip, QColor(segment_strip_color(segment, colors)))
         is_area = segment.is_free or segment.is_missing or segment.is_unstored or segment.is_unused
-        painter.fillRect(body, QColor(segment_color(segment) if is_area else PARTITION_BODY_COLOR))
+        painter.fillRect(body, QColor(segment_color(segment, colors) if is_area else colors.partition_body))
         if segment.is_free:
-            _paint_hatch(painter, body)
+            _paint_hatch(painter, body, colors)
         elif segment.is_missing:
-            _paint_missing_hatch(painter, body)
+            _paint_missing_hatch(painter, body, colors)
         elif segment.is_unstored:
-            _paint_unstored_hatch(painter, body)
+            _paint_unstored_hatch(painter, body, colors)
         elif segment.is_unused:
-            _paint_unused_hatch(painter, body)
+            _paint_unused_hatch(painter, body, colors)
         elif segment.size_blocks > 0:
             # Partition part reaching behind the file end: grey overlay for
             # the part that is not stored, red for the part not present,
@@ -298,23 +302,23 @@ class PartitionBarWidget(QWidget):
                 missing_x = right
             if segment.unstored_from_blocks is not None and segment.unstored_blocks > 0:
                 unstored_x = _overlay_x(rect, segment, segment.unstored_from_blocks)
-                _paint_unstored_hatch(painter, QRect(unstored_x, body.top(), missing_x - unstored_x, body.height()))
+                _paint_unstored_hatch(painter, QRect(unstored_x, body.top(), missing_x - unstored_x, body.height()), colors)
             else:
                 unstored_x = missing_x
             if segment.unused_from_blocks is not None and segment.unused_blocks > 0:
                 # Spec 015: cross hatch behind the drive map end, up to the
                 # grey or red overlay behind the file end.
                 unused_x = _overlay_x(rect, segment, segment.unused_from_blocks)
-                _paint_unused_hatch(painter, QRect(unused_x, body.top(), unstored_x - unused_x, body.height()))
+                _paint_unused_hatch(painter, QRect(unused_x, body.top(), unstored_x - unused_x, body.height()), colors)
             if segment.missing_blocks > 0:
-                _paint_missing_hatch(painter, QRect(missing_x, body.top(), right - missing_x, body.height()))
+                _paint_missing_hatch(painter, QRect(missing_x, body.top(), right - missing_x, body.height()), colors)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor(BORDER_COLOR), 1))
+        painter.setPen(QPen(QColor(colors.block_border), 1))
         painter.drawRect(rect.adjusted(0, 0, -1, -1))
 
         if segment.truncated:
-            pen = QPen(QColor(WARNING_COLOR), WARNING_PEN_WIDTH, Qt.PenStyle.DashLine)
+            pen = QPen(QColor(colors.truncated_border), WARNING_PEN_WIDTH, Qt.PenStyle.DashLine)
             painter.setPen(pen)
             painter.drawRect(rect.adjusted(1, 1, -1, -1))
 
@@ -329,7 +333,7 @@ class PartitionBarWidget(QWidget):
         if text_rect.width() <= 0 or text_rect.height() <= 0:
             return
         painter.setClipRect(text_rect)
-        painter.setPen(QColor(TEXT_COLOR))
+        painter.setPen(QColor(colors.text))
         line_height = metrics.height()
         y = text_rect.top()
         for line in segment_label_lines(segment):
@@ -427,25 +431,27 @@ class PartitionLegendWidget(QWidget):
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         try:
-            colors = dict(LEGEND_ENTRIES)
+            colors = widget_colors(self)
+            fills = legend_fill_colors(colors)
+            strips = legend_strip_colors(colors)
             text_color = self.palette().color(QPalette.ColorRole.WindowText)
             for label, rect in self.entry_rects():
                 center_y = rect.center().y()
                 swatch = QRect(
                     rect.left(), center_y - self.SWATCH_SIZE // 2, self.SWATCH_SIZE, self.SWATCH_SIZE
                 )
-                painter.fillRect(swatch, QColor(colors[label]))
+                painter.fillRect(swatch, QColor(fills[label]))
                 hatch = LEGEND_HATCHES.get(label)
                 if hatch is not None:
-                    hatch(painter, swatch)
-                strip_color = LEGEND_STRIP_COLORS.get(label)
+                    hatch(painter, swatch, colors)
+                strip_color = strips.get(label)
                 if strip_color is not None:
                     # Spec 020: special areas show their strip colour on top.
                     painter.fillRect(
                         QRect(swatch.left(), swatch.top(), swatch.width(), self.SWATCH_STRIP_HEIGHT),
                         QColor(strip_color),
                     )
-                painter.setPen(QColor(BORDER_COLOR))
+                painter.setPen(QColor(colors.block_border))
                 painter.drawRect(swatch.adjusted(0, 0, -1, -1))
                 text_left = swatch.right() + 1 + self.SWATCH_TEXT_SPACING
                 painter.setPen(text_color)

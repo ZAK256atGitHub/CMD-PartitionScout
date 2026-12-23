@@ -145,7 +145,7 @@ Als Benutzer möchte ich, dass Auswahl, Tooltips, Verknüpfung mit der Tabelle u
 - **FR-014**: Tooltips der Blöcke MÜSSEN unverändert bleiben und über dem ganzen Block (Leiste und Körper) erscheinen; über einer Fuge erscheint kein Tooltip.
 - **FR-015**: Die Legende MUSS zwei Zeilen und ihre Tooltips behalten; ihre Kästchen MÜSSEN den neuen Stil wiedergeben (Partitionstypen: Leistenfarbe; Sonderbereiche: Leistenfarbe und Schraffur).
 - **FR-016**: Senkrechtes Scrollen ohne waagerechte Scrollleiste, das Nicht-Vergrößern des Fensters durch den Grafikbereich, der ziehbare Trenner (Spec 019) und die Sprungziele aus dem Analyse-Log MÜSSEN unverändert funktionieren.
-- **FR-017**: Der Grafikbereich MUSS unabhängig vom Systemdesign hell dargestellt werden (weißer Hintergrund, graues Infofeld, schwarze Schrift).
+- **FR-017**: Der Grafikbereich MUSS unabhängig vom Systemdesign hell dargestellt werden (weißer Hintergrund, graues Infofeld, schwarze Schrift). *(Abgelöst am 23.12.2026 durch Spec 041: Der Grafikbereich folgt dem Systemdesign; die Farben dieser Spec gelten im hellen Modus, im dunklen nur die Typfarben.)*
 - **FR-018**: Ein Klick auf eine Fuge DARF keinen Block auswählen und DARF eine bestehende Auswahl NICHT aufheben.
 - **FR-019**: Das Analyse-Log ist von diesem Feature nicht betroffen: Es ändert sich nur die Darstellung, nicht die Auswertung der Datei; es gibt keine neuen oder geänderten Log-Einträge und keine neuen Glossarbegriffe. Der Abdeckungstest (jeder Hinweis der Ansichten steht im Log) MUSS weiterhin bestehen.
 
